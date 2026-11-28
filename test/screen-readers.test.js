@@ -327,6 +327,7 @@ describe("the scripts", () => {
     expect(files.sort()).toEqual([
       "lanes.mjs",
       "learn-check.mjs",
+      "learn-probe.mjs",
       "learn.mjs",
       "list-controls.mjs",
       "list.mjs",

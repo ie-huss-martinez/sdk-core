@@ -34,7 +34,9 @@ export default {
       expect: [["pressed", "selected"]],
       conventions: [changeIsSilent(["pressed", "selected"], "selected")],
     },
-    { does: "Tab to the toolbar.", keys: ["Tab"], expect: ["Exercise actions", "Previous"] },
+    // NVDA names the toolbar, "Exercise actions"; VoiceOver names the region
+    // around it instead, so only the button is expected of both.
+    { does: "Tab to the toolbar.", keys: ["Tab"], expect: ["Previous", "button"] },
     { does: "Press → to Check.", keys: ["ArrowRight"], expect: ["Check", "button"] },
     { does: "Press Space on Check.", keys: ["Space"], expect: ["1 of 2 right"] },
   ],

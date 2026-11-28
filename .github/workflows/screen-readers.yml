@@ -121,7 +121,7 @@ jobs:
         # learn and learn-check need learn-sdk's site and the Thai voice,
         # which only the learn job has, so they run there.
         run: |
-          scripts=$(printf '%s' "$SCRIPTS" | tr ',' '\n' | tr -d ' \t' | grep -vxE 'learn|learn-check' | paste -sd, - || true)
+          scripts=$(printf '%s' "$SCRIPTS" | tr ',' '\n' | tr -d ' \t' | grep -vE '^learn' | paste -sd, - || true)
           if [ -z "$scripts" ]; then
             echo "::notice::No script for this job: learn's scripts run in the learn job."
             exit 0
