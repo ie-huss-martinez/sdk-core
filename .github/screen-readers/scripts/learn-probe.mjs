@@ -20,12 +20,7 @@ export default {
     { does: "Press Space on Next.", keys: ["Space"], expect: ["At the market"] },
     { does: "Tab to the gap.", keys: ["Tab"], expect: [] },
     { does: "Tab to the gap's choices.", keys: ["Tab"], expect: [] },
-    { does: "Tab to the toolbar again.", keys: ["Tab"], expect: [] },
-    {
-      does: "Press → four times again.",
-      keys: ["ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight"],
-      expect: [],
-    },
+    { does: "Tab to the toolbar again, onto Next.", keys: ["Tab"], expect: ["Next"] },
     { does: "Press Space on Next again.", keys: ["Space"], expect: ["First sentences"] },
     { does: "Tab to the words.", keys: ["Tab"], expect: [] },
     { does: "Press Enter on the first word.", keys: ["Enter"], expect: ["placed"] },
