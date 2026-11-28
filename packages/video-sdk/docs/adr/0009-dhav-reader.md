@@ -1,6 +1,6 @@
 # 0009. DAV recordings: the SDK's own DHAV reader, feeding WebCodecs as the recorder wrote
 
-- **Status:** Accepted; refines [0001](0001-video-engines.md)
+- **Status:** Accepted; refines [0001](0001-video-engines.md). Its timeline is refined by [0011](0011-dav-sound-is-the-clock.md), which also reports the first real recording read
 - **Date:** 2026-11-26
 
 ## Context
