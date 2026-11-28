@@ -9,6 +9,7 @@ import { isVideoError, VideoError } from "../../src/index.js";
 import landscapeMp4 from "../fixtures/video/landscape.mp4?url";
 import landscapeVp8 from "../fixtures/video/landscape-vp8.webm?url";
 import numberedDav from "../fixtures/video/numbered.dav?url";
+import recorderDav from "../fixtures/video/recorder.dav?url";
 import type { AudioDecodeContract, AudioDecodeRequest } from "./audio-decode.worker.js";
 
 // Decoding audio in a worker (docs/adr/0002), on Opus, which every engine
@@ -55,6 +56,29 @@ describe("decoding audio in a worker", () => {
     expect(placed).toEqual(Array.from({ length: 75 }, (_, n) => [n * 40_000, 40_000]));
     const part = await decode({ from: 1_000_000, to: 2_000_000 }, numberedDav);
     expect(part.frames).toBe(8_000);
+  });
+
+  // A real recorder stamps its sound frames late and unevenly. Playback and
+  // export decode sound a tenth of a second at a time, each from the frame at
+  // its start, so every window must put the same samples at the same time
+  // (docs/adr/0009).
+  it("places a DAV recording's sound the same in every window, whatever its frames' stamps", async () => {
+    const whole = await decode({}, recorderDav);
+    expect(whole.frames).toBe(24_000);
+    for (let from = 0; from < 3_000_000; from += 100_000) {
+      const { placed } = await decode({ from, to: from + 100_000 }, recorderDav);
+      expect(placed.length).toBeGreaterThanOrEqual(3);
+      // Every frame of the sound is 40 ms: each is where its samples put
+      // it in the stream, whichever window decodes it.
+      for (const [time, length] of placed) {
+        expect(length).toBe(40_000);
+        expect(time % 40_000, `window at ${from}`).toBe(0);
+      }
+      // And the window is covered from its start to its end.
+      expect((placed[0] as readonly [number, number])[0]).toBeLessThanOrEqual(from);
+      const [last, length] = placed.at(-1) as readonly [number, number];
+      expect(last + length).toBeGreaterThanOrEqual(from + 100_000);
+    }
   });
 
   it.for([
