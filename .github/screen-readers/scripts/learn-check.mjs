@@ -2,7 +2,7 @@
 // toolbar: the "every exercise" table's toolbar rows, and the check's result
 // with focus on the Check button, not on a choice. The learn script checks
 // with the shortcut instead.
-import { changeIsSilent, UNPRESSED_IS_UNSAID } from "../conventions.mjs";
+import { changeIsSilent, UNPRESSED_IS_UNSAID, VOICEOVER } from "../conventions.mjs";
 
 /** @type {import("../steps.mjs").Script} */
 export default {
@@ -38,6 +38,14 @@ export default {
     // around it instead, so only the button is expected of both.
     { does: "Tab to the toolbar.", keys: ["Tab"], expect: ["Previous", "button"] },
     { does: "Press → to Check.", keys: ["ArrowRight"], expect: ["Check", "button"] },
-    { does: "Press Space on Check.", keys: ["Space"], expect: ["1 of 2 right"] },
+    {
+      does: "Press Space on Check.",
+      keys: ["Space"],
+      expect: ["1 of 2 right"],
+      // As with the shortcut: VoiceOver says nothing of the result (#269).
+      knownFailures: [
+        { on: VOICEOVER, issue: "https://github.com/ie-huss-martinez/sdk-core/issues/269" },
+      ],
+    },
   ],
 };

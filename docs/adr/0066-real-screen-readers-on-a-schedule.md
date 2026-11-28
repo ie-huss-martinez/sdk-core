@@ -84,6 +84,13 @@ Each is in `.github/screen-readers/conventions.mjs`, named by the steps it appli
 
 The second row is the one a person should weigh: a VoiceOver user who presses a choice hears nothing, and learns the new state only by reading the item again. It's how VoiceOver treats every toggle on the web, so the components don't work around it, and [ui's manual pass](../../packages/ui/docs/testing/manual-pass.md) asks whether that's enough.
 
+### What isn't a convention
+
+Two things VoiceOver doesn't say are marked as known failures, with their issues, and not as its conventions:
+
+- **A list row's selection** ([#208](https://github.com/ie-huss-martinez/sdk-core/issues/208)), as above.
+- **The result of a check in learn-sdk's player** ([#269](https://github.com/ie-huss-martinez/sdk-core/issues/269)). "1 of 2 right" isn't said, by the shortcut or by the Check button, in nine runs of nine. The transcript isn't cut off: the runner listens for more than five seconds, the check runs, and VoiceOver says the same announcer's words for a placed word on the same page. Announcing it later, and wording it differently, were both tried on the runner and changed nothing, so nothing in learn-sdk was changed. The runner can say what's spoken, not why: the next step is a person with a Mac.
+
 ### Keys
 
 - **"Ctrl" with an arrow is ⌘ on a Mac.** The list's step pressed Control+↓ on every system. On macOS that's the system's own shortcut, for an application's windows: in one run of three it took focus out of the page, and every later script of that run heard nothing. The step now presses `Mod`, as the manual pass always said.

@@ -1,6 +1,6 @@
 // learn-sdk's screen-reader pass, its first exercise: the multiple-choice
 // table, with the Thai prompts. Run where a Thai voice is installed.
-import { changeIsSilent, UNPRESSED_IS_UNSAID } from "../conventions.mjs";
+import { changeIsSilent, UNPRESSED_IS_UNSAID, VOICEOVER } from "../conventions.mjs";
 
 /** NVDA in both browsers: where its default browse mode diverges (see the issues). */
 const NVDA = ["nvda-chrome", "nvda-firefox"];
@@ -54,6 +54,9 @@ export default {
       does: "Press Control+Enter, ⌘Enter on a Mac.",
       keys: ["Mod+Enter"],
       expect: ["1 of 2 right"],
+      // VoiceOver says nothing of a check's result, though the check runs
+      // and it says the same announcer's other words (#269).
+      knownFailures: known(269, VOICEOVER),
     },
   ],
 };

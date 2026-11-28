@@ -23,7 +23,7 @@ const playerText = /* @__PURE__ */ defineMessages({
   // Announced, so each ends with a full stop: the announcer joins messages
   // sent in the same frame, such as the last result and the summary.
   "player.announceCorrect": "Correct.",
-  "player.announceResult": "Result: {score, number} of {max, number} right.",
+  "player.announceResult": "{score, number} of {max, number} right.",
   "player.summary": "Finished: {score, number} of {max, number} right.",
   "player.summarySkipped": /* @__PURE__ */ plural("count", {
     one: "You skipped {count} exercise.",

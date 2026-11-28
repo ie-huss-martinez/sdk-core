@@ -69,6 +69,49 @@ In Safari on macOS, with the page at 400% (⌘+): Option+↑ and Option+↓ on a
 
 The runs read text, not sound. Where a component speaks another language, such as learn-sdk's Thai prompts, only a person can tell whether it's said in that language's voice. That's in [learn-sdk's pass](../../../learn-sdk/docs/testing/screen-reader-pass.md).
 
+## The steps the runs play
+
+For reference, and for doing a step by hand when a run reads oddly. These are this pass's tables as a person once followed them, and they're what the scripts and the catalogue's `screen-reader` tests mean by "the manual pass's list table", "lanes table" and "moving-clips table". The scripts are the current word: a step that changes, changes there.
+
+Open the stories on their own, as in part 2, at `components-reorderablelist--default`, `components-timeline--lanes` and `components-timeline--moving-clips`. With NVDA, don't switch modes yourself: whether it goes to focus mode by itself is part of each step. With VoiceOver in Safari, turn on Safari › Settings › Advanced › "Press Tab to highlight each item on a webpage", keep Quick Nav off, and use Tab and the arrow keys, not the VoiceOver cursor; Alt is Option, Ctrl is ⌘, and Delete is the key other keyboards call Backspace. Wording varies between screen readers, so "selected", "checked" and "pressed" all count, and VoiceOver's own ways are in [sdk-core ADR 0066](../../../../docs/adr/0066-real-screen-readers-on-a-schedule.md).
+
+**List.**
+
+| Do | Expect to hear | Pass if |
+|---|---|---|
+| Tab from the top of the page into the list. | The grid "Layers", then "Photo", selected, with its row (2 of 4). | NVDA is now in focus mode: the next keys reach the list. |
+| Press ↓, then ↑ twice. | "Shape", selected; "Photo", selected; "Title", selected. | Each row is read, and the selection follows. |
+| Press Ctrl+↓. | "Photo", not selected. | Focus moves without selecting. |
+| Press →. | "Show Photo", toggle button, pressed. | The control in the row is reached. |
+| Press Space, then Space again. | Not pressed, then pressed. | Photo's eye icon changes each time. |
+| Press ←, then ↓ to Shape. Press Alt+↓. | "Shape moved to position 4 of 4". | The move is announced, and focus stays on Shape. |
+| Press Alt+↑. | "Shape moved to position 3 of 4". | |
+| Press Delete. | "Background", selected. | Shape is gone, and focus is on the row now at its place. |
+| Press Tab. | "Move up" button, with its shortcut Alt+Up Arrow. | The buttons name their keys. |
+
+**Lanes.** In this story, Music 1 is selected and the Effects track is muted.
+
+| Do | Expect to hear | Pass if |
+|---|---|---|
+| Tab from the top of the page. | The region "Timeline", then "Playhead", slider, 3.33 seconds. | **With NVDA, the first Tab goes past the page's first control,** to "Mute": press Shift+Tab to reach the playhead. NVDA does it to whatever comes first on the page (#203). |
+| Press → twice. | The playhead's time, larger each time. | |
+| Tab. | The group "Track 1, Voice", the toolbar "Track 1, Voice", then "Mute", toggle button, not pressed. | |
+| Press →. | "Voice gain", slider, 0 decibels. | Focus moves along the toolbar. **If NVDA stays in browse mode here, → reads the page instead.** Note it: it's the risk image-sdk#67 describes. |
+| Tab. | The list "Voice clips", then "Voice 1", not selected, 1 of 3. | NVDA is in focus mode in the clips. The place is read once, by the screen reader: clip names leave it out (#205). |
+| Press →. | "Voice 2", 2 of 3. | |
+| Press ↓. | The group "Track 2, Music", then the Music clip nearest in time. | Focus moves to the lane below, and the new lane is named. |
+| Press ↓ again. | "Track 3, Effects, muted", then an Effects clip. | The lane's state is heard. |
+| Press Space. | "Effects 2, not selected". | The clip was selected when focus reached it, so Space takes it out of the selection, and the clips announce it (#204). |
+| Press Insert+Space, then ↓ and ↑ a few times (browse mode). | The lanes, their headers and their clips, read as a page. | The structure makes sense to read. Note anything read twice or out of order. Press Insert+Space again to go back to focus mode. |
+
+**Moving clips.** Without restarting NVDA.
+
+| Do | Expect to hear | Pass if |
+|---|---|---|
+| Press Tab until you reach the clips. | "voice-2, from 4.00 seconds", selected. | |
+| Press Alt+←. | Possibly "voice-2, from 3.83 seconds". | The clip moves, and focus stays on it. **This story doesn't announce moves itself,** so silence isn't a failure, but note it, because the SDKs announce in their own words. |
+| Press Alt+↓. | Possibly the music lane's name. | The clip moves to the music lane, and focus stays on it. |
+
 ## Recording the result
 
 Open an issue in this repository for anything that fails or confuses, with:

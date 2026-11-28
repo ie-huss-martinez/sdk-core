@@ -647,7 +647,7 @@ export const playerCatalogue: {
     "player.skipped": "Skipped";
     "player.result": "{score, number} of {max, number} right";
     "player.announceCorrect": "Correct.";
-    "player.announceResult": "Result: {score, number} of {max, number} right.";
+    "player.announceResult": "{score, number} of {max, number} right.";
     "player.summary": "Finished: {score, number} of {max, number} right.";
     "player.summarySkipped": {
         readonly $plural: "count";

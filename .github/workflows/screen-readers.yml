@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       scripts:
-        description: "Scripts to run, comma-separated, such as list,lanes. Empty runs them all. learn runs in learn-sdk's own job, with its Thai voice."
+        description: "Scripts to run, comma-separated, such as list,lanes. Empty runs them all. learn and learn-check run in learn-sdk's own job, with its Thai voice."
         required: false
         default: ""
   pull_request:
