@@ -221,6 +221,15 @@ function Exercise({
   );
 }
 
+/**
+ * How long after a check its result is announced, in milliseconds. A check
+ * redraws the exercise: every choice dims, and each item's verdict and the
+ * result appear. VoiceOver in Safari says nothing of an announcement made
+ * while that's drawn, though it says the same announcer's words for a
+ * placed word, where little else changes. NVDA says both.
+ */
+const RESULT_ANNOUNCED_AFTER = 300;
+
 function Session({
   player,
   className,
@@ -243,23 +252,33 @@ function Session({
   );
   const run = useRunTool(player, snapshot, onError);
 
-  // Each check's result, and the summary, are announced (ADR 0005).
+  // Each check's result, and the summary, are announced (ADR 0005), a moment
+  // after the checked exercise is drawn: see RESULT_ANNOUNCED_AFTER.
   const current = snapshot.exercises[snapshot.position];
   const announced = useRef<unknown>(null);
   useEffect(() => {
     if (current?.status !== "checked" || !current.grade || announced.current === current.grade)
       return;
-    announced.current = current.grade;
-    const { score, max } = current.grade;
-    announce(
-      score === max
-        ? messages.t("player.announceCorrect")
-        : messages.t("player.announceResult", { score, max }),
-    );
+    const { grade } = current;
+    const timer = setTimeout(() => {
+      announced.current = grade;
+      announce(
+        grade.score === grade.max
+          ? messages.t("player.announceCorrect")
+          : messages.t("player.announceResult", { score: grade.score, max: grade.max }),
+      );
+    }, RESULT_ANNOUNCED_AFTER);
+    return () => clearTimeout(timer);
   }, [current, announce, messages]);
   const summary = snapshot.summary;
   useEffect(() => {
-    if (summary) announce(messages.t("player.summary", { score: summary.score, max: summary.max }));
+    if (!summary) return;
+    // After the last check's result, which waits as long.
+    const timer = setTimeout(
+      () => announce(messages.t("player.summary", { score: summary.score, max: summary.max })),
+      RESULT_ANNOUNCED_AFTER,
+    );
+    return () => clearTimeout(timer);
   }, [summary, announce, messages]);
 
   return (
