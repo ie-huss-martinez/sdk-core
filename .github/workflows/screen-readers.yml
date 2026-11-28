@@ -118,12 +118,12 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
           SCRIPTS: ${{ inputs.scripts || 'list,list-controls,lanes,moving-clips' }}
-        # learn needs learn-sdk's site and the Thai voice, which only the
-        # learn job has, so it runs there.
+        # learn and learn-check need learn-sdk's site and the Thai voice,
+        # which only the learn job has, so they run there.
         run: |
-          scripts=$(printf '%s' "$SCRIPTS" | tr ',' '\n' | tr -d ' \t' | grep -vx learn | paste -sd, - || true)
+          scripts=$(printf '%s' "$SCRIPTS" | tr ',' '\n' | tr -d ' \t' | grep -vxE 'learn|learn-check' | paste -sd, - || true)
           if [ -z "$scripts" ]; then
-            echo "::notice::No script for this job: learn runs in the learn job."
+            echo "::notice::No script for this job: learn's scripts run in the learn job."
             exit 0
           fi
           node run.mjs --reader nvda --browser "$BROWSER" --scripts "$scripts" --out transcripts --assert
@@ -189,9 +189,11 @@ jobs:
       - name: Serve learn-sdk's example
         run: ./serve-and-wait.sh ../../sites/learn-sdk/examples/vite/dist 4340
 
-      - name: Run the script with Chrome
-        run: node run.mjs --reader nvda --browser chrome --scripts learn --out transcripts --assert
+      - name: Run the scripts with Chrome
+        run: node run.mjs --reader nvda --browser chrome --scripts learn,learn-check --out transcripts --assert
 
+      # Only learn: as a job's second script, NVDA in Firefox starts outside
+      # the page (#213), so learn-check has nothing to say there yet.
       - name: Run the script with Firefox
         if: ${{ !cancelled() }}
         run: node run.mjs --reader nvda --browser firefox --scripts learn --out transcripts --assert
@@ -247,7 +249,7 @@ jobs:
       - name: Run the scripts
         env:
           RUNS: ${{ github.event_name == 'pull_request' && '3' || '1' }}
-          SCRIPTS: ${{ inputs.scripts || 'list,list-controls,lanes,moving-clips,learn' }}
+          SCRIPTS: ${{ inputs.scripts || 'list,list-controls,lanes,moving-clips,learn,learn-check' }}
         run: node run.mjs --reader voiceover --browser safari --scripts "$SCRIPTS" --out transcripts --runs "$RUNS"
 
       - if: always()

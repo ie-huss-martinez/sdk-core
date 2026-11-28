@@ -2,12 +2,15 @@
 // check what was said, and wait for speech to stop (ADR 0066).
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { changeIsSilent } from "../.github/screen-readers/conventions.mjs";
 import {
+  expectedOn,
   missingFragments,
   newSpeech,
   normalize,
   outcome,
   platformKey,
+  saidAnyway,
   stepsFor,
   waitForSpeech,
 } from "../.github/screen-readers/steps.mjs";
@@ -145,6 +148,64 @@ describe("waitForSpeech", () => {
   });
 });
 
+describe("a screen reader's conventions", () => {
+  const step = {
+    does: "Tab to Mute.",
+    keys: ["Tab"],
+    expect: ["Mute", "toggle button", "not pressed"],
+    conventions: [
+      {
+        on: ["voiceover-safari"],
+        unsaid: ["not pressed"],
+        never: ["pressed", "selected"],
+        why: "VoiceOver names a toggle's state only when it's pressed.",
+      },
+    ],
+  };
+
+  it("drops what a reader doesn't say by convention, there and nowhere else", () => {
+    expect(expectedOn(step, "voiceover-safari")).toEqual({
+      expect: ["Mute", "toggle button"],
+      never: ["pressed", "selected"],
+      item: [],
+    });
+    expect(expectedOn(step, "nvda-chrome")).toEqual({ expect: step.expect, never: [], item: [] });
+  });
+
+  it("drops a fragment's alternatives together", () => {
+    const either = { ...step, expect: [["pressed", "selected"]] };
+    either.conventions = [{ on: ["voiceover-safari"], unsaid: ["selected"], why: "" }];
+    expect(expectedOn(either, "voiceover-safari").expect).toEqual([]);
+  });
+
+  it("looks on the item for a change the reader keeps to itself", () => {
+    const pressed = {
+      does: "Press Enter.",
+      keys: ["Enter"],
+      expect: [["pressed", "selected"]],
+      conventions: [changeIsSilent(["pressed", "selected"], "selected")],
+    };
+    expect(expectedOn(pressed, "voiceover-safari")).toEqual({
+      expect: [],
+      never: [],
+      item: ["selected"],
+    });
+    expect(missingFragments(["to eat selected toggle button"], ["selected"])).toEqual([]);
+    expect(missingFragments(["to eat toggle button"], ["selected"])).toEqual(["selected"]);
+  });
+
+  it("still tells the state from its opposite, by what must not be said", () => {
+    expect(
+      saidAnyway(["Mute toggle button Track 1, Voice group"], ["pressed", "selected"]),
+    ).toEqual([]);
+    expect(saidAnyway(["Mute, selected, toggle button"], ["pressed", "selected"])).toEqual([
+      'not "selected"',
+    ]);
+    // "not pressed" doesn't say "pressed".
+    expect(saidAnyway(["Mute, toggle button, not pressed"], ["pressed"])).toEqual([]);
+  });
+});
+
 describe("newSpeech", () => {
   it("takes an entry as said when nothing came before, or it differs from what did", () => {
     expect(newSpeech("Photo Photo", undefined)).toBe("Photo Photo");
@@ -265,6 +326,7 @@ describe("the scripts", () => {
     const files = readdirSync(dir).filter((file) => file.endsWith(".mjs"));
     expect(files.sort()).toEqual([
       "lanes.mjs",
+      "learn-check.mjs",
       "learn.mjs",
       "list-controls.mjs",
       "list.mjs",
@@ -286,6 +348,17 @@ describe("the scripts", () => {
         if (step.only) {
           expect(step.only.length, `${script.name}: ${step.does}`).toBeGreaterThan(0);
           expect(step.only.every((pairing) => PAIRINGS.includes(pairing))).toBe(true);
+        }
+        for (const convention of step.conventions ?? []) {
+          expect(convention.on.every((pairing) => PAIRINGS.includes(pairing))).toBe(true);
+          expect(convention.why, `${script.name}: ${step.does} says why`).not.toBe("");
+          // Only something the step expects can go unsaid.
+          const expected = step.expect.flat();
+          for (const fragment of convention.unsaid) {
+            expect(expected, `${script.name}: ${step.does} expects ${fragment}`).toContain(
+              fragment,
+            );
+          }
         }
         for (const failure of [...(step.knownFailures ?? []), ...(step.reportOnly ?? [])]) {
           expect(failure.on.length, `${script.name}: ${step.does}`).toBeGreaterThan(0);

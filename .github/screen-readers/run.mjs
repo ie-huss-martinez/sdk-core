@@ -23,10 +23,12 @@ import { parseArgs } from "node:util";
 import { nvda, voiceOver } from "@guidepup/guidepup";
 import { chromium } from "playwright";
 import {
+  expectedOn,
   missingFragments,
   newSpeech,
   outcome,
   platformKey,
+  saidAnyway,
   stepsFor,
   waitForSpeech,
 } from "./steps.mjs";
@@ -336,7 +338,15 @@ async function runScript(script, attempt, info) {
       const item =
         readerName === "voiceover" ? await voiceOver.itemText().catch(() => undefined) : undefined;
       const location = await page.location?.();
-      const missing = missingFragments(said, step.expect);
+      const pairing = `${readerName}-${browserName}`;
+      const expected = expectedOn(step, pairing);
+      const missing = [
+        ...missingFragments(said, expected.expect),
+        ...saidAnyway(said, expected.never),
+        ...missingFragments([item ?? ""], expected.item).map(
+          (fragment) => `${fragment}, on the item`,
+        ),
+      ];
       if (location !== undefined && location !== url) {
         missing.push("staying on the page");
       }
@@ -344,7 +354,7 @@ async function runScript(script, attempt, info) {
         ...step,
         said,
         missing,
-        ...outcome(step, missing, `${readerName}-${browserName}`),
+        ...outcome(step, missing, pairing),
         settled,
         ...(focus ? { focus } : {}),
         ...(item ? { item } : {}),
