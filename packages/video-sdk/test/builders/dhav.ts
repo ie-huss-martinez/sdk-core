@@ -96,7 +96,7 @@ export interface DhavFrameSpec {
  * One frame: the 24-byte header, the extension area, the payload, and the
  * trailer, `dhav` and the frame's length again. The header's last byte is
  * the low byte of the sum of the 23 before it, as in a real recording
- * (docs/adr/0009); no reader here checks it.
+ * (docs/adr/0011); no reader here checks it.
  */
 export function dhavFrame(spec: DhavFrameSpec): Uint8Array {
   const extension = spec.extension ?? new Uint8Array(0);

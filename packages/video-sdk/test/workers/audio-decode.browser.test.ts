@@ -61,7 +61,7 @@ describe("decoding audio in a worker", () => {
   // A real recorder stamps its sound frames late and unevenly. Playback and
   // export decode sound a tenth of a second at a time, each from the frame at
   // its start, so every window must put the same samples at the same time
-  // (docs/adr/0009).
+  // (docs/adr/0011).
   it("places a DAV recording's sound the same in every window, whatever its frames' stamps", async () => {
     const whole = await decode({}, recorderDav);
     expect(whole.frames).toBe(24_000);

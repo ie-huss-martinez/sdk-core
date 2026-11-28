@@ -73,7 +73,7 @@ function pictures(stream: Uint8Array, codec: keyof typeof CODECS) {
 /**
  * How late a recorder stamps each sound frame, in milliseconds, in turn: the
  * pattern of a real recording, whose sound frames are stamped when they're
- * written, in bursts, 0 to 100 ms after the sound they hold (docs/adr/0009).
+ * written, in bursts, 0 to 100 ms after the sound they hold (docs/adr/0011).
  */
 const LATE = [0, 20, 10, 20, 30, 20, 0, 10, 60, 30, 20, 40, 100, 60, 20, 20];
 /** How much faster that recording's clock ran than its sample clock. */

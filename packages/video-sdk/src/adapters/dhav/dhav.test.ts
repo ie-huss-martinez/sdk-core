@@ -367,6 +367,23 @@ describe("a DHAV file's timeline", () => {
     expect(audio?.[3]).toBeCloseTo(2_040, 1);
   });
 
+  it("starts sound again after a jump, even one first seen at a picture", async () => {
+    // The sound stops 400 ms before the pictures do; then both jump ten seconds.
+    const pictures = Array.from({ length: 10 }, (_, n) => picture(40 + n * 40));
+    const bytes = await file(
+      key(0),
+      sound(0),
+      ...pictures,
+      picture(10_000),
+      sound(10_000),
+      sound(10_040),
+    );
+    const { audio, video } = await index(bytes);
+    // The jump is closed where the pictures ended, for the sound too: not 400 ms before it.
+    expect(video.slice(-2)).toEqual([400, 440]);
+    expect(audio).toEqual([0, 440, 480]);
+  });
+
   it("measures the file from its first picture to the end of the longer track", async () => {
     const bytes = await file(sound(0), key(40), sound(40), picture(80), sound(80));
     const probed = await probe(bytes);
