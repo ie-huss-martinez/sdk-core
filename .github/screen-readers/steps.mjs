@@ -128,6 +128,42 @@ export function missingFragments(said, fragments) {
 }
 
 /**
+ * What's new in one of VoiceOver's captured entries.
+ *
+ * Guidepup reads VoiceOver's last phrase for about two seconds after a
+ * command, and logs one entry for it: the phrases it saw, joined with ". ".
+ * When VoiceOver says nothing new, the last phrase is still the one before,
+ * and guidepup logs that again. So an entry that only repeats the end of the
+ * entry before it is silence, not speech, and an entry that starts with it
+ * holds something new after it. A screen reader that really says the same
+ * phrase twice running can't be told from one that's silent; no step here
+ * depends on that.
+ *
+ * @param {string} entry A captured entry.
+ * @param {string | undefined} previous The entry captured before it.
+ * @returns {string} What VoiceOver said that it hadn't just said, or "".
+ */
+export function newSpeech(entry, previous) {
+  if (!previous) {
+    return entry;
+  }
+  // The phrase before may be the whole entry, or its last phrase or phrases.
+  const tails = [previous];
+  for (let at = previous.indexOf(". "); at !== -1; at = previous.indexOf(". ", at + 2)) {
+    tails.push(previous.slice(at + 2));
+  }
+  for (const tail of tails) {
+    if (entry === tail) {
+      return "";
+    }
+    if (entry.startsWith(`${tail}. `)) {
+      return entry.slice(tail.length + 2);
+    }
+  }
+  return entry;
+}
+
+/**
  * A key in guidepup's names for this platform: "Mod" is Command on macOS and
  * Control elsewhere.
  *

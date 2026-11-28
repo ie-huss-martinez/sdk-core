@@ -4,6 +4,7 @@ import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   missingFragments,
+  newSpeech,
   normalize,
   outcome,
   platformKey,
@@ -141,6 +142,39 @@ describe("waitForSpeech", () => {
       },
     });
     expect(result).toEqual({ count: 1, settled: true });
+  });
+});
+
+describe("newSpeech", () => {
+  it("takes an entry as said when nothing came before, or it differs from what did", () => {
+    expect(newSpeech("Photo Photo", undefined)).toBe("Photo Photo");
+    expect(newSpeech("Shape Shape", "Photo Photo")).toBe("Shape Shape");
+  });
+
+  it("hears silence in an entry that repeats the one before", () => {
+    // VoiceOver said nothing for a move the story doesn't announce.
+    const clip = "voice-2, from 4.00 seconds selected (2 of 2) voice track group";
+    expect(newSpeech(clip, clip)).toBe("");
+  });
+
+  it("hears silence in an entry that repeats the last phrase of the one before", () => {
+    expect(newSpeech("1 of 2 right.", "rice toggle button. 1 of 2 right.")).toBe("");
+    expect(
+      newSpeech(
+        "Shortcuts available: 'Alt+ArrowUp'",
+        "Move up button. Shortcuts available: 'Alt+ArrowUp'",
+      ),
+    ).toBe("");
+  });
+
+  it("keeps what follows the repeated phrase", () => {
+    expect(newSpeech("rice toggle button. 1 of 2 right.", "rice toggle button")).toBe(
+      "1 of 2 right.",
+    );
+  });
+
+  it("doesn't take a phrase that only starts like the one before for a repeat", () => {
+    expect(newSpeech("Photo Photo Layers", "Photo Photo")).toBe("Photo Photo Layers");
   });
 });
 
