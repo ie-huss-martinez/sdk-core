@@ -1,7 +1,8 @@
 # 0009. A reorderable list: a grid of rows with one Tab stop
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-17
+- **Accepted:** 2026-11-29, on what real screen readers said in the scheduled runs ([sdk-core ADR 0066](../../../../docs/adr/0066-real-screen-readers-on-a-schedule.md)), in place of the manual pass this record waited for. [Run 46184282244](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46184282244), on `main`, is the evidence. See "What real screen readers said"
 - **Amended:** 2026-11-23: focus stays on cells, never on a row's control, since NVDA leaves focus mode on a button ([#202](https://github.com/ie-huss-martinez/sdk-core/issues/202)); and focus from outside enters at the Tab stop ([#201](https://github.com/ie-huss-martinez/sdk-core/issues/201)). 2026-11-17, twice. After [ADR 0011](0011-timeline.md)'s finding, the tests claim a prevented default and no scrolling, not "no navigation". Before that, with the component. Ctrl or ⌘ with an arrow moves focus without selecting, as in pdf-sdk's thumbnails, and so do Ctrl or ⌘ with Home and End, so that modifier never changes the selection. `classNames` is split between the list (`root`) and its items (`root`, `item`, `control`). With focus elsewhere, the Tab stop follows a selection made elsewhere
 
 ## Context
@@ -146,6 +147,36 @@ As pdf-sdk ADR 0008 requires of its listbox, on Chromium, Firefox and WebKit:
 
 - image-sdk's layers panel goes from two Tab stops a layer to one for the list, and the track lists get the same keys and focus rules as pdf-sdk's pages.
 - **A grid is announced as a table by some screen readers,** with "row 2 of 5" rather than "2 of 5". That's the accepted cost of rows that hold controls.
-- **This design hasn't been tried with a real screen reader.** The claim that a grid receives these keys comes from the Authoring Practices and from pdf-sdk's record for a listbox. The browser tests can't check it. NVDA with Firefox and Chrome, and VoiceOver with Safari, need a manual pass before the status changes to Accepted, and the record is amended with what they find. The steps are in [the manual pass](../testing/manual-pass.md).
+- **The design was untried with a real screen reader when this was written.** The claim that a grid receives these keys came from the Authoring Practices and from pdf-sdk's record for a listbox, and the browser tests can't check it. It has been tried since: see "What real screen readers said".
 - The React entry was at 14.43 kB of 15 kB. With the list it measures 15.9 kB, so its budget is 16 kB.
 - A row's controls are limited to one control per cell. A text field in a row, for renaming in place, needs an editing mode (Enter or F2 to edit, Escape to leave) and its own record.
+
+## What real screen readers said
+
+Added on 2026-11-29, with the record's acceptance. The [Screen readers workflow](../../../../.github/workflows/screen-readers.yml) plays [the manual pass](../testing/manual-pass.md)'s list table in real browsers, pressing each key as a person would, and saves what's said. The maintainer asked that these runs replace the manual pass wherever they can, so the record is accepted on them.
+
+**The evidence** is [run 46184282244](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46184282244), on `main`, with NVDA 2026.3 in Chrome 158 and Firefox 160 on Windows Server 2025, and VoiceOver in Safari 27.2 on macOS 26.7. Its transcripts are the run's artifacts. VoiceOver's part was run again three times each in [run 46189894641](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46189894641), once the runner could tell its silence from speech, and said the same each time.
+
+| The design's claim | NVDA, as said in Chrome | VoiceOver, Safari |
+|---|---|---|
+| A grid gets the arrow keys without the reader being told to | Tab lands on the selected row, "Photo, row 2", and every key after it reaches the list, with NVDA's default settings | The same: "Photo, Layers, table 2 columns, 4 rows", then each row as it's reached |
+| Selection follows focus, and is heard | "Shape, row 3, selected" | The row's name only: see below |
+| → reaches a row's control, with its state | "Show Photo, pressed, column 2" | "Show Photo, pressed" |
+| Space changes it, and the change is heard | "Show Photo, not pressed", then "pressed" | Nothing is said. The item reads "Show Photo, not pressed", then "pressed" |
+| A move is announced, and focus stays on the row | "Shape moved to position 4 of 4", then "3 of 4" | The same words |
+| After a delete, focus is on the row at its place | "Background, selected" | "Background" |
+| The buttons name their keys | "Move up, button, Alt plus Arrow Up" | "Move up button. Shortcuts available: Alt+ArrowUp" |
+
+NVDA in Firefox passes the same steps. It says "selected" more often, such as "Photo, selected, row 2, column 1" on the way in.
+
+**What differs, and stays open:**
+
+- **A row focused without selecting it isn't read as unselected** ([#208](https://github.com/ie-huss-martinez/sdk-core/issues/208)). NVDA in Chrome says "selected" for a selected row and nothing for another; in Firefox it says "selected" for that row too, which is wrong. VoiceOver says no row's selection at all, selected or not. The runs mark the step as a known failure, which fails them if it starts passing.
+- **VoiceOver says nothing when a row's control is pressed.** That's VoiceOver's own way with a control that changes while it has focus, not this component's: the new state is on the item, where the runs now look for it (sdk-core ADR 0066).
+- **A grid is read as a table,** as the Consequences expected: "row 2", "column 2", "table 2 columns, 4 rows".
+
+**What the runs can't judge,** and [the manual pass](../testing/manual-pass.md) still asks of a person:
+
+- **Whether the wording is clear.** The runs check that a name, a role, a state and an announcement are said, not that they make sense together or stay bearable on the tenth hearing.
+- **The voice.** They read the screen reader's text, not its sound.
+- **Scrolling at high zoom:** that Alt+↑ and Alt+↓ don't scroll a page zoomed to 400%. The runs' pages don't scroll.

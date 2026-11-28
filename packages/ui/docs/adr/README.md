@@ -16,9 +16,9 @@ Use [`template.md`](template.md) for new records. Name files `NNNN-short-title.m
 | [0006](0006-overlays-in-the-top-layer.md) | Overlays in the top layer, placed without a library | Accepted |
 | [0007](0007-browser-tests-in-the-pinned-image.md) | Every browser test runs in the pinned image, through `sdk-config` | Accepted |
 | [0008](0008-colour-input-without-the-native-picker.md) | A colour input without the browser's picker | Accepted |
-| [0009](0009-reorderable-list.md) | A reorderable list: a grid of rows with one Tab stop | Proposed |
+| [0009](0009-reorderable-list.md) | A reorderable list: a grid of rows with one Tab stop | Accepted, on what real screen readers said |
 | [0010](0010-opt-in-text-root.md) | An opt-in class for text outside components | Accepted |
-| [0011](0011-timeline.md) | A shared timeline: clips, a playhead and layers over whole units | Proposed; an amendment for lanes, clips with a start and dragging a clip is proposed in it |
+| [0011](0011-timeline.md) | A shared timeline: clips, a playhead and layers over whole units | Accepted, with its amendment for lanes and clips with a start, on what real screen readers said; Alt with ← and → is checked in Chrome and not yet in Firefox |
 | [0012](0012-size-budgets-per-import.md) | Size budgets for what applications import, beside each entry's | Accepted; refined by [sdk-core ADR 0056](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0056-size-budgets-for-what-applications-import.md), whose floors round up to the next 0.1 kB |
 | [0013](0013-colour-picker.md) | A colour picker drawn in SVG, with an accessible slider for each axis | Accepted |
 | [0014](0014-card-and-morph-transition.md) | A card whose title is its action, and a morph into a dialog through view transitions | Accepted |
