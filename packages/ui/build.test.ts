@@ -263,6 +263,28 @@ describe("what applications ship", () => {
         excludes: ["hm-text-field", "hm-tabs", "dialog.close", "buttonLink.newTab", ROVING_FOCUS],
       },
     );
+    // The form controls ship no text and none of each other, apart from what
+    // a checkbox shares with a switch: the group's context.
+    await expectShipped('import { Select } from "./react.js"; export const app = Select;', {
+      includes: ["hm-select", "chevron-down"],
+      excludes: ["hm-text-field", "hm-checkbox", "hm-switch", "hm-button", ROVING_FOCUS],
+    });
+    await expectShipped('import { Switch } from "./react.js"; export const app = Switch;', {
+      includes: ["hm-switch", '"switch"'],
+      excludes: ["hm-checkbox", "hm-select", "hm-icon", "hm-field", ROVING_FOCUS],
+    });
+    await expectShipped(
+      'import { Checkbox, CheckboxGroup } from "./react.js"; export const app = [Checkbox, CheckboxGroup];',
+      {
+        includes: ["hm-checkbox", "hm-checkbox-group", "indeterminate"],
+        excludes: ["hm-switch", "hm-select", "hm-field", "dialog.close", ROVING_FOCUS],
+      },
+    );
+    // An editor's components ship none of the form controls.
+    await expectShipped(
+      'import { Field, TextField, NumberField, Slider } from "./react.js"; export const app = [Field, TextField, NumberField, Slider];',
+      { includes: ["hm-field"], excludes: ["hm-select", "hm-checkbox", "hm-switch"] },
+    );
     // Tabs bring the heading they show before they're ready, and nothing else.
     await expectShipped('import { Tabs } from "./react.js"; export const app = Tabs;', {
       includes: ["hm-tabs", "tablist", "hm-heading"],
@@ -293,6 +315,9 @@ const WARNINGS = [
   "IconButton needs a label",
   "ButtonLink refused a javascript: URL",
   "SearchField needs an accessible name",
+  "Select needs an accessible name",
+  "Switch needs a label",
+  "Checkbox needs a label",
   "below WCAG 2.2 AA contrast",
   "copies of @hussmartinez/ui",
   "isn't a heading level",
@@ -301,7 +326,7 @@ const WARNINGS = [
 
 describe("development warnings", () => {
   const app =
-    'import { ButtonLink, Heading, IconButton, SearchField, ThemeProvider } from "./react.js"; import { createTheme, toHeadingLevel } from "./index.js"; export const app = [ButtonLink, Heading, IconButton, SearchField, ThemeProvider, createTheme, toHeadingLevel];';
+    'import { ButtonLink, Checkbox, Heading, IconButton, SearchField, Select, Switch, ThemeProvider } from "./react.js"; import { createTheme, toHeadingLevel } from "./index.js"; export const app = [ButtonLink, Checkbox, Heading, IconButton, SearchField, Select, Switch, ThemeProvider, createTheme, toHeadingLevel];';
 
   it("stay in development bundles", async () => {
     await expectShipped(app, { includes: WARNINGS, excludes: [] }, "development");
