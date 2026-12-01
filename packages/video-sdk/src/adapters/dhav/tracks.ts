@@ -10,7 +10,7 @@ import type {
 } from "../packets.js";
 import { peakPerSecond } from "../packets.js";
 import { leadingParameterSets } from "./bitstream.js";
-import type { DhavIndex, PacketIndex } from "./scan.js";
+import { type DhavIndex, type PacketIndex, SOUND_SLEW } from "./scan.js";
 
 /** One packet of a DHAV file: its place in the index, and its payload. */
 class DhavPacket implements VideoPacket, AudioPacket {
@@ -239,7 +239,11 @@ export function walkDhav(index: DhavIndex): PacketWalk {
       displayWidth: video.width,
       displayHeight: video.height,
       rotation: 0,
-      frameRate: peakPerSecond(video.times.slice()),
+      // The pictures' times follow the sound's clock, which can bring them
+      // closer together than the recorder took them by SOUND_SLEW at most:
+      // a second is counted with twice that to spare, so a recording at 25
+      // frames a second is never measured as 26.
+      frameRate: peakPerSecond(video.times.map((time) => time * (1 + 2 * SOUND_SLEW))),
       packets: video.count,
     },
     audio: audio

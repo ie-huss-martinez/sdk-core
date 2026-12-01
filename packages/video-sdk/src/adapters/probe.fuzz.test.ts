@@ -82,6 +82,7 @@ describe("the probe against mutated files", () => {
     "tiny.mp4",
     "tiny.webm",
     "numbered.dav",
+    "recorder.dav",
     "hevc.dav",
   ])(
     "settles for %s with random bytes overwritten",
