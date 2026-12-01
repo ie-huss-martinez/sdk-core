@@ -8,6 +8,7 @@ import { AnchorHTMLAttributes } from 'react';
 import { ButtonHTMLAttributes } from 'react';
 import { DialogHTMLAttributes } from 'react';
 import type { EditorMode } from '@hussmartinez/sdk-core';
+import { FieldsetHTMLAttributes } from 'react';
 import { ForwardRefExoticComponent } from 'react';
 import { HTMLAttributes } from 'react';
 import { InputHTMLAttributes } from 'react';
@@ -19,6 +20,7 @@ import { ReactNode } from 'react';
 import { Ref } from 'react';
 import { RefAttributes } from 'react';
 import { RefObject } from 'react';
+import { SelectHTMLAttributes } from 'react';
 import type { ShortcutPart } from '@hussmartinez/sdk-core';
 import type { SVGProps } from 'react';
 import { TextareaHTMLAttributes } from 'react';
@@ -106,6 +108,36 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "className"
 }
 
 // @public
+export const Checkbox: ForwardRefExoticComponent<CheckboxProps & RefAttributes<HTMLInputElement>>;
+
+// @public
+export interface CheckboxBaseProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "type" | "children">, StyleProps<CheckboxPart> {
+    readonly description?: ReactNode;
+    readonly indeterminate?: boolean | undefined;
+    readonly onCheckedChange?: ((checked: boolean) => void) | undefined;
+}
+
+// @public
+export const CheckboxGroup: ForwardRefExoticComponent<CheckboxGroupProps & RefAttributes<HTMLFieldSetElement>>;
+
+// @public
+export type CheckboxGroupPart = "root" | "legend" | "description" | "items" | "error";
+
+// @public
+export interface CheckboxGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, "className" | "children">, StyleProps<CheckboxGroupPart> {
+    readonly children: ReactNode;
+    readonly description?: ReactNode;
+    readonly error?: ReactNode;
+    readonly label: ReactNode;
+}
+
+// @public
+export type CheckboxPart = "root" | "control" | "input" | "box" | "indicator" | "label" | "description";
+
+// @public
+export type CheckboxProps = CheckboxBaseProps & ChoiceLabelProps;
+
+// @public
 export function CheckIcon(props: IconProps): ReactElement;
 
 // @public
@@ -116,6 +148,15 @@ export function ChevronLeftIcon(props: IconProps): ReactElement;
 
 // @public
 export function ChevronRightIcon(props: IconProps): ReactElement;
+
+// @public
+export type ChoiceLabelProps = {
+    readonly label: ReactNode;
+    readonly children?: undefined;
+} | {
+    readonly children: ReactNode;
+    readonly label?: undefined;
+};
 
 // @public
 export type ClassNames<Part extends string> = {
@@ -732,7 +773,25 @@ export interface SegmentedControlProps<Value extends string> extends Omit<HTMLAt
 }
 
 // @public
+export const Select: ForwardRefExoticComponent<SelectProps & RefAttributes<HTMLSelectElement>>;
+
+// @public
 export function SelectIcon(props: IconProps): ReactElement;
+
+// @public
+export type SelectPart = "root" | "control" | "indicator";
+
+// @public
+export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "className" | "multiple" | "size" | "children">, StyleProps<SelectPart> {
+    readonly children: ReactNode;
+    readonly indicator?: ReactNode;
+    readonly label?: string | undefined;
+    readonly onValueChange?: ((value: string) => void) | undefined;
+    readonly size?: SelectSize | undefined;
+}
+
+// @public
+export type SelectSize = "medium" | "small";
 
 // @public
 export function SettingsIcon(props: IconProps): ReactElement;
@@ -810,6 +869,21 @@ export interface StyleProps<Part extends string> {
     readonly classNames?: ClassNames<Part> | undefined;
     readonly unstyled?: boolean | undefined;
 }
+
+// @public
+export const Switch: ForwardRefExoticComponent<SwitchProps & RefAttributes<HTMLInputElement>>;
+
+// @public
+export interface SwitchBaseProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "type" | "role" | "children">, StyleProps<SwitchPart> {
+    readonly description?: ReactNode;
+    readonly onCheckedChange?: ((checked: boolean) => void) | undefined;
+}
+
+// @public
+export type SwitchPart = "root" | "control" | "input" | "track" | "thumb" | "label" | "description";
+
+// @public
+export type SwitchProps = SwitchBaseProps & ChoiceLabelProps;
 
 // @public
 export const TabBar: ForwardRefExoticComponent<TabBarProps & RefAttributes<HTMLDivElement>>;
