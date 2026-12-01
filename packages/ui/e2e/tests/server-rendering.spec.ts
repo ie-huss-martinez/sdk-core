@@ -68,6 +68,10 @@ for (const app of apps) {
         '<h3 class="hm-heading hm-tabs-title">Image</h3><p>Layers and filters.</p>',
         // The search field has no clear button of its own until it hydrates.
         '<div class="hm-search-field">',
+        // The form controls are native, and complete on the server.
+        '<div class="hm-select">',
+        'role="switch"',
+        '<fieldset class="hm-checkbox-group"',
         "<progress",
         'class="hm-slider"',
         'class="hm-field"',
@@ -139,6 +143,26 @@ for (const app of apps) {
       await page.getByRole("button", { name: "Clear search" }).click();
       await expect(search).toHaveValue("");
       await expect(search).toBeFocused();
+
+      // The select is named and described by its Field, and changes.
+      const pageSize = page.getByRole("combobox", { name: "Page size" });
+      await expect(pageSize).toHaveAccessibleDescription("For new documents");
+      await pageSize.selectOption("a4");
+      await expect(pageSize).toHaveValue("a4");
+
+      // The switch keeps its own state.
+      const snap = page.getByRole("switch", { name: "Snap to grid" });
+      await expect(snap).toBeChecked();
+      await page.getByText("Snap to grid", { exact: true }).click();
+      await expect(snap).not.toBeChecked();
+
+      // A mixed checkbox is mixed once it hydrates, and the group is described.
+      await expect(page.getByRole("checkbox", { name: "All pages" })).toBeChecked({
+        indeterminate: true,
+      });
+      await expect(page.getByRole("group", { name: "Export" })).toHaveAccessibleDescription(
+        "Choose what to include",
+      );
 
       // The slider keeps its own value and moves with the keyboard.
       const volume = page.getByRole("slider", { name: "Volume" });
