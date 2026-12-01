@@ -32,7 +32,7 @@
 
 ### The mixed state
 
-- **`indeterminate` is a prop the host controls.** HTML has no attribute for it, so the component sets the input's `indeterminate` property in an effect after every render, never during one ([sdk-core ADR 0063](../../../../docs/adr/0063-a-lint-for-what-react-components-do-while-rendering.md)). A press clears the property in the browser; the component sets it back after calling `onChange`, so the checkbox stays mixed until the host's next render says otherwise. The host decides, in `onCheckedChange`, what "Select all" does.
+- **`indeterminate` is a prop the host controls.** HTML has no attribute for it, so the component sets the input's `indeterminate` property in an effect after every render, never during one ([sdk-core ADR 0063](../../../../docs/adr/0063-a-lint-for-what-react-components-do-while-rendering.md)). A press clears the property in the browser; the component sets it back before calling `onChange` and `onCheckedChange`, so the checkbox stays mixed until the host's next render says otherwise. A host that renders inside those callbacks, such as with `flushSync`, has the last word. The host decides, in `onCheckedChange`, what "Select all" does.
 - **It's announced as the browser announces it,** "mixed" or "partially checked", because it's the native property, not an ARIA attribute. `aria-checked="mixed"` on a native checkbox is what ARIA in HTML says not to do.
 - **The dash wins over the tick:** a mixed checkbox that's also checked shows a dash.
 - **Before hydration, there's no mixed state,** since there's no attribute to render. A server-rendered "Select all" shows its checked state until the component runs. The README says so.
