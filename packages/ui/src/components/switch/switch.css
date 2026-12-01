@@ -10,7 +10,6 @@
 
   .hm-switch-track {
     block-size: var(--hm-switch-track-height, var(--hm-icon-size));
-    border: var(--hm-border-width) solid transparent;
     inline-size: var(--hm-switch-track-width, var(--hm-control-height));
   }
 
@@ -24,9 +23,11 @@
   /*
    * The thumb is a square inside the track, one border width from its edge,
    * at the start when off and at the end when on. Its place says the state
-   * with unstyled too, and in forced colours.
+   * with unstyled too, where it's drawn in currentColor, and in forced
+   * colours.
    */
   .hm-switch-thumb {
+    background: currentColor;
     block-size: calc(
       var(--hm-switch-track-height, var(--hm-icon-size)) -
       4 *
@@ -56,6 +57,8 @@
   /* Visual styles, dropped with unstyled. */
   .hm-switch:not([data-hm-unstyled]) .hm-switch-track {
     background: var(--hm-switch-track-bg, var(--hm-color-border-strong));
+    /* Transparent, so forced-colours mode still draws it. */
+    border-color: transparent;
     border-radius: var(--hm-radius-round);
     transition: background-color var(--hm-motion-duration-feedback) var(--hm-motion-easing-standard);
   }

@@ -136,6 +136,10 @@ describe("Switch", () => {
   it("keeps its thumb's place and its focus ring with unstyled", async () => {
     const container = render(toggle({ unstyled: true, defaultChecked: true }));
     expect(style(part(container, "track")).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    // The track's outline and the thumb are drawn in the text's colour.
+    const color = style(part(container, "track")).color;
+    expect(style(part(container, "track")).borderTopColor).toBe(color);
+    expect(style(part(container, "thumb")).backgroundColor).toBe(color);
     expect(await thumbSide(container)).toBe("right");
     await userEvent.tab();
     expect(style(part(container, "track")).outlineStyle).toBe("solid");

@@ -173,7 +173,9 @@ describe("Checkbox", () => {
 
   it("keeps its mark and its focus ring with unstyled", async () => {
     const container = render(box({ unstyled: true, defaultChecked: true }));
-    expect(style(part(container, "box")).borderTopStyle).toBe("none");
+    // Its outline is drawn in the text's colour, so it stays visible.
+    expect(style(part(container, "box")).borderTopStyle).toBe("solid");
+    expect(style(part(container, "box")).borderTopColor).toBe(style(part(container, "box")).color);
     expect(shown(container, "check")).toBe(true);
     await userEvent.tab();
     expect(style(part(container, "box")).outlineStyle).toBe("solid");

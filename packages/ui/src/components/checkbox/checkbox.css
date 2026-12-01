@@ -27,8 +27,13 @@
     cursor: not-allowed;
   }
 
+  /*
+   * Unstyled, the box and the track keep an outline in currentColor, so the
+   * control and its state stay visible until the host styles them.
+   */
   .hm-checkbox-box,
   .hm-switch-track {
+    border: var(--hm-border-width) solid currentColor;
     box-sizing: border-box;
     display: block;
     flex-shrink: 0;
