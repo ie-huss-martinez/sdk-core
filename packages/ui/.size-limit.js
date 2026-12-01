@@ -194,7 +194,7 @@ export default [
   entryBudget({
     name: "Stylesheet (./styles.css)",
     entry: "dist/styles.css",
-    // 18 kB; 17.86 kB with the select's, the checkbox's, the switch's and the
+    // 18 kB; 17.91 kB with the select's, the checkbox's, the switch's and the
     // checkbox group's rules (docs/adr/0018).
     // Before, 17 kB; 16.53 kB with the editor frame's column that keeps a host's
     // footer without a panel on wide frames (sdk-core ADR 0067).

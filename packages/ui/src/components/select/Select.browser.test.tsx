@@ -38,6 +38,7 @@ const select = (props: Partial<SelectProps> & { ref?: React.Ref<HTMLSelectElemen
 );
 const controlOf = (container: HTMLElement) =>
   container.querySelector("select") as HTMLSelectElement;
+const boxOf = (container: HTMLElement) => container.querySelector(".hm-select") as HTMLElement;
 const indicatorOf = (container: HTMLElement) =>
   container.querySelector(".hm-select-indicator") as HTMLElement;
 const style = (element: Element | null | undefined): CSSStyleDeclaration =>
@@ -52,19 +53,28 @@ describe("Select", () => {
       </>,
     );
     const text = style(container.querySelector(".hm-text-field"));
-    const control = style(controlOf(container));
+    const box = style(boxOf(container));
     for (const property of [
       "height",
       "backgroundColor",
       "borderTopColor",
       "borderTopWidth",
       "borderTopLeftRadius",
-      "fontSize",
-      "color",
     ] as const) {
-      expect(control[property], property).toBe(text[property]);
+      expect(box[property], property).toBe(text[property]);
     }
-    expect(control.appearance).toBe("none");
+    expect(style(controlOf(container)).fontSize).toBe(text.fontSize);
+    expect(style(controlOf(container)).color).toBe(text.color);
+    expect(style(controlOf(container)).appearance).toBe("none");
+  });
+
+  it("fills its box, so a press anywhere in the field opens it", () => {
+    const container = render(<div style={{ inlineSize: "16rem" }}>{select()}</div>);
+    const box = boxOf(container).getBoundingClientRect();
+    const control = controlOf(container).getBoundingClientRect();
+    const border = Number.parseFloat(style(boxOf(container)).borderTopWidth);
+    expect(control.width).toBeCloseTo(box.width - 2 * border, 0);
+    expect(control.height).toBeCloseTo(box.height - 2 * border, 0);
   });
 
   it("is as tall as a small button when it's small", () => {
@@ -74,7 +84,7 @@ describe("Select", () => {
         {select({ size: "small" })}
       </>,
     );
-    expect(style(controlOf(container)).height).toBe(
+    expect(style(boxOf(container)).height).toBe(
       style(container.querySelector(".hm-button")).height,
     );
   });
@@ -85,7 +95,7 @@ describe("Select", () => {
         {select({ size: "small" })}
       </div>,
     );
-    expect(controlOf(container).getBoundingClientRect().height).toBe(44);
+    expect(boxOf(container).getBoundingClientRect().height).toBe(44);
   });
 
   it("puts the indicator over the end of the select, leaving its text room, and lets presses through", () => {
@@ -122,12 +132,13 @@ describe("Select", () => {
     expect(controlOf(container).value).toBe("letter");
   });
 
-  it("draws the focus ring on the select from the keyboard", async () => {
+  it("draws the focus ring around the box from the keyboard", async () => {
     const container = render(select());
-    expect(style(controlOf(container)).outlineStyle).toBe("none");
+    expect(style(boxOf(container)).outlineStyle).toBe("none");
     await userEvent.tab();
     expect(document.activeElement).toBe(controlOf(container));
-    expect(style(controlOf(container)).outlineStyle).toBe("solid");
+    expect(style(boxOf(container)).outlineStyle).toBe("solid");
+    expect(style(controlOf(container)).outlineStyle).toBe("none");
   });
 
   it("shows a Field's error with its border, as a text field does", () => {
@@ -145,22 +156,15 @@ describe("Select", () => {
       );
     });
     expect(controlOf(container).getAttribute("aria-invalid")).toBe("true");
-    expect(style(controlOf(container)).borderTopColor).toBe(invalid);
+    expect(style(boxOf(container)).borderTopColor).toBe(invalid);
   });
 
   it("drops visual styles but keeps layout, the indicator and focus with unstyled", async () => {
-    const container = render(
-      <>
-        {select({ unstyled: true })}
-        <TextField label="Name" />
-      </>,
-    );
-    const text = style(container.querySelector(".hm-text-field"));
-    expect(style(controlOf(container)).borderTopLeftRadius).not.toBe(text.borderTopLeftRadius);
-    expect(style(controlOf(container)).backgroundColor).not.toBe(text.backgroundColor);
+    const container = render(select({ unstyled: true }));
+    expect(style(boxOf(container)).borderTopStyle).toBe("none");
     // A grid item, so its inline-flex is laid out as flex.
     expect(style(indicatorOf(container)).display).toBe("flex");
     await userEvent.tab();
-    expect(style(controlOf(container)).outlineStyle).toBe("solid");
+    expect(style(boxOf(container)).outlineStyle).toBe("solid");
   });
 });

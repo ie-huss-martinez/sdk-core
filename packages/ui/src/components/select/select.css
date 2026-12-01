@@ -1,16 +1,29 @@
 @layer hm.components {
   /*
    * Layout, focus and target size: kept with unstyled, so the select stays
-   * usable and accessible. The indicator sits over the select's end, in the
-   * same grid cell, and lets presses through to it.
+   * usable and accessible. The box around the select is the field, as a
+   * search field's is: it's as tall as a text field, the select fills it, and
+   * the indicator sits over the select's end, in the same grid cell, and lets
+   * presses through to it.
    */
   .hm-select {
-    align-items: center;
+    box-sizing: border-box;
     display: inline-grid;
+    min-block-size: max(
+      var(--hm-text-field-height, var(--hm-control-height)),
+      var(--hm-target-size)
+    );
     min-inline-size: var(--hm-target-size);
   }
 
-  .hm-select-control {
+  .hm-select--small {
+    min-block-size: max(
+      var(--hm-select-small-height, var(--hm-control-height-small)),
+      var(--hm-target-size)
+    );
+  }
+
+  .hm-select > .hm-select-control {
     /* The browser's own arrow would sit beside the indicator. */
     appearance: none;
     box-sizing: border-box;
@@ -18,11 +31,7 @@
     grid-area: 1 / 1;
     inline-size: 100%;
     margin: 0;
-    min-block-size: max(
-      var(--hm-text-field-height, var(--hm-control-height)),
-      var(--hm-target-size)
-    );
-    min-inline-size: var(--hm-target-size);
+    min-inline-size: 0;
     padding-block: 0;
     padding-inline: var(--hm-text-field-padding-x, var(--hm-control-padding-x))
       calc(
@@ -32,23 +41,22 @@
       );
   }
 
-  .hm-select--small .hm-select-control {
-    min-block-size: max(
-      var(--hm-select-small-height, var(--hm-control-height-small)),
-      var(--hm-target-size)
-    );
+  /* The ring goes around the box, which is what looks like the field. */
+  .hm-select > .hm-select-control:focus-visible {
+    outline: none;
   }
 
-  .hm-select-control:focus-visible {
+  .hm-select:has(> .hm-select-control:focus-visible) {
     outline: var(--hm-focus-ring);
     outline-offset: var(--hm-focus-ring-offset);
   }
 
-  .hm-select-control:disabled {
+  .hm-select > .hm-select-control:disabled {
     cursor: not-allowed;
   }
 
-  .hm-select-indicator {
+  .hm-select > .hm-select-indicator {
+    align-self: center;
     block-size: var(--hm-select-indicator-size, var(--hm-icon-size));
     display: inline-flex;
     grid-area: 1 / 1;
@@ -58,13 +66,13 @@
     pointer-events: none;
   }
 
-  .hm-select-indicator > svg {
+  .hm-select > .hm-select-indicator > svg {
     block-size: inherit;
     inline-size: inherit;
   }
 
-  /* Visual styles, dropped with unstyled. A select looks like a text field. */
-  .hm-select:not([data-hm-unstyled]) .hm-select-control {
+  /* Visual styles, dropped with unstyled. They're a text field's, with its tokens. */
+  .hm-select:not([data-hm-unstyled]) {
     background: var(--hm-text-field-bg, var(--hm-color-surface));
     border: var(--hm-border-width) solid
       var(--hm-text-field-border-color, var(--hm-color-border-strong));
@@ -77,16 +85,24 @@
     transition: border-color var(--hm-motion-duration-feedback) var(--hm-motion-easing-standard);
   }
 
-  .hm-select:not([data-hm-unstyled]) .hm-select-control[aria-invalid="true"] {
+  /* The box draws the field, so the select inside is bare. */
+  .hm-select:not([data-hm-unstyled]) > .hm-select-control {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  .hm-select:not([data-hm-unstyled]):has(> .hm-select-control[aria-invalid="true"]) {
     border-color: var(--hm-text-field-invalid-border-color, var(--hm-color-danger-text));
   }
 
-  .hm-select:not([data-hm-unstyled]) .hm-select-indicator {
+  .hm-select:not([data-hm-unstyled]) > .hm-select-indicator {
     color: var(--hm-select-indicator-fg, var(--hm-color-text-muted));
   }
 
-  .hm-select:not([data-hm-unstyled]) .hm-select-control:disabled,
-  .hm-select:not([data-hm-unstyled]) .hm-select-control:disabled + .hm-select-indicator {
+  .hm-select:not([data-hm-unstyled]):has(> .hm-select-control:disabled) {
     opacity: var(--hm-opacity-disabled);
   }
 
