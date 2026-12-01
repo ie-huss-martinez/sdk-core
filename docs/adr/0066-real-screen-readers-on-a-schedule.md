@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-23
 - **Refines:** [ADR 0065](0065-screen-reader-tests-with-a-virtual-screen-reader.md), with the real screen readers its virtual one stands in for
+- **Amended:** 2026-11-29: VoiceOver's steps expect what VoiceOver says by its own conventions, the runner tells its silence from speech, and Chrome's runs check that Alt with an arrow doesn't leave the page. See "Notes: what each screen reader does its own way"
 
 ## Context
 
@@ -35,7 +36,7 @@ Probed on GitHub's hosted runners, 2026-11-23, on a page with two buttons, a tog
 - **A known bug is a strict expected failure.** A step that fails today for a bug in a component keeps its expected fragments and names the bug's issue and the pairings it fails on. There it must fail: if it passes, the job fails and says to remove the marker. So a fix can't go unnoticed, and a marker can't outlive its bug. A marker can name the fragments its bug keeps from being said; then any other fragment missing still fails the step, so a bug can't hide another (amended 2026-11-24). An unmarked step that fails, or a marked step that fails on another pairing, fails the job as before.
 - **A problem in the runner is reported, not judged** (amended 2026-11-24). A step that the runner, not a component, keeps from working on a pairing, such as NVDA in Firefox starting outside the page in a job's second script ([#213](https://github.com/ie-huss-martinez/sdk-core/issues/213)), is marked report-only there, with the runner's issue. It's reported on the run and never fails it, since it may pass in one run and fail in the next, which a strict marker can't hold. A component's bug is never marked so.
 - **Every utterance counts.** Guidepup keeps only the first utterance of each command by default; these runs capture all of it, or a control's name said after its container, or an announcement after a focus change, would be lost.
-- **VoiceOver reports, and fails only when it can't start,** until its transcripts are steady across runs. Its spoken hints are turned off, the page settles before the first key, and each step waits until speech has stopped, counting phrases as [ADR 0065](0065-screen-reader-tests-with-a-virtual-screen-reader.md)'s entry does. A pull request that changes the workflow runs each of its scripts three times, and the differences go in the pull request.
+- **VoiceOver reports, and fails only when it can't start,** until its transcripts are steady across runs. What it's expected to say follows its own conventions, recorded in the notes below (amended 2026-11-29). Its spoken hints are turned off, the page settles before the first key, and each step waits until speech has stopped, counting phrases as [ADR 0065](0065-screen-reader-tests-with-a-virtual-screen-reader.md)'s entry does. A pull request that changes the workflow runs each of its scripts three times, and the differences go in the pull request.
 - **Every run saves a transcript per script,** with what was said at each step, what was missing, and the operating system, browser and screen reader versions, as an artifact and on the run's summary page.
 - **The Thai voice is installed only in learn-sdk's job,** since it takes most of that job's time.
 - **When it runs:** weekly, by hand before a release, and on pull requests that change the workflow or its scripts. A Windows and a macOS runner for every pull request would cost more than the changes it would catch, and its transcripts are read by a person.
@@ -55,4 +56,43 @@ Probed on GitHub's hosted runners, 2026-11-23, on a page with two buttons, a tog
 - **The manual passes shrink, and don't go away.** Browse mode, how the structure reads as a page, and anything VoiceOver says until it's steady stay with a person.
 - **A schedule finds a regression after it's merged,** up to a week later, where the virtual screen reader of [ADR 0065](0065-screen-reader-tests-with-a-virtual-screen-reader.md) finds most of them on the pull request.
 - **Hosted runners can change under it:** a new macOS image could turn SIP on, or a Firefox could show a new first-run screen. The run then fails to start, says so, and the probe's findings above are where to start.
-- **Follow-up:** VoiceOver moves to asserting once its transcripts are steady.
+- **Follow-up:** VoiceOver moves to asserting once its transcripts are steady. They were the same in three runs of each script on 2026-11-29; a few weekly runs that agree are the next evidence, and [#222](https://github.com/ie-huss-martinez/sdk-core/issues/222), where macOS sometimes refuses the keys, has to be settled first.
+
+## Notes: what each screen reader does its own way
+
+Added on 2026-11-29. The maintainer asked that these runs replace the manual passes wherever they can. For that, a failing step has to mean something, so a difference that's a screen reader's own convention is written into the scripts as one, with the run that showed it, and is no longer a failure. A difference that's a component's bug stays a known failure with its issue.
+
+### How VoiceOver's speech is captured
+
+Guidepup reads VoiceOver's last phrase for about two seconds after each command, and logs one entry for it. Three things follow, found in [run 46184282244](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46184282244) and fixed in the runner:
+
+- **Silence used to read as speech.** When VoiceOver says nothing new, its last phrase is still the one before, and guidepup logs it again. A step that expected "pressed" passed on the previous step's words, and a silent step looked spoken. The runner now keeps only what's new in each entry (`newSpeech` in `steps.mjs`).
+- **Late speech was lost.** VoiceOver's log only grows with a command, so anything said more than two seconds after a key was never heard, however long the runner waited. It now listens once more after a step's keys, for a second and a half.
+- **The item is recorded.** Each step saves what VoiceOver's cursor is on, with its state, such as "rice, selected, toggle button". It follows focus, and it's where VoiceOver keeps a state it doesn't say.
+
+### VoiceOver's conventions
+
+Each is in `.github/screen-readers/conventions.mjs`, named by the steps it applies to. The evidence is [run 46186370690](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46186370690), the first with the item recorded, and [run 46189894641](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46189894641), where each script ran three times and said the same.
+
+| VoiceOver | NVDA, for the same thing | What the step expects of VoiceOver |
+|---|---|---|
+| **Names a toggle's state only when it's pressed,** as "selected". An unpressed one is "Mute, toggle button" | "Mute, toggle button, not pressed" | The name and the role, and that neither "pressed" nor "selected" is said |
+| **Says nothing when the control that has focus changes under it:** pressing a toggle, or a row's control whose name holds its state | "pressed"; "Show Photo, not pressed" | Nothing said. The new state on the item: "to eat, selected, toggle button"; "Show Photo, not pressed" |
+| **Names what's around a control after it, and not every container:** "Mute, toggle button, Track 1, Voice, group"; a toolbar isn't named, the region around it is | "Track 1, Voice, grouping. Track 1, Voice, tool bar. Mute, toggle button" | Fragments in any order, as for NVDA. A step for both names only what both say |
+| **Says a group's description again, after a pause:** "…Choices for question 1, กิน, group", then "กิน" | Doesn't say the description at all ([#217](https://github.com/ie-huss-martinez/sdk-core/issues/217)) | The prompt, once or twice |
+| **Reads a grid as a table,** and no row's selection | "table", with "selected" on a selected row | The rows' names. The selection is the known failure [#208](https://github.com/ie-huss-martinez/sdk-core/issues/208), there too |
+
+The second row is the one a person should weigh: a VoiceOver user who presses a choice hears nothing, and learns the new state only by reading the item again. It's how VoiceOver treats every toggle on the web, so the components don't work around it, and [ui's manual pass](../../packages/ui/docs/testing/manual-pass.md) asks whether that's enough.
+
+### What isn't a convention
+
+Two things VoiceOver doesn't say are marked as known failures, with their issues, and not as its conventions:
+
+- **A list row's selection** ([#208](https://github.com/ie-huss-martinez/sdk-core/issues/208)), as above.
+- **The result of a check in learn-sdk's player** ([#269](https://github.com/ie-huss-martinez/sdk-core/issues/269)). "1 of 2 right" isn't said, by the shortcut or by the Check button, in nine runs of nine. The transcript isn't cut off: the runner listens for more than five seconds, the check runs, and VoiceOver says the same announcer's words for a placed word on the same page. Announcing it later, and wording it differently, were both tried on the runner and changed nothing, so nothing in learn-sdk was changed. The runner can say what's spoken, not why: the next step is a person with a Mac.
+
+### Keys
+
+- **"Ctrl" with an arrow is ⌘ on a Mac.** The list's step pressed Control+↓ on every system. On macOS that's the system's own shortcut, for an application's windows: in one run of three it took focus out of the page, and every later script of that run heard nothing. The step now presses `Mod`, as the manual pass always said.
+- **Alt with ← and → in Chrome.** The moving-clips script opens the story in Chrome with a page on each side in its history, and a step fails if the tab leaves the story. That's the manual pass's check that these keys don't go Back or Forward, for Chrome. Firefox is opened by the system, with no history and no address to read, so there it stays with a person.
+

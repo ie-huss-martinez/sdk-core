@@ -22,7 +22,16 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { nvda, voiceOver } from "@guidepup/guidepup";
 import { chromium } from "playwright";
-import { missingFragments, outcome, platformKey, stepsFor, waitForSpeech } from "./steps.mjs";
+import {
+  expectedOn,
+  missingFragments,
+  newSpeech,
+  outcome,
+  platformKey,
+  saidAnyway,
+  stepsFor,
+  waitForSpeech,
+} from "./steps.mjs";
 
 const { values } = parseArgs({
   options: {
@@ -128,6 +137,16 @@ function activateFirefox() {
   }
 }
 
+/** A page that isn't the story, for the history around it. */
+const ELSEWHERE = "data:text/html,<title>Elsewhere</title><p>Not the page under test.</p>";
+
+/**
+ * How long VoiceOver is listened to again after a step's keys, in
+ * milliseconds. Guidepup stops reading VoiceOver's last phrase about two
+ * seconds after a key, and a polite announcement can come later than that.
+ */
+const LISTEN_ON_MS = 1_500;
+
 /**
  * Opens a page in the real browser and returns how to close it.
  *
@@ -139,7 +158,13 @@ async function openPage(url) {
     let page;
     try {
       page = await browser.newPage();
+      // History in both directions, as the manual pass's part 1 sets up: a
+      // page before the story and one after it, then Back to the story. So
+      // Alt with ← or → would leave the page if a component let it through.
+      await page.goto(ELSEWHERE);
       await page.goto(url);
+      await page.goto(ELSEWHERE);
+      await page.goBack();
       await page.bringToFront();
     } catch (error) {
       // Nothing returns a way to close it, so close it here.
@@ -149,6 +174,8 @@ async function openPage(url) {
     return {
       version: `Chrome ${browser.version()}`,
       close: () => browser.close(),
+      // Where the tab is, to see that no key took it back or forward.
+      location: () => page.url(),
       // What has focus, from the page itself, to tell late speech from
       // focus that went somewhere else. Only Chrome has a page to ask.
       focus: () =>
@@ -284,18 +311,57 @@ async function runScript(script, attempt, info) {
       for (const key of step.keys) {
         await reader.press(platformKey(key, process.platform), CAPTURE);
       }
+      if (readerName === "voiceover") {
+        // VoiceOver's log only grows with a command, so listen once more
+        // for what it says late, such as a polite announcement.
+        await voiceOver.capture(() => sleep(LISTEN_ON_MS), CAPTURE);
+      }
       const { count: after, settled } = await waitForSpeech(count, { since: before });
       const log = await reader.spokenPhraseLog();
-      const said = [...log].slice(before, after);
+      const captured = [...log].slice(before, after);
+      // VoiceOver's entries repeat its last phrase when it says nothing
+      // new: only what's new counts as said.
+      let said = captured;
+      if (readerName === "voiceover") {
+        let previous = log[before - 1];
+        said = [];
+        for (const entry of captured) {
+          const fresh = newSpeech(entry, previous);
+          if (fresh) {
+            said.push(fresh);
+          }
+          previous = entry;
+        }
+      }
       const focus = await page.focus?.().catch(() => undefined);
-      const missing = missingFragments(said, step.expect);
+      // What VoiceOver's cursor is on, with its state, which follows focus.
+      const item =
+        readerName === "voiceover" ? await voiceOver.itemText().catch(() => undefined) : undefined;
+      const location = await page.location?.();
+      const pairing = `${readerName}-${browserName}`;
+      const expected = expectedOn(step, pairing);
+      const missing = [
+        ...missingFragments(said, expected.expect),
+        ...saidAnyway(said, expected.never),
+        ...missingFragments([item ?? ""], expected.item).map(
+          (fragment) => `${fragment}, on the item`,
+        ),
+      ];
+      if (location !== undefined && location !== url) {
+        missing.push("staying on the page");
+      }
       transcript.steps.push({
         ...step,
         said,
         missing,
-        ...outcome(step, missing, `${readerName}-${browserName}`),
+        ...outcome(step, missing, pairing),
         settled,
         ...(focus ? { focus } : {}),
+        ...(item ? { item } : {}),
+        // VoiceOver's entries as guidepup logged them, repeats and all, to
+        // tell a phrase that wasn't said from one taken for a repeat.
+        ...(readerName === "voiceover" ? { captured } : {}),
+        ...(location !== undefined && location !== url ? { location } : {}),
       });
     }
   } catch (error) {

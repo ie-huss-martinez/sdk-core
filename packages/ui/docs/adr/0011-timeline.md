@@ -1,7 +1,8 @@
 # 0011. A shared timeline: clips, a playhead and layers over whole units
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-17
+- **Accepted:** 2026-11-29, with its amendment for lanes, on what real screen readers said in the scheduled runs ([sdk-core ADR 0066](../../../../docs/adr/0066-real-screen-readers-on-a-schedule.md)), in place of the manual pass this record waited for. [Run 46184282244](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46184282244), on `main`, is the evidence. One of its two conditions is met only in part: Alt with ← and → is checked in real Chrome, and not yet in Firefox. See "What real screen readers and browsers showed"
 - **Amended:** 2026-11-23: a clip's name leaves out its place, which screen readers say for a listbox's options ([#205](https://github.com/ie-huss-martinez/sdk-core/issues/205)); and adding or removing a clip is announced ([#204](https://github.com/ie-huss-martinez/sdk-core/issues/204)). 2026-11-17, with the reviewer's rulings on the four open decisions, and with what the key tests do and don't prove; and again with step 1, as built: see "As built". On 2026-11-18, a proposed amendment for several lanes, clips with a start, and moving a clip by dragging: see "Proposed amendment"
 
 ## Context
@@ -167,7 +168,7 @@ The reviewer ruled on the four questions this record first left open, on 2026-11
 
 ## Proposed amendment: lanes, clips with a start, and moving a clip
 
-- **Status:** Proposed, 2026-11-18, with its open decisions ruled in review the same day. Nothing in this section is built. Like the rest of this record, it stays Proposed until the manual checks.
+- **Status:** Accepted on 2026-11-29 with the rest of this record, on what real screen readers said of the lanes and of moving a clip with the keys: see "What real screen readers and browsers showed". Proposed on 2026-11-18, with its open decisions ruled in review the same day.
 
 ### Why
 
@@ -359,3 +360,39 @@ The reviewer ruled on the six questions this amendment first left open, on 2026-
 - **`ui` takes on its largest component,** in three pull requests, each raising the React entry's size budget from its measurement. It's 15.94 kB of 16 kB today.
 - **Two manual checks stand between this record and Accepted:** the Alt and arrow keys in real Chrome and Firefox, above, and a pass with NVDA and VoiceOver, because nothing here has been tried with a screen reader, like `ReorderableList`. Both are scripted in [the manual pass](../testing/manual-pass.md).
 - Only the parts an application imports are shipped, so an editor without a timeline pays nothing.
+
+## What real screen readers and browsers showed
+
+Added on 2026-11-29, with the record's acceptance. Two manual checks stood between this record and Accepted: a pass with NVDA and VoiceOver, and Alt with the arrow keys in real Chrome and Firefox. The [Screen readers workflow](../../../../.github/workflows/screen-readers.yml) plays [the manual pass](../testing/manual-pass.md)'s lanes and moving-clips tables in real browsers, pressing each key as a person would, and saves what's said. The maintainer asked that these runs replace the manual pass wherever they can, so the record, and its amendment for lanes, clips with a start and moving a clip with the keys, are accepted on them. Dragging a clip is a pointer's work, and isn't something these runs do or a screen reader hears.
+
+**The evidence** is [run 46184282244](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46184282244), on `main`, with NVDA 2026.3 in Chrome 158 and Firefox 160 on Windows Server 2025, and VoiceOver in Safari 27.2 on macOS 26.7. Its transcripts are the run's artifacts. VoiceOver's part was run again three times each in [run 46189894641](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46189894641), and said the same each time.
+
+### The screen-reader pass
+
+| The design's claim | NVDA, the same in Chrome and Firefox | VoiceOver, Safari |
+|---|---|---|
+| The timeline is a named region, and the playhead a slider that says the time | "Timeline, region", "Playhead, slider, 3.33 seconds", then "3.37 seconds" after → | "3.33 seconds, Playhead, slider, Timeline, region", then "3.37 seconds" |
+| A lane is a group, with its header as a toolbar | "Track 1, Voice, grouping. Track 1, Voice, tool bar. Mute, toggle button, not pressed" | "Mute, toggle button, Track 1, Voice, group" |
+| → moves along the toolbar, without a mode switch | "Voice gain, slider, 0 decibels" | "0 decibels, Voice gain, slider" |
+| The clips are a list, with each clip's place said once | "Voice clips, list. Voice 1, not selected, 1 of 3" | "Voice 1 (1 of 3)" |
+| ↑ and ↓ move between lanes, and the new lane is named, with its state | "Track 3, Effects, muted, grouping. Effects clips, list. Effects 2, 2 of 3" | "Effects 2, selected (2 of 3), Track 3, Effects, muted, group" |
+| Taking a clip out of the selection is announced | "Effects 2, not selected" | The same words |
+| Alt with an arrow moves a clip, and focus stays on it | In Chrome: "voice-2, from 3.83 seconds", then the music lane's name with the clip. In Firefox the script isn't judged yet: see below | "voice-2, from 3.83 seconds, selected (1 of 2), music track, group" |
+
+So a `group` for each lane, holding a toolbar and a listbox, is heard as designed, and NVDA switches to focus mode by itself in the toolbar and in the clips.
+
+**What differs, and stays open:**
+
+- **NVDA's first Tab on a page goes past its first control,** the playhead, to the first lane's Mute. It does that to whatever comes first on a page, so it's NVDA's, not the timeline's ([#203](https://github.com/ie-huss-martinez/sdk-core/issues/203)).
+- **VoiceOver doesn't say "not pressed"** for Mute: it names a toggle's state only when it's pressed. The runs expect that of it (sdk-core ADR 0066).
+- **Moving clips with NVDA in Firefox isn't judged.** As a job's later script, NVDA there starts outside the page, which is the runner's problem ([#213](https://github.com/ie-huss-martinez/sdk-core/issues/213)). The same keys are heard in Chrome, and the lanes are heard in both.
+
+### Alt with the arrow keys in real browsers
+
+- **Chrome: checked, by the runs.** The moving-clips script opens the story in real Chrome with a page on each side in its history, as the manual pass sets it up, and presses Alt+←, Alt+→, Alt+↓ and Alt+↑ through the operating system. A step fails if the tab leaves the story. It stays, and the clip moves ([run 46186370690](https://github.com/ie-huss-martinez/sdk-core/actions/runs/46186370690), where this was added).
+- **Firefox: not checked.** The runs open Firefox through the system, with no history and no way to read its address. This is the part of the condition that isn't met, and the record is accepted with it outstanding. It stays in [the manual pass](../testing/manual-pass.md), with scrolling at 400%, which no run checks.
+
+**What the runs can't judge,** and the manual pass still asks of a person:
+
+- **Whether the wording is clear,** and how the lanes read as a page in NVDA's browse mode: the runs check that each name, role, state and announcement is said, not that a timeline with lanes makes sense spoken.
+- **The voice.** They read the screen reader's text, not its sound.

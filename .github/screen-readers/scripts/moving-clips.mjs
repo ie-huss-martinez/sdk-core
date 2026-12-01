@@ -41,7 +41,12 @@ export default {
       expect: ["voice-2", "from 4.00 seconds"],
       reportOnly: SECOND_IN_FIREFOX,
     },
+    // Back and Forward in Chrome and Firefox. In Chrome, the story has a
+    // page on each side in its history, and a step fails if the tab leaves
+    // it: the manual pass's part 1.
     { does: "Press Alt+←.", keys: ["Alt+ArrowLeft"], expect: [] },
+    { does: "Press Alt+→.", keys: ["Alt+ArrowRight"], expect: [] },
+    { does: "Press Alt+← again.", keys: ["Alt+ArrowLeft"], expect: [] },
     { does: "Press Alt+↓.", keys: ["Alt+ArrowDown"], expect: [] },
     {
       does: "Press ↑, then ↓: focus is still on the clip, now in the music lane.",

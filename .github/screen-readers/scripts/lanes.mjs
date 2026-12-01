@@ -1,6 +1,8 @@
 // ui's manual pass, the Lanes story: part 2's lanes table, without the
 // browse-mode step, which a person judges by reading.
 
+import { UNPRESSED_IS_UNSAID } from "../conventions.mjs";
+
 /** NVDA in both browsers, where its first Tab differs from VoiceOver's. */
 const NVDA = ["nvda-chrome", "nvda-firefox"];
 
@@ -27,6 +29,7 @@ export default {
       does: "Tab to the voice lane's controls.",
       keys: ["Tab"],
       expect: ["Mute", "toggle button", "not pressed"],
+      conventions: [UNPRESSED_IS_UNSAID],
     },
     { does: "Press → to its gain.", keys: ["ArrowRight"], expect: ["Voice gain", "slider"] },
     { does: "Tab to the voice clips.", keys: ["Tab"], expect: ["Voice 1"] },
