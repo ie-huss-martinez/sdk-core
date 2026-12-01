@@ -307,6 +307,27 @@ Fine-grained overrides for one component. `ui` never declares them: each compone
 | `--hm-text-area-padding-y` | `--hm-inset-tight` | Space above and below a text area's text. |
 | `--hm-search-field-gap` | `--hm-control-gap` | Gap between a search field's icon, its input and what follows. |
 | `--hm-search-field-icon-fg` | `--hm-color-text-muted` | Colour of a search field's icon. |
+| `--hm-select-small-height` | `--hm-control-height-small` | Height of a small select, for toolbars and filters. |
+| `--hm-select-indicator-size` | `--hm-icon-size` | Size of a select's indicator, the chevron after its value. |
+| `--hm-select-indicator-fg` | `--hm-color-text-muted` | Colour of a select's indicator. |
+| `--hm-checkbox-size` | `--hm-icon-size` | Size of a checkbox's box. |
+| `--hm-checkbox-radius` | `--hm-radius-control` | Corner radius of a checkbox's box, capped at a quarter of its size so it never reads as a radio button. |
+| `--hm-checkbox-bg` | `--hm-color-surface` | Background of an unchecked checkbox. |
+| `--hm-checkbox-border-color` | `--hm-color-border-strong` | Border of an unchecked checkbox. It needs 3:1 contrast with the surface. |
+| `--hm-checkbox-checked-bg` | `--hm-color-accent` | Background of a checked or mixed checkbox. |
+| `--hm-checkbox-checked-fg` | `--hm-color-on-accent` | Colour of a checked or mixed checkbox's mark. |
+| `--hm-checkbox-invalid-border-color` | `--hm-color-danger-text` | Border of a checkbox marked invalid. It needs 3:1 contrast with the surface. |
+| `--hm-checkbox-gap` | `--hm-control-gap` | Gap between a checkbox and its label. |
+| `--hm-checkbox-description-fg` | `--hm-color-text-muted` | Colour of a checkbox's or a checkbox group's description. |
+| `--hm-checkbox-group-gap` | `--hm-gap-tight` | Space between a checkbox group's legend, description, checkboxes and error. |
+| `--hm-switch-track-width` | `--hm-control-height` | Width of a switch's track. |
+| `--hm-switch-track-height` | `--hm-icon-size` | Height of a switch's track. |
+| `--hm-switch-track-bg` | `--hm-color-border-strong` | Track of a switch that's off. It needs 3:1 contrast with the surface. |
+| `--hm-switch-track-checked-bg` | `--hm-color-accent` | Track of a switch that's on. |
+| `--hm-switch-thumb-color` | `--hm-color-surface` | Thumb of a switch that's off. |
+| `--hm-switch-thumb-checked-color` | `--hm-color-on-accent` | Thumb of a switch that's on. |
+| `--hm-switch-gap` | `--hm-control-gap` | Gap between a switch and its label. |
+| `--hm-switch-description-fg` | `--hm-color-text-muted` | Colour of a switch's description. |
 | `--hm-reorderable-list-gap` | `--hm-gap-tight` | Space between a reorderable list's rows, and between a row's cells. |
 | `--hm-reorderable-list-row-height` | `--hm-control-height` | Height of a reorderable list's row. |
 | `--hm-reorderable-list-row-padding-x` | `--hm-control-padding-x` | Space at the start and end of a reorderable list's item. |

@@ -3,6 +3,8 @@ import {
   ArrowRightIcon,
   Button,
   ButtonLink,
+  Checkbox,
+  CheckboxGroup,
   ColorField,
   Dialog,
   Field,
@@ -18,8 +20,10 @@ import {
   ReorderableListItem,
   SearchField,
   SegmentedControl,
+  Select,
   Slider,
   Spinner,
+  Switch,
   Tabs,
   Tag,
   TagList,
@@ -321,6 +325,17 @@ export function App() {
           <TextField defaultValue="report" />
         </Field>
         <SearchField label="Search pages" defaultValue="invoice" />
+        <Field label="Page size" description="For new documents">
+          <Select defaultValue="letter">
+            <option value="a4">A4</option>
+            <option value="letter">Letter</option>
+          </Select>
+        </Field>
+        <Switch label="Snap to grid" defaultChecked />
+        <CheckboxGroup label="Export" description="Choose what to include">
+          <Checkbox label="All pages" indeterminate />
+          <Checkbox label="Notes" defaultChecked />
+        </CheckboxGroup>
         <Field label="Caption">
           <TextArea defaultValue="A page" />
         </Field>
