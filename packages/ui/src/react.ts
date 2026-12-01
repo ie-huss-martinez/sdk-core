@@ -31,6 +31,18 @@ export { IconButton } from "./components/button/IconButton.js";
 export type { CardPart, CardProps } from "./components/card/Card.js";
 export { Card } from "./components/card/Card.js";
 export type {
+  CheckboxBaseProps,
+  CheckboxPart,
+  CheckboxProps,
+} from "./components/checkbox/Checkbox.js";
+export { Checkbox } from "./components/checkbox/Checkbox.js";
+export type {
+  CheckboxGroupPart,
+  CheckboxGroupProps,
+} from "./components/checkbox/CheckboxGroup.js";
+export { CheckboxGroup } from "./components/checkbox/CheckboxGroup.js";
+export type { ChoiceLabelProps } from "./components/checkbox/choice.js";
+export type {
   ColorFieldPart,
   ColorFieldProps,
   ColorSwatch,
@@ -120,6 +132,8 @@ export type {
   SegmentedControlProps,
 } from "./components/segmented-control/SegmentedControl.js";
 export { SegmentedControl } from "./components/segmented-control/SegmentedControl.js";
+export type { SelectPart, SelectProps, SelectSize } from "./components/select/Select.js";
+export { Select } from "./components/select/Select.js";
 export type { SettingsPanelProps } from "./components/settings-panel/SettingsPanel.js";
 export { SettingsPanel } from "./components/settings-panel/SettingsPanel.js";
 export type { ClassNames, StyleProps } from "./components/shared/style-props.js";
@@ -129,6 +143,8 @@ export type { SliderProps } from "./components/slider/Slider.js";
 export { Slider } from "./components/slider/Slider.js";
 export type { SpinnerProps } from "./components/spinner/Spinner.js";
 export { Spinner } from "./components/spinner/Spinner.js";
+export type { SwitchBaseProps, SwitchPart, SwitchProps } from "./components/switch/Switch.js";
+export { Switch } from "./components/switch/Switch.js";
 export type { TabBarItem, TabBarPart, TabBarProps } from "./components/tab-bar/TabBar.js";
 export { TabBar } from "./components/tab-bar/TabBar.js";
 export type { TabsItem, TabsPart, TabsProps } from "./components/tabs/Tabs.js";

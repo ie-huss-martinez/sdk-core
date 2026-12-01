@@ -1,0 +1,194 @@
+@layer hm.components {
+  /*
+   * What a checkbox shares with a switch (docs/adr/0018): a native checkbox,
+   * invisible over the box or track that shows its state, in a label that's
+   * the target, with a description below. Layout, focus and target size are
+   * kept with unstyled, so both stay usable and accessible.
+   */
+  .hm-checkbox,
+  .hm-switch {
+    display: grid;
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .hm-checkbox-control,
+  .hm-switch-control {
+    align-items: center;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: inline-flex;
+    min-block-size: var(--hm-target-size);
+    min-inline-size: var(--hm-target-size);
+  }
+
+  .hm-checkbox-control:has(.hm-checkbox-input:disabled),
+  .hm-switch-control:has(.hm-switch-input:disabled) {
+    cursor: not-allowed;
+  }
+
+  .hm-checkbox-box,
+  .hm-switch-track {
+    box-sizing: border-box;
+    display: block;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  /* The real control: it takes the presses, focus and the form's value. */
+  .hm-checkbox-input,
+  .hm-switch-input {
+    appearance: none;
+    block-size: 100%;
+    cursor: inherit;
+    inline-size: 100%;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    position: absolute;
+  }
+
+  /* The focus ring goes round what shows the state. */
+  .hm-checkbox-box:has(> .hm-checkbox-input:focus-visible),
+  .hm-switch-track:has(> .hm-switch-input:focus-visible) {
+    outline: var(--hm-focus-ring);
+    outline-offset: var(--hm-focus-ring-offset);
+  }
+
+  /* The checkbox. */
+  .hm-checkbox-control {
+    gap: var(--hm-checkbox-gap, var(--hm-control-gap));
+  }
+
+  .hm-checkbox-box {
+    block-size: var(--hm-checkbox-size, var(--hm-icon-size));
+    inline-size: var(--hm-checkbox-size, var(--hm-icon-size));
+  }
+
+  .hm-checkbox-description {
+    padding-inline-start: calc(
+      var(--hm-checkbox-size, var(--hm-icon-size)) +
+      var(--hm-checkbox-gap, var(--hm-control-gap))
+    );
+  }
+
+  /*
+   * The mark is drawn in currentColor, and shows the state with unstyled too:
+   * a tick while checked, a dash while mixed, which wins over checked.
+   */
+  .hm-checkbox-indicator {
+    display: grid;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .hm-checkbox-indicator > svg {
+    block-size: 100%;
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    visibility: hidden;
+  }
+
+  .hm-checkbox-input:checked:not(:indeterminate) + .hm-checkbox-indicator > .hm-checkbox-check,
+  .hm-checkbox-input:indeterminate + .hm-checkbox-indicator > .hm-checkbox-dash {
+    visibility: visible;
+  }
+
+  /* Visual styles, dropped with unstyled. */
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-box {
+    background: var(--hm-checkbox-bg, var(--hm-color-surface));
+    border: var(--hm-border-width) solid
+      var(--hm-checkbox-border-color, var(--hm-color-border-strong));
+    /* Capped, so a large radius never makes it read as a radio button. */
+    border-radius: min(var(--hm-checkbox-radius, var(--hm-radius-control)), 25%);
+    color: var(--hm-checkbox-checked-fg, var(--hm-color-on-accent));
+    transition-duration: var(--hm-motion-duration-feedback);
+    transition-property: background-color, border-color;
+    transition-timing-function: var(--hm-motion-easing-standard);
+  }
+
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-box:has(> [aria-invalid="true"]) {
+    border-color: var(--hm-checkbox-invalid-border-color, var(--hm-color-danger-text));
+  }
+
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-box:has(> :checked, > :indeterminate) {
+    background: var(--hm-checkbox-checked-bg, var(--hm-color-accent));
+    border-color: var(--hm-checkbox-checked-bg, var(--hm-color-accent));
+  }
+
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-label,
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-label {
+    color: var(--hm-color-text);
+    font-family: var(--hm-font-family);
+    font-size: var(--hm-font-size-body);
+    letter-spacing: var(--hm-letter-spacing);
+    line-height: var(--hm-line-height-body);
+  }
+
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-description,
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-description {
+    font-family: var(--hm-font-family);
+    font-size: var(--hm-font-size-small);
+    letter-spacing: var(--hm-letter-spacing);
+    line-height: var(--hm-line-height-body);
+  }
+
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-description {
+    color: var(--hm-checkbox-description-fg, var(--hm-color-text-muted));
+  }
+
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-control:has(:disabled),
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-control:has(:disabled) {
+    opacity: var(--hm-opacity-disabled);
+  }
+
+  /* The group: a fieldset whose legend names it. */
+  .hm-checkbox-group {
+    border: 0;
+    display: grid;
+    gap: var(--hm-checkbox-group-gap, var(--hm-gap-tight));
+    justify-items: start;
+    margin: 0;
+    min-inline-size: 0;
+    padding: 0;
+  }
+
+  /* Floated, the legend is laid out as an item of the grid, with its gap. */
+  .hm-checkbox-group-legend {
+    float: inline-start;
+    padding: 0;
+  }
+
+  .hm-checkbox-group-items {
+    display: grid;
+    justify-items: start;
+  }
+
+  .hm-checkbox-group:not([data-hm-unstyled]) .hm-checkbox-group-legend {
+    color: var(--hm-field-label-fg, var(--hm-color-text));
+    font-family: var(--hm-font-family);
+    font-size: var(--hm-font-size-body);
+    font-weight: var(--hm-field-label-font-weight, var(--hm-font-weight-strong));
+    letter-spacing: var(--hm-letter-spacing);
+    line-height: var(--hm-line-height-body);
+  }
+
+  .hm-checkbox-group:not([data-hm-unstyled]) .hm-checkbox-group-description,
+  .hm-checkbox-group:not([data-hm-unstyled]) .hm-checkbox-group-error {
+    font-family: var(--hm-font-family);
+    font-size: var(--hm-field-message-font-size, var(--hm-font-size-small));
+    letter-spacing: var(--hm-letter-spacing);
+    line-height: var(--hm-line-height-body);
+  }
+
+  .hm-checkbox-group:not([data-hm-unstyled]) .hm-checkbox-group-description {
+    color: var(--hm-checkbox-description-fg, var(--hm-color-text-muted));
+  }
+
+  .hm-checkbox-group:not([data-hm-unstyled]) .hm-checkbox-group-error {
+    color: var(--hm-field-error-fg, var(--hm-color-danger-text));
+  }
+
+  /* Reduced motion needs no rule here: its duration token is zero (sdk-core ADR 0067). */
+}

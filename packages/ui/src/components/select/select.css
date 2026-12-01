@@ -1,0 +1,94 @@
+@layer hm.components {
+  /*
+   * Layout, focus and target size: kept with unstyled, so the select stays
+   * usable and accessible. The indicator sits over the select's end, in the
+   * same grid cell, and lets presses through to it.
+   */
+  .hm-select {
+    align-items: center;
+    display: inline-grid;
+    min-inline-size: var(--hm-target-size);
+  }
+
+  .hm-select-control {
+    /* The browser's own arrow would sit beside the indicator. */
+    appearance: none;
+    box-sizing: border-box;
+    cursor: pointer;
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    margin: 0;
+    min-block-size: max(
+      var(--hm-text-field-height, var(--hm-control-height)),
+      var(--hm-target-size)
+    );
+    min-inline-size: var(--hm-target-size);
+    padding-block: 0;
+    padding-inline: var(--hm-text-field-padding-x, var(--hm-control-padding-x))
+      calc(
+        var(--hm-text-field-padding-x, var(--hm-control-padding-x)) +
+        var(--hm-select-indicator-size, var(--hm-icon-size)) +
+        var(--hm-control-gap)
+      );
+  }
+
+  .hm-select--small .hm-select-control {
+    min-block-size: max(
+      var(--hm-select-small-height, var(--hm-control-height-small)),
+      var(--hm-target-size)
+    );
+  }
+
+  .hm-select-control:focus-visible {
+    outline: var(--hm-focus-ring);
+    outline-offset: var(--hm-focus-ring-offset);
+  }
+
+  .hm-select-control:disabled {
+    cursor: not-allowed;
+  }
+
+  .hm-select-indicator {
+    block-size: var(--hm-select-indicator-size, var(--hm-icon-size));
+    display: inline-flex;
+    grid-area: 1 / 1;
+    inline-size: var(--hm-select-indicator-size, var(--hm-icon-size));
+    justify-self: end;
+    margin-inline-end: var(--hm-text-field-padding-x, var(--hm-control-padding-x));
+    pointer-events: none;
+  }
+
+  .hm-select-indicator > svg {
+    block-size: inherit;
+    inline-size: inherit;
+  }
+
+  /* Visual styles, dropped with unstyled. A select looks like a text field. */
+  .hm-select:not([data-hm-unstyled]) .hm-select-control {
+    background: var(--hm-text-field-bg, var(--hm-color-surface));
+    border: var(--hm-border-width) solid
+      var(--hm-text-field-border-color, var(--hm-color-border-strong));
+    border-radius: var(--hm-text-field-radius, var(--hm-radius-control));
+    color: var(--hm-text-field-fg, var(--hm-color-text));
+    font-family: var(--hm-font-family);
+    font-size: var(--hm-font-size-body);
+    letter-spacing: var(--hm-letter-spacing);
+    line-height: var(--hm-line-height-tight);
+    transition: border-color var(--hm-motion-duration-feedback) var(--hm-motion-easing-standard);
+  }
+
+  .hm-select:not([data-hm-unstyled]) .hm-select-control[aria-invalid="true"] {
+    border-color: var(--hm-text-field-invalid-border-color, var(--hm-color-danger-text));
+  }
+
+  .hm-select:not([data-hm-unstyled]) .hm-select-indicator {
+    color: var(--hm-select-indicator-fg, var(--hm-color-text-muted));
+  }
+
+  .hm-select:not([data-hm-unstyled]) .hm-select-control:disabled,
+  .hm-select:not([data-hm-unstyled]) .hm-select-control:disabled + .hm-select-indicator {
+    opacity: var(--hm-opacity-disabled);
+  }
+
+  /* Reduced motion needs no rule here: its duration token is zero (sdk-core ADR 0067). */
+}

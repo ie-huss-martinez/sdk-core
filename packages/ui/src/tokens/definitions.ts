@@ -742,6 +742,27 @@ export type ComponentTokenName =
   | "text-area-padding-y"
   | "search-field-gap"
   | "search-field-icon-fg"
+  | "select-small-height"
+  | "select-indicator-size"
+  | "select-indicator-fg"
+  | "checkbox-size"
+  | "checkbox-radius"
+  | "checkbox-bg"
+  | "checkbox-border-color"
+  | "checkbox-checked-bg"
+  | "checkbox-checked-fg"
+  | "checkbox-invalid-border-color"
+  | "checkbox-gap"
+  | "checkbox-description-fg"
+  | "checkbox-group-gap"
+  | "switch-track-width"
+  | "switch-track-height"
+  | "switch-track-bg"
+  | "switch-track-checked-bg"
+  | "switch-thumb-color"
+  | "switch-thumb-checked-color"
+  | "switch-gap"
+  | "switch-description-fg"
   | "reorderable-list-gap"
   | "reorderable-list-row-height"
   | "reorderable-list-row-padding-x"
@@ -1006,6 +1027,27 @@ const component = {
   "text-area-padding-y": { fallback: "inset-tight" },
   "search-field-gap": { fallback: "control-gap" },
   "search-field-icon-fg": { fallback: "color-text-muted" },
+  "select-small-height": { fallback: "control-height-small" },
+  "select-indicator-size": { fallback: "icon-size" },
+  "select-indicator-fg": { fallback: "color-text-muted" },
+  "checkbox-size": { fallback: "icon-size" },
+  "checkbox-radius": { fallback: "radius-control" },
+  "checkbox-bg": { fallback: "color-surface" },
+  "checkbox-border-color": { fallback: "color-border-strong" },
+  "checkbox-checked-bg": { fallback: "color-accent" },
+  "checkbox-checked-fg": { fallback: "color-on-accent" },
+  "checkbox-invalid-border-color": { fallback: "color-danger-text" },
+  "checkbox-gap": { fallback: "control-gap" },
+  "checkbox-description-fg": { fallback: "color-text-muted" },
+  "checkbox-group-gap": { fallback: "gap-tight" },
+  "switch-track-width": { fallback: "control-height" },
+  "switch-track-height": { fallback: "icon-size" },
+  "switch-track-bg": { fallback: "color-border-strong" },
+  "switch-track-checked-bg": { fallback: "color-accent" },
+  "switch-thumb-color": { fallback: "color-surface" },
+  "switch-thumb-checked-color": { fallback: "color-on-accent" },
+  "switch-gap": { fallback: "control-gap" },
+  "switch-description-fg": { fallback: "color-text-muted" },
   "reorderable-list-gap": { fallback: "gap-tight" },
   "reorderable-list-row-height": { fallback: "control-height" },
   "reorderable-list-row-padding-x": { fallback: "control-padding-x" },

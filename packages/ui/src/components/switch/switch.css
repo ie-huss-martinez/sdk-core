@@ -1,0 +1,84 @@
+@layer hm.components {
+  /*
+   * A switch's own rules. What it shares with a checkbox, the native input
+   * over the track, the label as the target and the focus ring, is in
+   * checkbox.css (docs/adr/0018).
+   */
+  .hm-switch-control {
+    gap: var(--hm-switch-gap, var(--hm-control-gap));
+  }
+
+  .hm-switch-track {
+    block-size: var(--hm-switch-track-height, var(--hm-icon-size));
+    border: var(--hm-border-width) solid transparent;
+    inline-size: var(--hm-switch-track-width, var(--hm-control-height));
+  }
+
+  .hm-switch-description {
+    padding-inline-start: calc(
+      var(--hm-switch-track-width, var(--hm-control-height)) +
+      var(--hm-switch-gap, var(--hm-control-gap))
+    );
+  }
+
+  /*
+   * The thumb is a square inside the track, one border width from its edge,
+   * at the start when off and at the end when on. Its place says the state
+   * with unstyled too, and in forced colours.
+   */
+  .hm-switch-thumb {
+    block-size: calc(
+      var(--hm-switch-track-height, var(--hm-icon-size)) -
+      4 *
+      var(--hm-border-width)
+    );
+    border: var(--hm-border-width) solid transparent;
+    box-sizing: border-box;
+    inline-size: calc(
+      var(--hm-switch-track-height, var(--hm-icon-size)) -
+      4 *
+      var(--hm-border-width)
+    );
+    inset-block-start: var(--hm-border-width);
+    inset-inline-start: var(--hm-border-width);
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .hm-switch-input:checked + .hm-switch-thumb {
+    inset-inline-start: calc(
+      var(--hm-switch-track-width, var(--hm-control-height)) -
+      var(--hm-switch-track-height, var(--hm-icon-size)) +
+      var(--hm-border-width)
+    );
+  }
+
+  /* Visual styles, dropped with unstyled. */
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-track {
+    background: var(--hm-switch-track-bg, var(--hm-color-border-strong));
+    border-radius: var(--hm-radius-round);
+    transition: background-color var(--hm-motion-duration-feedback) var(--hm-motion-easing-standard);
+  }
+
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-track:has(> :checked) {
+    background: var(--hm-switch-track-checked-bg, var(--hm-color-accent));
+  }
+
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-thumb {
+    background: var(--hm-switch-thumb-color, var(--hm-color-surface));
+    border-radius: var(--hm-radius-round);
+    transition-duration: var(--hm-motion-duration-feedback);
+    transition-property: background-color, inset-inline-start;
+    transition-timing-function: var(--hm-motion-easing-standard);
+  }
+
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-input:checked + .hm-switch-thumb {
+    background: var(--hm-switch-thumb-checked-color, var(--hm-color-on-accent));
+  }
+
+  .hm-switch:not([data-hm-unstyled]) .hm-switch-description {
+    color: var(--hm-switch-description-fg, var(--hm-color-text-muted));
+  }
+
+  /* Reduced motion needs no rule here: its duration token is zero (sdk-core ADR 0067). */
+}
