@@ -263,8 +263,26 @@ describe("what applications ship", () => {
         excludes: ["hm-text-field", "hm-tabs", "dialog.close", "buttonLink.newTab", ROVING_FOCUS],
       },
     );
-    // The form controls ship no text and none of each other, apart from what
-    // a checkbox shares with a switch: the group's context.
+    // Tabs bring the heading they show before they're ready, and nothing else.
+    await expectShipped('import { Tabs } from "./react.js"; export const app = Tabs;', {
+      includes: ["hm-tabs", "tablist", "hm-heading"],
+      excludes: ["hm-button", "hm-tab-bar", "hm-toolbar", "dialog.close", ROVING_FOCUS],
+    });
+    // A link ships its own text, the new-tab hint, and none of the other
+    // components'; a button ships nothing of the link.
+    await expectShipped('import { ButtonLink } from "./react.js"; export const app = ButtonLink;', {
+      includes: ["hm-button-link", "buttonLink.newTab"],
+      excludes: ["aria-pressed", "hm-tag", "dialog.close", "INVALID_THEME_TOKEN", ROVING_FOCUS],
+    });
+    await expectShipped('import { Button } from "./react.js"; export const app = Button;', {
+      includes: ["hm-button"],
+      excludes: ["hm-button-link", "buttonLink.newTab", "noopener"],
+    });
+  });
+
+  // Their own test, so each bundles a handful of imports, well within the
+  // unit tests' time limit.
+  it("ships no text with the form controls, and none of each other (docs/adr/0018)", async () => {
     await expectShipped('import { Select } from "./react.js"; export const app = Select;', {
       includes: ["hm-select", "chevron-down"],
       excludes: ["hm-text-field", "hm-checkbox", "hm-switch", "hm-button", ROVING_FOCUS],
@@ -285,21 +303,6 @@ describe("what applications ship", () => {
       'import { Field, TextField, NumberField, Slider } from "./react.js"; export const app = [Field, TextField, NumberField, Slider];',
       { includes: ["hm-field"], excludes: ["hm-select", "hm-checkbox", "hm-switch"] },
     );
-    // Tabs bring the heading they show before they're ready, and nothing else.
-    await expectShipped('import { Tabs } from "./react.js"; export const app = Tabs;', {
-      includes: ["hm-tabs", "tablist", "hm-heading"],
-      excludes: ["hm-button", "hm-tab-bar", "hm-toolbar", "dialog.close", ROVING_FOCUS],
-    });
-    // A link ships its own text, the new-tab hint, and none of the other
-    // components'; a button ships nothing of the link.
-    await expectShipped('import { ButtonLink } from "./react.js"; export const app = ButtonLink;', {
-      includes: ["hm-button-link", "buttonLink.newTab"],
-      excludes: ["aria-pressed", "hm-tag", "dialog.close", "INVALID_THEME_TOKEN", ROVING_FOCUS],
-    });
-    await expectShipped('import { Button } from "./react.js"; export const app = Button;', {
-      includes: ["hm-button"],
-      excludes: ["hm-button-link", "buttonLink.newTab", "noopener"],
-    });
   });
 
   it("drops everything from the root entry that isn't imported", async () => {
