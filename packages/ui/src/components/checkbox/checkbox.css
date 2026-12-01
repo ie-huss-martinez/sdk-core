@@ -101,7 +101,11 @@
     border: var(--hm-border-width) solid
       var(--hm-checkbox-border-color, var(--hm-color-border-strong));
     /* Capped, so a large radius never makes it read as a radio button. */
-    border-radius: min(var(--hm-checkbox-radius, var(--hm-radius-control)), 25%);
+    border-radius: min(
+      var(--hm-checkbox-radius, var(--hm-radius-control)),
+      var(--hm-checkbox-size, var(--hm-icon-size)) /
+      4
+    );
     color: var(--hm-checkbox-checked-fg, var(--hm-color-on-accent));
     transition-duration: var(--hm-motion-duration-feedback);
     transition-property: background-color, border-color;
@@ -154,9 +158,12 @@
     padding: 0;
   }
 
-  /* Floated, the legend is laid out as an item of the grid, with its gap. */
+  /*
+   * The legend stays the fieldset's own, outside its grid, in every engine;
+   * its margin is the gap the grid gives the other items.
+   */
   .hm-checkbox-group-legend {
-    float: inline-start;
+    margin-block-end: var(--hm-checkbox-group-gap, var(--hm-gap-tight));
     padding: 0;
   }
 

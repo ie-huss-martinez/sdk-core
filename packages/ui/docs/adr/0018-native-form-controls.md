@@ -42,7 +42,7 @@
 - **`CheckboxGroup` is a `<fieldset>` whose `<legend>` is the group's name.** Its `description` and `error` are elements after the legend, and the fieldset's own `aria-describedby` points at them. Screen readers read a group's description with its name when focus enters it, so "Notifications, Choose at least one, Choose a channel" is heard once, at the group, not repeated on every checkbox.
 - **An error marks the group invalid:** `aria-invalid="true"` on the fieldset, and on each checkbox inside, through context, unless a checkbox sets its own. Screen readers that don't read invalid groups still hear it on the checkbox, and each box takes the error's border.
 - **`disabled` is the fieldset's own,** which disables every checkbox inside without a prop on each.
-- **The legend is floated,** so it's laid out with the group's gap like its other items, rather than in the fieldset's border.
+- **The legend stays the fieldset's own,** with a margin of the group's gap after it, and no border is drawn round the group. Floating it into the group's grid instead lays it out differently in WebKit.
 
 ### Text, React and size
 
