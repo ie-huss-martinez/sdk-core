@@ -159,7 +159,7 @@ export default [
   entryBudget({
     name: "React entry (./react), with the shared code it loads",
     entry: "dist/react.js",
-    // 47.5 kB; 47.12 kB with Select, Switch, Checkbox and CheckboxGroup
+    // 47.5 kB; 47.13 kB with Select, Switch, Checkbox and CheckboxGroup
     // (docs/adr/0018), which their own scenarios below measure; the
     // scenarios that leave them out ship what they did before.
     // Before, 46.5 kB; 46.3 kB with the editor frame's `propertiesFooter`, a host's
@@ -194,7 +194,7 @@ export default [
   entryBudget({
     name: "Stylesheet (./styles.css)",
     entry: "dist/styles.css",
-    // 18 kB; 17.91 kB with the select's, the checkbox's, the switch's and the
+    // 18.5 kB; 18.02 kB with the select's, the checkbox's, the switch's and the
     // checkbox group's rules (docs/adr/0018).
     // Before, 17 kB; 16.53 kB with the editor frame's column that keeps a host's
     // footer without a panel on wide frames (sdk-core ADR 0067).
@@ -212,7 +212,7 @@ export default [
     // entry's is: to the measurement, rounded up to the next 0.5 kB. Every
     // application loads the whole stylesheet, so this one is the cost of
     // every component.
-    limit: "18 kB",
+    limit: "18.5 kB",
   }),
   // A floor: 0.6 kB; 0.56 kB, counting only the React names it uses
   // (sdk-config 0.12.1). A leak into every component shows here first.
@@ -283,7 +283,7 @@ export default [
   scenario("Select", ["Select"], "1 kB"),
   // 1 kB; 0.60 kB.
   scenario("Switch", ["Switch"], "1 kB"),
-  // 1.5 kB; 1.04 kB, with its tick and dash.
+  // 1.5 kB; 1.05 kB, with its tick and dash.
   scenario("Checkbox", ["Checkbox"], "1.5 kB"),
   // 1.5 kB; 1.23 kB.
   scenario("a CheckboxGroup of Checkboxes", ["CheckboxGroup", "Checkbox"], "1.5 kB"),

@@ -68,13 +68,13 @@ describe("Select", () => {
     expect(style(controlOf(container)).appearance).toBe("none");
   });
 
-  it("fills its box, so a press anywhere in the field opens it", () => {
+  it("fills its box, border included, so a press anywhere in the field opens it", () => {
     const container = render(<div style={{ inlineSize: "16rem" }}>{select()}</div>);
     const box = boxOf(container).getBoundingClientRect();
     const control = controlOf(container).getBoundingClientRect();
-    const border = Number.parseFloat(style(boxOf(container)).borderTopWidth);
-    expect(control.width).toBeCloseTo(box.width - 2 * border, 0);
-    expect(control.height).toBeCloseTo(box.height - 2 * border, 0);
+    expect(control.width).toBeCloseTo(box.width, 0);
+    expect(control.height).toBeCloseTo(box.height, 0);
+    expect(control.top).toBeCloseTo(box.top, 0);
   });
 
   it("is as tall as a small button when it's small", () => {
@@ -96,6 +96,8 @@ describe("Select", () => {
       </div>,
     );
     expect(boxOf(container).getBoundingClientRect().height).toBe(44);
+    // The select is the target, so it's the one that must be 44 px tall.
+    expect(controlOf(container).getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
   });
 
   it("puts the indicator over the end of the select, leaving its text room, and lets presses through", () => {

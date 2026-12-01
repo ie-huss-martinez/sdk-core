@@ -1,4 +1,5 @@
 import { act, createRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -68,6 +69,15 @@ function SelectAll() {
   );
 }
 
+/** An owner that renders at once, inside the change, and clears the mixed state. */
+function Synchronous() {
+  const [mixed, setMixed] = useState(true);
+  return box({
+    indeterminate: mixed,
+    onCheckedChange: () => flushSync(() => setMixed(false)),
+  });
+}
+
 describe("Checkbox", () => {
   it("is a checkbox named by its label, checked from the label, the box and Space", async () => {
     const onCheckedChange = vi.fn();
@@ -102,6 +112,13 @@ describe("Checkbox", () => {
     await userEvent.click(part(container, "box"));
     expect(onCheckedChange).toHaveBeenCalledWith(true);
     expect(inputOf(container).indeterminate).toBe(true);
+  });
+
+  it("lets an owner that renders at once, inside the change, clear the mixed state", async () => {
+    const container = render(<Synchronous />);
+    expect(inputOf(container).indeterminate).toBe(true);
+    await userEvent.click(part(container, "box"));
+    expect(inputOf(container).indeterminate).toBe(false);
   });
 
   it("works a Select all: mixed over some, checked over all, and clearing all", async () => {
@@ -208,6 +225,21 @@ describe("CheckboxGroup", () => {
     expect(description.top - legend.bottom).toBeCloseTo(Number.parseFloat(style(group).rowGap), 0);
     expect(part(container, "group-error").getBoundingClientRect().top).toBeGreaterThan(
       part(container, "control").getBoundingClientRect().bottom,
+    );
+  });
+
+  it("keeps the error's border on a checkbox that's checked or mixed", () => {
+    const container = render(
+      <CheckboxGroup label="Notify me by" error="Choose one">
+        {box({ defaultChecked: true })}
+        {box({ indeterminate: true })}
+      </CheckboxGroup>,
+    );
+    const danger = style(part(container, "group-error")).color;
+    expect(style(part(container, "box", 0)).borderTopColor).toBe(danger);
+    expect(style(part(container, "box", 1)).borderTopColor).toBe(danger);
+    expect(style(part(container, "box", 0)).backgroundColor).not.toBe(
+      style(part(container, "box", 0)).borderTopColor,
     );
   });
 

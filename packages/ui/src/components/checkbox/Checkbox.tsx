@@ -119,10 +119,11 @@ export const Checkbox = /* @__PURE__ */ forwardRef<HTMLInputElement, CheckboxPro
     });
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
+      // Kept until the owner's next render says otherwise. Restored first, so
+      // an owner that renders at once, such as with flushSync, has the last word.
+      event.currentTarget.indeterminate = indeterminate;
       onChange?.(event);
       onCheckedChange?.(event.currentTarget.checked);
-      // Kept until the owner's next render says otherwise.
-      event.currentTarget.indeterminate = indeterminate;
     };
 
     const hasDescription = hasContent(description);

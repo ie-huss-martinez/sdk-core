@@ -117,13 +117,14 @@
     transition-timing-function: var(--hm-motion-easing-standard);
   }
 
-  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-box:has(> [aria-invalid="true"]) {
-    border-color: var(--hm-checkbox-invalid-border-color, var(--hm-color-danger-text));
-  }
-
   .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-box:has(> :checked, > :indeterminate) {
     background: var(--hm-checkbox-checked-bg, var(--hm-color-accent));
     border-color: var(--hm-checkbox-checked-bg, var(--hm-color-accent));
+  }
+
+  /* After the checked look, so an invalid checkbox keeps its border when it's checked too. */
+  .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-box:has(> [aria-invalid="true"]) {
+    border-color: var(--hm-checkbox-invalid-border-color, var(--hm-color-danger-text));
   }
 
   .hm-checkbox:not([data-hm-unstyled]) .hm-checkbox-label,

@@ -28,8 +28,9 @@
     appearance: none;
     box-sizing: border-box;
     cursor: pointer;
+    align-self: stretch;
     grid-area: 1 / 1;
-    inline-size: 100%;
+    justify-self: stretch;
     margin: 0;
     min-inline-size: 0;
     padding-block: 0;
@@ -85,13 +86,18 @@
     transition: border-color var(--hm-motion-duration-feedback) var(--hm-motion-easing-standard);
   }
 
-  /* The box draws the field, so the select inside is bare. */
+  /*
+   * The box draws the field, so the select inside is bare. It reaches over
+   * the box's border, so the whole field, border included, is its target,
+   * and keeps the target size on coarse pointers.
+   */
   .hm-select:not([data-hm-unstyled]) > .hm-select-control {
     background: transparent;
     border: 0;
     color: inherit;
     font: inherit;
     letter-spacing: inherit;
+    margin: calc(-1 * var(--hm-border-width));
   }
 
   .hm-select:not([data-hm-unstyled]):has(> .hm-select-control[aria-invalid="true"]) {

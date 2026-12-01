@@ -65,7 +65,7 @@
 ## Consequences
 
 - Hosts get a select, a switch, a checkbox and a group whose names, states and errors are decided and tested once: unit tests of the server markup, browser tests on three engines, the catalogue's stories with axe in three themes and two densities, and a virtual screen-reader test of what's heard.
-- **Four components, their props' types and 21 component tokens,** `--hm-select-*`, `--hm-checkbox-*` and `--hm-switch-*`. Each costs an application about 1 kB or less: `Select` 0.93 kB, `Switch` 0.60 kB, `Checkbox` 1.04 kB, and a `CheckboxGroup` of `Checkbox`es 1.23 kB, minified and compressed. The floors don't move; the stylesheet grows by 1.38 kB. The select and the group also read the text field's and the field's tokens, so restyling fields restyles them.
+- **Four components, their props' types and 21 component tokens,** `--hm-select-*`, `--hm-checkbox-*` and `--hm-switch-*`. Each costs an application about 1 kB or less: `Select` 0.93 kB, `Switch` 0.60 kB, `Checkbox` 1.05 kB, and a `CheckboxGroup` of `Checkbox`es 1.23 kB, minified and compressed. The floors don't move; the stylesheet grows by 1.49 kB. The select and the group also read the text field's and the field's tokens, so restyling fields restyles them.
 - **Each select is the platform's,** so its open list looks different in each browser, and can't be themed beyond what the browser takes from the select's colours and `color-scheme`.
 - **`:has()` draws the focus ring and the checked look** of the box and the track. It's in every supported browser ([sdk-core ADR 0013](../../../../docs/adr/0013-browser-and-react-support.md)).
 - **A mixed checkbox needs the component to run,** as above.
