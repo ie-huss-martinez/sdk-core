@@ -358,6 +358,9 @@ async function runScript(script, attempt, info) {
         settled,
         ...(focus ? { focus } : {}),
         ...(item ? { item } : {}),
+        // VoiceOver's entries as guidepup logged them, repeats and all, to
+        // tell a phrase that wasn't said from one taken for a repeat.
+        ...(readerName === "voiceover" ? { captured } : {}),
         ...(location !== undefined && location !== url ? { location } : {}),
       });
     }
