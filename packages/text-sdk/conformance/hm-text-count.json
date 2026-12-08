@@ -1,0 +1,313 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-text-count",
+  "description": "countText (docs in packages/text-sdk/README.md). input is the text and countText's options; expected is the TextCounts result. Basic segmentation is exact on every platform. Unicode cases use only text whose segmentation every supported engine agrees on, with the locale en.",
+  "cases": [
+    {
+      "name": "Empty text: nothing to count",
+      "input": {
+        "text": "",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 0,
+        "charactersWithoutSpaces": 0,
+        "words": 0,
+        "sentences": 0,
+        "lines": 0,
+        "paragraphs": 0,
+        "readingTimeSeconds": 0,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: two sentences of English",
+      "input": {
+        "text": "Hello, world! How are you?",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 26,
+        "charactersWithoutSpaces": 22,
+        "words": 5,
+        "sentences": 2,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 2,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Unicode: two sentences of English",
+      "input": {
+        "text": "Hello, world! How are you?",
+        "options": {
+          "locale": "en"
+        }
+      },
+      "expected": {
+        "characters": 26,
+        "charactersWithoutSpaces": 22,
+        "words": 5,
+        "sentences": 2,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 2,
+        "segmentation": "unicode"
+      }
+    },
+    {
+      "name": "Basic: \\r\\n is one character, and a line break ends a sentence",
+      "input": {
+        "text": "a\r\nb",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 3,
+        "charactersWithoutSpaces": 2,
+        "words": 2,
+        "sentences": 2,
+        "lines": 2,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Unicode: \\r\\n is one grapheme cluster",
+      "input": {
+        "text": "a\r\nb",
+        "options": {
+          "locale": "en"
+        }
+      },
+      "expected": {
+        "characters": 3,
+        "charactersWithoutSpaces": 2,
+        "words": 2,
+        "sentences": 2,
+        "lines": 2,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "unicode"
+      }
+    },
+    {
+      "name": "Unicode: a combining accent, a flag and a family emoji are one character each, and only the letter is a word",
+      "input": {
+        "text": "e\u0301 🇪🇸 👨\u200d👩\u200d👧",
+        "options": {
+          "locale": "en"
+        }
+      },
+      "expected": {
+        "characters": 5,
+        "charactersWithoutSpaces": 3,
+        "words": 1,
+        "sentences": 1,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "unicode"
+      }
+    },
+    {
+      "name": "Basic: the same text counts code points, and only the run with a letter is a word",
+      "input": {
+        "text": "e\u0301 🇪🇸 👨\u200d👩\u200d👧",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 11,
+        "charactersWithoutSpaces": 9,
+        "words": 1,
+        "sentences": 1,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: paragraphs are separated by blank lines, white space only included, and a final line break starts no line",
+      "input": {
+        "text": "One.\n\n  \nTwo.\nStill two.\n\n",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 26,
+        "charactersWithoutSpaces": 17,
+        "words": 4,
+        "sentences": 3,
+        "lines": 6,
+        "paragraphs": 2,
+        "readingTimeSeconds": 2,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: closing quotes stay in their sentence, and a lower-case letter, a number or a dot inside a word continues it",
+      "input": {
+        "text": "He said \"Stop.\" Then left. e.g. this stays. 3.14 is pi... ok",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 60,
+        "charactersWithoutSpaces": 49,
+        "words": 12,
+        "sentences": 3,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 4,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: ideographic full stops and full-width marks end sentences without white space, and a run of Chinese is one word",
+      "input": {
+        "text": "你好。再见！",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 6,
+        "charactersWithoutSpaces": 6,
+        "words": 1,
+        "sentences": 2,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: a run of punctuation on its own isn't a word",
+      "input": {
+        "text": "— - 42 x",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 8,
+        "charactersWithoutSpaces": 5,
+        "words": 2,
+        "sentences": 1,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: no-break and ideographic spaces are white space, the byte order mark isn't",
+      "input": {
+        "text": "a\u00a0b\u3000c\ufeffd",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 7,
+        "charactersWithoutSpaces": 5,
+        "words": 3,
+        "sentences": 1,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Unicode: an apostrophe joins a word, a hyphen splits one",
+      "input": {
+        "text": "don't stop e-mail",
+        "options": {
+          "locale": "en"
+        }
+      },
+      "expected": {
+        "characters": 17,
+        "charactersWithoutSpaces": 15,
+        "words": 4,
+        "sentences": 1,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 2,
+        "segmentation": "unicode"
+      }
+    },
+    {
+      "name": "Basic: one empty line",
+      "input": {
+        "text": "\n",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 1,
+        "charactersWithoutSpaces": 0,
+        "words": 0,
+        "sentences": 0,
+        "lines": 1,
+        "paragraphs": 0,
+        "readingTimeSeconds": 0,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: reading time at 100 words per minute, rounded up to whole seconds",
+      "input": {
+        "text": "a b c d e",
+        "options": {
+          "segmentation": "basic",
+          "wordsPerMinute": 100
+        }
+      },
+      "expected": {
+        "characters": 9,
+        "charactersWithoutSpaces": 5,
+        "words": 5,
+        "sentences": 1,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 3,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: reading time at 238 words per minute, exactly one minute",
+      "input": {
+        "text": "w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w w",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 475,
+        "charactersWithoutSpaces": 238,
+        "words": 238,
+        "sentences": 1,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 60,
+        "segmentation": "basic"
+      }
+    }
+  ]
+}

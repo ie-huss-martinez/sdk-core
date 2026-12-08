@@ -1,0 +1,207 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-text-lines",
+  "description": "transformLines (docs in packages/text-sdk/README.md). input is the text and transformLines's options; expected is the text it returns.",
+  "cases": [
+    {
+      "name": "No options: the text comes back as it was",
+      "input": {
+        "text": "b\na",
+        "options": {}
+      },
+      "expected": "b\na"
+    },
+    {
+      "name": "No options: mixed line breaks all become the first one",
+      "input": {
+        "text": "a\r\nb\nc\rd",
+        "options": {}
+      },
+      "expected": "a\r\nb\r\nc\r\nd"
+    },
+    {
+      "name": "No options: one empty line stays",
+      "input": {
+        "text": "\n",
+        "options": {}
+      },
+      "expected": "\n"
+    },
+    {
+      "name": "Sort: a final line break stays at the end rather than sorting as an empty line",
+      "input": {
+        "text": "b\na\n",
+        "options": {
+          "sort": "ascending"
+        }
+      },
+      "expected": "a\nb\n"
+    },
+    {
+      "name": "Sort: natural order puts 2 before 10",
+      "input": {
+        "text": "item 10\nitem 2\nitem 1",
+        "options": {
+          "sort": "ascending",
+          "locale": "en"
+        }
+      },
+      "expected": "item 1\nitem 2\nitem 10"
+    },
+    {
+      "name": "Sort: descending natural order",
+      "input": {
+        "text": "item 10\nitem 2\nitem 1",
+        "options": {
+          "sort": "descending",
+          "locale": "en"
+        }
+      },
+      "expected": "item 10\nitem 2\nitem 1"
+    },
+    {
+      "name": "Sort: ignoring case is stable, so lines equal but for case keep their order",
+      "input": {
+        "text": "b\nB\na\nA",
+        "options": {
+          "sort": "ascending",
+          "caseSensitive": false,
+          "locale": "en"
+        }
+      },
+      "expected": "a\nA\nb\nB"
+    },
+    {
+      "name": "Sort: descending and ignoring case is stable too",
+      "input": {
+        "text": "b\nB\na\nA",
+        "options": {
+          "sort": "descending",
+          "caseSensitive": false,
+          "locale": "en"
+        }
+      },
+      "expected": "b\nB\na\nA"
+    },
+    {
+      "name": "Sort: a line separator stays inside its line",
+      "input": {
+        "text": "b\u2028c\na",
+        "options": {
+          "sort": "ascending",
+          "locale": "en"
+        }
+      },
+      "expected": "a\nb\u2028c"
+    },
+    {
+      "name": "Duplicates: compared exactly by default",
+      "input": {
+        "text": "Apple\napple\nApple",
+        "options": {
+          "removeDuplicates": true
+        }
+      },
+      "expected": "Apple\napple"
+    },
+    {
+      "name": "Duplicates: ignoring case keeps the first",
+      "input": {
+        "text": "Apple\napple\nAPPLE\nb",
+        "options": {
+          "removeDuplicates": true,
+          "caseSensitive": false
+        }
+      },
+      "expected": "Apple\nb"
+    },
+    {
+      "name": "Duplicates: ignoring case folds ß to ss",
+      "input": {
+        "text": "Straße\nSTRASSE",
+        "options": {
+          "removeDuplicates": true,
+          "caseSensitive": false
+        }
+      },
+      "expected": "Straße"
+    },
+    {
+      "name": "Duplicates: Turkish case rules make i and İ the same",
+      "input": {
+        "text": "i\nİ",
+        "options": {
+          "removeDuplicates": true,
+          "caseSensitive": false,
+          "locale": "tr"
+        }
+      },
+      "expected": "i"
+    },
+    {
+      "name": "Duplicates: without a locale, i and İ differ",
+      "input": {
+        "text": "i\nİ",
+        "options": {
+          "removeDuplicates": true,
+          "caseSensitive": false
+        }
+      },
+      "expected": "i\nİ"
+    },
+    {
+      "name": "Steps run in order: trimming comes before removing duplicates",
+      "input": {
+        "text": " a\na \na",
+        "options": {
+          "trim": true,
+          "removeDuplicates": true
+        }
+      },
+      "expected": "a"
+    },
+    {
+      "name": "Trim, remove empty lines and write CRLF",
+      "input": {
+        "text": "  x  \n\n \t\ny\n",
+        "options": {
+          "trim": true,
+          "removeEmpty": true,
+          "lineEnding": "crlf"
+        }
+      },
+      "expected": "x\r\ny\r\n"
+    },
+    {
+      "name": "Remove empty lines drops lines of white space, without trimming the rest",
+      "input": {
+        "text": " y\n  \n",
+        "options": {
+          "removeEmpty": true
+        }
+      },
+      "expected": " y\n"
+    },
+    {
+      "name": "Removing every line leaves nothing, not even a line break",
+      "input": {
+        "text": "\n\n",
+        "options": {
+          "removeEmpty": true
+        }
+      },
+      "expected": ""
+    },
+    {
+      "name": "Line ending: CR",
+      "input": {
+        "text": "a\nb",
+        "options": {
+          "lineEnding": "cr"
+        }
+      },
+      "expected": "a\rb"
+    }
+  ]
+}

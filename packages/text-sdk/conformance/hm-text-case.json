@@ -1,0 +1,185 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-text-case",
+  "description": "convertCase (docs in packages/text-sdk/README.md). input is the text, the case to convert to and convertCase's options; expected is the text it returns.",
+  "cases": [
+    {
+      "name": "Upper: ß becomes SS",
+      "input": {
+        "text": "Straße",
+        "to": "upper"
+      },
+      "expected": "STRASSE"
+    },
+    {
+      "name": "Upper: Turkish dotted capital I",
+      "input": {
+        "text": "istanbul",
+        "to": "upper",
+        "options": {
+          "locale": "tr"
+        }
+      },
+      "expected": "İSTANBUL"
+    },
+    {
+      "name": "Lower: Turkish dotless i",
+      "input": {
+        "text": "DİYARBAKIR",
+        "to": "lower",
+        "options": {
+          "locale": "tr"
+        }
+      },
+      "expected": "diyarbakır"
+    },
+    {
+      "name": "Lower: without a locale, İ keeps its dot as a combining mark",
+      "input": {
+        "text": "DİYARBAKIR",
+        "to": "lower"
+      },
+      "expected": "di\u0307yarbakir"
+    },
+    {
+      "name": "Title: the first letter of each word, after leading punctuation, unless a number comes first",
+      "input": {
+        "text": "hello wORLD (again) don't 2nd",
+        "to": "title"
+      },
+      "expected": "Hello World (Again) Don't 2nd"
+    },
+    {
+      "name": "Title: a digraph upper-cases, as JavaScript has no title-case mapping",
+      "input": {
+        "text": "ǆungla",
+        "to": "title"
+      },
+      "expected": "Ǆungla"
+    },
+    {
+      "name": "Sentence: after terminators with white space, closing quotes, line breaks and ideographic full stops",
+      "input": {
+        "text": "hello. WORLD! is it? «yes.» no\nnext line 3 apples. 你好。好",
+        "to": "sentence"
+      },
+      "expected": "Hello. World! Is it? «Yes.» No\nNext line 3 apples. 你好。好"
+    },
+    {
+      "name": "Camel: an acronym is one word, cased like the others",
+      "input": {
+        "text": "XMLHttpRequest",
+        "to": "camel"
+      },
+      "expected": "xmlHttpRequest"
+    },
+    {
+      "name": "Pascal: from snake case",
+      "input": {
+        "text": "user_id",
+        "to": "pascal"
+      },
+      "expected": "UserId"
+    },
+    {
+      "name": "Snake: a capital after a number starts a word, and numbers stay with the word before them",
+      "input": {
+        "text": "html5Parser version2 2fast",
+        "to": "snake"
+      },
+      "expected": "html5_parser_version2_2fast"
+    },
+    {
+      "name": "Snake: a number that starts a word keeps the capitals after it",
+      "input": {
+        "text": "3DModel v2Api",
+        "to": "snake"
+      },
+      "expected": "3d_model_v2_api"
+    },
+    {
+      "name": "Snake: an acronym at the end or the start",
+      "input": {
+        "text": "parseURL IOStream ABC",
+        "to": "snake"
+      },
+      "expected": "parse_url_io_stream_abc"
+    },
+    {
+      "name": "Kebab: apostrophes are dropped, dashes and punctuation separate",
+      "input": {
+        "text": "Don't Stop—Believing!",
+        "to": "kebab"
+      },
+      "expected": "dont-stop-believing"
+    },
+    {
+      "name": "Kebab: accented letters and combining marks stay in their word",
+      "input": {
+        "text": "Crème Bru\u0302le\u0301e",
+        "to": "kebab"
+      },
+      "expected": "crème-bru\u0302le\u0301e"
+    },
+    {
+      "name": "Constant: from camel and kebab case",
+      "input": {
+        "text": "fooBar baz-qux",
+        "to": "constant"
+      },
+      "expected": "FOO_BAR_BAZ_QUX"
+    },
+    {
+      "name": "Constant: Turkish case rules",
+      "input": {
+        "text": "istanbul ili",
+        "to": "constant",
+        "options": {
+          "locale": "tr"
+        }
+      },
+      "expected": "İSTANBUL_İLİ"
+    },
+    {
+      "name": "Identifiers work line by line and keep the line breaks",
+      "input": {
+        "text": "First Name\r\nLast Name\n",
+        "to": "snake"
+      },
+      "expected": "first_name\r\nlast_name\n"
+    },
+    {
+      "name": "Identifiers drop emoji",
+      "input": {
+        "text": "🚀 launch time",
+        "to": "camel"
+      },
+      "expected": "launchTime"
+    },
+    {
+      "name": "Identifiers keep caseless scripts",
+      "input": {
+        "text": "日本語 テキスト",
+        "to": "snake"
+      },
+      "expected": "日本語_テキスト"
+    },
+    {
+      "name": "Pascal: Greek",
+      "input": {
+        "text": "όνομα χρήστη",
+        "to": "pascal"
+      },
+      "expected": "ΌνομαΧρήστη"
+    },
+    {
+      "name": "Empty text stays empty",
+      "input": {
+        "text": "",
+        "to": "kebab"
+      },
+      "expected": ""
+    }
+  ]
+}

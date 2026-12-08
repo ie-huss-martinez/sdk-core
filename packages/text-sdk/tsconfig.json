@@ -1,0 +1,11 @@
+{
+  // The base preset, without DOM's lib: text-sdk runs wherever ES2022 and
+  // Intl do, in browsers, on servers and in React Native, so the library
+  // must not see a DOM type to lean on (sdk-core ADR 0069).
+  "extends": "@hussmartinez/sdk-config/tsconfig/base",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

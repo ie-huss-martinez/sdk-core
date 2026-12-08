@@ -1,0 +1,33 @@
+import { defineConfig } from "vite";
+
+/**
+ * One built file per public entry point (ADR 0004). text-sdk has one: the
+ * headless core (sdk-core ADR 0069).
+ */
+export const entries = {
+  index: "src/index.ts",
+} as const;
+
+// Library build: unminified ES modules with source maps, so that consumers'
+// bundlers can tree-shake and minify them. There is no CSS and no
+// dependency to keep external: text-sdk renders nothing and depends on
+// nothing.
+export default defineConfig({
+  build: {
+    lib: {
+      entry: entries,
+      formats: ["es"],
+    },
+    target: "es2022",
+    minify: false,
+    sourcemap: true,
+    rolldownOptions: {
+      output: {
+        chunkFileNames: "shared/[name]-[hash].js",
+        // TSDoc reaches users through the .d.ts files and the source maps, so
+        // the JavaScript keeps only legal and @__PURE__ annotation comments.
+        comments: { legal: true, annotation: true, jsdoc: false },
+      },
+    },
+  },
+});

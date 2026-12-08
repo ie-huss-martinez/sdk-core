@@ -1,0 +1,82 @@
+{
+  "name": "@hussmartinez/text-sdk",
+  "version": "0.0.0",
+  "description": "Headless text tools for the @hussmartinez family: counting characters, words, sentences and reading time, line operations such as natural sort and removing duplicates, and case conversion. Pure functions with no dependencies, for browsers, servers and React Native.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ie-huss-martinez/sdk-core.git",
+    "directory": "packages/text-sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/ie-huss-martinez/sdk-core/issues"
+  },
+  "homepage": "https://github.com/ie-huss-martinez/sdk-core/tree/main/packages/text-sdk#readme",
+  "keywords": [
+    "text",
+    "word-count",
+    "character-count",
+    "reading-time",
+    "sort-lines",
+    "remove-duplicates",
+    "case-converter",
+    "camel-case",
+    "snake-case",
+    "unicode"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "lint:deps": "hm-lint-deps src",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "build": "vite build && pnpm check:api",
+    "test": "vitest run --project unit",
+    "test:browser": "hm-in-image vitest run --project browser",
+    "test:browser:all": "hm-in-image vitest run --project browser --mode all-browsers",
+    "check:size": "size-limit",
+    "check:api": "tsc -p tsconfig.build.json && api-extractor run",
+    "check:package": "publint run --pack pnpm --strict && attw --pack . --profile esm-only",
+    "api:update": "tsc -p tsconfig.build.json && api-extractor run --local",
+    "verify": "pnpm typecheck && pnpm lint:deps && pnpm build && pnpm test && pnpm test:browser && pnpm check:size && pnpm check:api && pnpm check:package",
+    "verify:fast": "pnpm typecheck && pnpm test && pnpm lint:deps && pnpm check:api"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "catalog:",
+    "@biomejs/biome": "catalog:",
+    "@changesets/changelog-github": "catalog:",
+    "@changesets/cli": "catalog:",
+    "@commitlint/cli": "catalog:",
+    "@hussmartinez/sdk-config": "workspace:^",
+    "@microsoft/api-extractor": "catalog:",
+    "@size-limit/esbuild": "catalog:",
+    "@size-limit/file": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "ajv": "catalog:",
+    "dependency-cruiser": "catalog:",
+    "esbuild": "catalog:",
+    "fast-check": "catalog:",
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "playwright": "catalog:",
+    "publint": "catalog:",
+    "secretlint": "catalog:",
+    "size-limit": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

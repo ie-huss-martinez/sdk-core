@@ -74,3 +74,4 @@ Use [`template.md`](template.md) for new records. Name files `NNNN-short-title.m
 | [0066](0066-real-screen-readers-on-a-schedule.md) | Real screen readers on a schedule | Accepted; refines [0065](0065-screen-reader-tests-with-a-virtual-screen-reader.md) |
 | [0067](0067-editor-frame-modes-and-host-owned-preferences.md) | One editor frame, three modes and preferences the host keeps | Accepted; refines [0006](0006-design-tokens-and-theming.md) and [0030](0030-tools-and-keyboard-shortcuts.md); amended on one control per panel; its two open questions decided |
 | [0068](0068-a-faster-pull-request-loop.md) | A faster pull-request loop | Accepted; amends [0053](0053-ci-is-the-merge-gate.md) and [0048](0048-visual-regression-for-sdk-editors.md) |
+| [0069](0069-headless-tools-sdks.md) | Headless tools SDKs: `text-sdk`, `data-sdk` and `crypto-sdk` | Accepted; refines [0035](0035-ai-core-and-host-configured-network.md) and [0004](0004-entry-points-and-module-format.md) |
