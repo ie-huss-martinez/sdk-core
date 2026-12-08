@@ -203,39 +203,54 @@ function unicodeSentences(text: string, locales: string[] | undefined): number {
  * - `"open"`: inside a sentence;
  * - `"ending"`: after a terminator and any closers, before white space;
  * - `"ended"`: after a terminator and white space, waiting to see whether a
- *   lower-case letter continues the sentence, as in "e.g. this".
+ *   lower-case letter continues the sentence, as in "e.g. this";
+ * - `"closed"`: after `。`, `！` or `？`, whose sentence is already counted,
+ *   while closing quotes or brackets may still follow it.
  */
 function basicSentences(text: string): number {
   let sentences = 0;
-  let state: "none" | "open" | "ending" | "ended" = "none";
+  let state: "none" | "open" | "ending" | "ended" | "closed" = "none";
   for (const char of text) {
     const unit = char.charCodeAt(0);
     if (isLineBreakUnit(unit)) {
-      if (state !== "none") {
+      if (state !== "none" && state !== "closed") {
         sentences += 1;
-        state = "none";
       }
-    } else if (isWhiteSpaceUnit(unit)) {
+      state = "none";
+      continue;
+    }
+    if (isWhiteSpaceUnit(unit)) {
       if (state === "ending") {
         state = "ended";
+      } else if (state === "closed") {
+        state = "none";
       }
-    } else if (state === "ended" && !isLower(char)) {
-      // Something that isn't a lower-case letter starts the next sentence.
+      continue;
+    }
+    if (state === "ended") {
+      if (isLower(char)) {
+        state = "open";
+        continue;
+      }
+      // Anything else starts the next sentence: count this one, then read
+      // the character as the first of the next.
       sentences += 1;
-      state = isTerminator(char) ? "ending" : "open";
+      state = "none";
+    }
+    if ((state === "ending" || state === "closed") && (isCloser(char) || isTerminator(char))) {
+      // Closing quotes and brackets, and more terminators, stay in the
+      // sentence they end.
     } else if (isClosedTerminator(char)) {
       // 。！？ end their sentence here: what follows starts the next one.
       sentences += 1;
-      state = "none";
+      state = "closed";
     } else if (isTerminator(char)) {
       state = "ending";
-    } else if (state === "ending" && isCloser(char)) {
-      // A closing quote or bracket stays in the sentence it closes.
     } else {
       state = "open";
     }
   }
-  return state === "none" ? sentences : sentences + 1;
+  return state === "none" || state === "closed" ? sentences : sentences + 1;
 }
 
 function countParagraphs(lines: readonly string[]): number {

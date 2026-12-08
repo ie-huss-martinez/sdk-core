@@ -43,6 +43,8 @@ Characters, words and sentences are found in one of two ways, and `segmentation`
 | Sentences | Unicode's sentence boundaries, in the locale | A line break ends one, and so do `.`, `!`, `?`, `…` and their doubled and full-width forms, with any closing quotes or brackets, when white space and then anything but a lower-case letter follows, or the text ends. `。`, `！` and `？` need no white space after them |
 | Same on every platform | Nearly: each engine has its own Unicode data | Exactly |
 
+Engines' Unicode segmentation differs at the edges. Firefox, for one, doesn't count a word that ends in a separate combining accent, such as `café` typed as `e` and U+0301, when more text follows it; Chromium and WebKit do. Text normalised to NFC, as most keyboards produce, avoids it.
+
 Both count the same lines and paragraphs, and `\r\n` is one character in both:
 
 - **Lines** are split at `\r\n`, `\n` and `\r`. A final line break ends the last line rather than starting an empty one, so `""` has 0 lines, `"a"` and `"a\n"` have 1, and `"a\n\n"` has 2.
@@ -72,7 +74,7 @@ transformLines("item 10\r\nitem 2\r\nItem 2\r\n", {
 5. **`sort`**, `"ascending"` or `"descending"`, in natural order, so `item 2` comes before `item 10`, with `Intl.Collator` in the `locale`. The sort is stable: lines that compare equal keep their order.
 6. **Join** the lines with `lineEnding`.
 
-- **`caseSensitive`,** `true` by default, applies to sorting and to duplicates. When it's `true`, duplicates are compared exactly, code unit by code unit, and sorting tells `a`, `A` and `á` apart. When it's `false`, duplicates are compared after Unicode case folding in the locale, so `Straße` and `STRASSE` are the same, and sorting ignores case but not accents.
+- **`caseSensitive`,** `true` by default, applies to sorting and to duplicates. When it's `true`, duplicates are compared exactly, code unit by code unit, and sorting tells `a`, `A` and `á` apart. When it's `false`, duplicates are compared lower-cased, upper-cased and lower-cased again in the locale, which folds case as Unicode does for the common cases, so `Straße`, `STRASSE` and `STRAẞE` are the same; sorting then ignores case but not accents.
 - **`lineEnding`** is `"auto"` by default: the text's first line break, or `\n` when it has none, so a Windows text keeps `\r\n` throughout and mixed line breaks become one kind. `"lf"`, `"crlf"` and `"cr"` choose one.
 - **A final line break stays at the end:** the result ends with one when the text did and a line is left, so sorting `"b\na\n"` gives `"a\nb\n"`, not `"\na\nb"`.
 
@@ -92,10 +94,10 @@ convertCase("istanbul", "upper", { locale: "tr" }); // "İSTANBUL"
 - **Title case** lower-cases the text, then upper-cases the first letter of each run between white space, after any leading punctuation, unless a number comes first: `"(hello) don't 2nd"` becomes `"(Hello) Don't 2nd"`.
 - **Sentence case** lower-cases the text, then upper-cases the first letter of each sentence. A sentence starts the text, follows a line break, or follows a terminator with any closing quotes and white space, as in [counting](#counting). It doesn't know names or the English "I".
 - **Title and sentence case lose capitals** of acronyms and names, because they lower-case first.
-- **The identifier cases** (`camel`, `pascal`, `snake`, `kebab` and `constant`) work line by line: each line becomes one identifier, and line breaks are kept. Words are split:
+- **The identifier cases** (`camel`, `pascal`, `snake`, `kebab` and `constant`) work line by line: each line becomes one identifier, a line with no word becomes empty, and line breaks are kept as they are. Words are split:
   - at white space, punctuation, symbols and existing separators such as `_`, `-`, `.` and `/`; emoji are dropped;
   - at an upper-case letter after a lower-case one (`fooBar`), or after a number that follows a letter (`html5Parser`);
-  - before the last capital of an acronym followed by a lower-case letter (`XMLHttp` is `XML`, `Http`).
+  - before the last capital of an acronym followed by a lower-case letter (`XMLHttp` is `XML`, `Http`), looking past that capital's combining marks and any apostrophe.
   - Apostrophes are dropped, so `don't` is `dont`. Numbers stay with the word before them (`version2`), or with the letters after them when they start a word (`3DModel` is `3D`, `Model`). Combining marks stay with their letter, and caseless scripts, such as Japanese, are kept as they are.
   - Acronyms are cased like any word: `XMLHttpRequest` is `xmlHttpRequest` in camel case.
 

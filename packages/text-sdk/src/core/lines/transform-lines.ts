@@ -19,7 +19,9 @@ export interface TransformLinesOptions {
   /**
    * Removes every line that repeats an earlier one, keeping the first. Lines
    * are compared exactly, code unit by code unit, or ignoring case when
-   * `caseSensitive` is `false`. Off by default.
+   * `caseSensitive` is `false`: then they're compared lower-cased,
+   * upper-cased and lower-cased again in the locale, so `ß`, `ẞ` and `SS`
+   * are the same. Off by default.
    */
   readonly removeDuplicates?: boolean;
   /**
@@ -117,7 +119,10 @@ export function transformLines(text: string, options: TransformLinesOptions = {}
   }
   const split = splitLines(text);
   let lines = split.lines;
-  const fold = (line: string): string => toLower(toUpper(line, options.locale), options.locale);
+  // Lower, upper, then lower again: close to Unicode's full case folding,
+  // so ß, ẞ and SS all fold to ss, and ﬁ to fi, in the locale's rules.
+  const fold = (line: string): string =>
+    toLower(toUpper(toLower(line, options.locale), options.locale), options.locale);
 
   if (options.trim === true) {
     lines = lines.map(trimWhiteSpace);

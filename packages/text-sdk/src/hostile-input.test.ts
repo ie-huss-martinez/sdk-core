@@ -76,16 +76,23 @@ describe("any text", () => {
     );
   });
 
-  it("never makes convertCase throw, and identifier cases keep the line count", () => {
+  it("never makes convertCase throw, and identifier cases keep every line break", () => {
+    const breaks = (value: string): string => value.replace(/[^\r\n]/g, "");
     fc.assert(
       fc.property(fc.oneof(anyText, anyUnits), fc.constantFrom(...CASES), (text, to) => {
         const result = convertCase(text, to);
         expect(typeof result).toBe("string");
         if (to === "snake" || to === "kebab" || to === "camel") {
-          expect(result.split(/\r\n|\r|\n/).length).toBe(text.split(/\r\n|\r|\n/).length);
+          expect(breaks(result)).toBe(breaks(text));
         }
       }),
     );
+  });
+
+  it("keeps a lone carriage return and a line feed around a line with no word", () => {
+    // The breaks stay as they were, code unit by code unit, so they now read
+    // as one CRLF: the property above once found this.
+    expect(convertCase("\r.\n", "snake")).toBe("\r\n");
   });
 
   it("is idempotent where it should be", () => {

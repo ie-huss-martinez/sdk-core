@@ -175,7 +175,16 @@ export function identifierWords(line: string): string[] {
           ? "number"
           : "other";
     if (word !== "" && kind === "upper") {
-      const next = chars[index + 1];
+      // The next letter after this one's combining marks and any apostrophe,
+      // which belong to the same word.
+      let after = index + 1;
+      while (
+        after < chars.length &&
+        (isMark(chars[after] as string) || isApostrophe(chars[after] as string))
+      ) {
+        after += 1;
+      }
+      const next = chars[after];
       const startsWord =
         previous === "lower" ||
         (previous === "number" && wordHasLetter) ||
@@ -229,7 +238,8 @@ function identifier(line: string, to: TextCase, locale: TextLocale | undefined):
  * title-case mapping, so a digraph such as `ǆ` starting a word becomes `Ǆ`.
  *
  * The identifier cases work line by line: each line becomes one identifier,
- * and line breaks are kept. Words are runs of letters, numbers and marks,
+ * and line breaks are kept as they are, code unit by code unit; a line with
+ * no word becomes empty. Words are runs of letters, numbers and marks,
  * split at spaces, punctuation, symbols and existing separators such as `_`
  * and `-`, at an upper-case letter after a lower-case letter or after a
  * number that follows a letter (`"html5Parser"`), and before the last capital of an acronym followed by a lower-case
@@ -272,8 +282,10 @@ export function convertCase(text: string, to: TextCase, options: ConvertCaseOpti
     case "sentence":
       return sentenceCase(text, locale);
     default:
-      // Each run of characters between line breaks is one line. The pattern
-      // is one negated character class, so it can't backtrack.
+      // Each run of characters between line breaks is one line, and the
+      // breaks are kept code unit by code unit. A line with no word becomes
+      // empty, so "\r.\n" gives "\r\n". The pattern is one negated
+      // character class, so it can't backtrack.
       return text.replace(/[^\r\n]+/g, (line) => identifier(line, to, locale));
   }
 }

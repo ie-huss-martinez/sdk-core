@@ -128,6 +128,17 @@
       "expected": "Straße"
     },
     {
+      "name": "Duplicates: ignoring case, small and capital sharp s are the same",
+      "input": {
+        "text": "ß\nẞ",
+        "options": {
+          "removeDuplicates": true,
+          "caseSensitive": false
+        }
+      },
+      "expected": "ß"
+    },
+    {
       "name": "Duplicates: Turkish case rules make i and İ the same",
       "input": {
         "text": "i\nİ",

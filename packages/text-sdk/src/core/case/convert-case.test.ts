@@ -10,6 +10,10 @@ describe("identifierWords", () => {
     ["html5Parser", ["html5", "Parser"]],
     ["3DModel", ["3D", "Model"]],
     ["v2Api 2FA", ["v2", "Api", "2FA"]],
+    [
+      "JSONE\u0301ditor JSON\u00c9ditor JSONE'ditor",
+      ["JSON", "E\u0301ditor", "JSON", "\u00c9ditor", "JSON", "Editor"],
+    ],
     ["snake_case-and kebab.case/path", ["snake", "case", "and", "kebab", "case", "path"]],
     ["  --__  ", []],
     ["l'été don’t", ["lété", "dont"]],

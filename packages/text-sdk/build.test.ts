@@ -12,7 +12,7 @@ import { entries } from "./vite.config.js";
  */
 async function buildInMemory(): Promise<Array<Rolldown.OutputChunk | Rolldown.OutputAsset>> {
   const result = await build({
-    configFile: new URL("vite.config.ts", import.meta.url).pathname,
+    configFile: fileURLToPath(new URL("vite.config.ts", import.meta.url)),
     logLevel: "silent",
     build: { write: false },
   });
@@ -87,7 +87,7 @@ const temporaryBuild = (async () => {
   await mkdir(parent, { recursive: true });
   const directory = await mkdtemp(join(parent, "build-test-"));
   await build({
-    configFile: new URL("vite.config.ts", import.meta.url).pathname,
+    configFile: fileURLToPath(new URL("vite.config.ts", import.meta.url)),
     logLevel: "silent",
     build: { outDir: directory, emptyOutDir: true },
   });

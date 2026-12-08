@@ -100,16 +100,16 @@
       }
     },
     {
-      "name": "Unicode: a combining accent, a flag and a family emoji are one character each, and only the letter is a word",
+      "name": "Unicode: a letter with a combining accent, a flag and a family emoji are one character each, and only the letters are a word",
       "input": {
-        "text": "e\u0301 🇪🇸 👨\u200d👩\u200d👧",
+        "text": "re\u0301sume 🇪🇸 👨\u200d👩\u200d👧",
         "options": {
           "locale": "en"
         }
       },
       "expected": {
-        "characters": 5,
-        "charactersWithoutSpaces": 3,
+        "characters": 10,
+        "charactersWithoutSpaces": 8,
         "words": 1,
         "sentences": 1,
         "lines": 1,
@@ -119,16 +119,16 @@
       }
     },
     {
-      "name": "Basic: the same text counts code points, and only the run with a letter is a word",
+      "name": "Basic: the same text counts code points, and only the run with letters is a word",
       "input": {
-        "text": "e\u0301 🇪🇸 👨\u200d👩\u200d👧",
+        "text": "re\u0301sume 🇪🇸 👨\u200d👩\u200d👧",
         "options": {
           "segmentation": "basic"
         }
       },
       "expected": {
-        "characters": 11,
-        "charactersWithoutSpaces": 9,
+        "characters": 16,
+        "charactersWithoutSpaces": 14,
         "words": 1,
         "sentences": 1,
         "lines": 1,
@@ -188,6 +188,44 @@
         "charactersWithoutSpaces": 6,
         "words": 1,
         "sentences": 2,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: a full-width mark after a finished sentence ends a sentence of its own at once",
+      "input": {
+        "text": "One. ！two",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 9,
+        "charactersWithoutSpaces": 8,
+        "words": 2,
+        "sentences": 3,
+        "lines": 1,
+        "paragraphs": 1,
+        "readingTimeSeconds": 1,
+        "segmentation": "basic"
+      }
+    },
+    {
+      "name": "Basic: a closing bracket after an ideographic full stop stays in its sentence",
+      "input": {
+        "text": "「你好。」",
+        "options": {
+          "segmentation": "basic"
+        }
+      },
+      "expected": {
+        "characters": 5,
+        "charactersWithoutSpaces": 5,
+        "words": 1,
+        "sentences": 1,
         "lines": 1,
         "paragraphs": 1,
         "readingTimeSeconds": 1,

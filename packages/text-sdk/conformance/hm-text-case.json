@@ -99,6 +99,14 @@
       "expected": "3d_model_v2_api"
     },
     {
+      "name": "Snake: an acronym ends before a capital whose combining mark or apostrophe comes before the next lower-case letter",
+      "input": {
+        "text": "JSONE\u0301ditor JSONE'ditor",
+        "to": "snake"
+      },
+      "expected": "json_e\u0301ditor_json_editor"
+    },
+    {
       "name": "Snake: an acronym at the end or the start",
       "input": {
         "text": "parseURL IOStream ABC",
