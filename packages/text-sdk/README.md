@@ -4,7 +4,7 @@ Text tools for the `@hussmartinez` family: counting characters, words, sentences
 
 They're pure, synchronous functions with no dependencies. They need no DOM, make no request and keep no state, so they run in browsers, on servers and in React Native alike. Every rule they follow is written down here and in their TSDoc, and checked by language-neutral [conformance vectors](#conformance-vectors).
 
-This folder publishes **`@hussmartinez/text-sdk`**. It follows the family standards in [`STANDARDS.md`](https://github.com/ie-huss-martinez/sdk-core/blob/main/STANDARDS.md), and in particular the decisions on [headless tools SDKs](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0069-headless-tools-sdks.md) and [hostile input](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0012-hostile-input-and-no-network.md). It's pre-1.0, so a minor version can change the API; the changelog says how to migrate.
+This folder publishes **`@hussmartinez/text-sdk`**. It follows the family standards in [`STANDARDS.md`](https://github.com/ie-huss-martinez/sdk-core/blob/main/STANDARDS.md), and in particular the decisions on [headless tools SDKs](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0070-headless-tools-sdks.md) and [hostile input](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0012-hostile-input-and-no-network.md). It's pre-1.0, so a minor version can change the API; the changelog says how to migrate.
 
 ```sh
 pnpm add @hussmartinez/text-sdk
@@ -113,7 +113,9 @@ The package targets ES2022, the family's browsers ([ADR 0013](https://github.com
 - **`Intl.Segmenter`** for counting, where it exists. Hermes, React Native's engine, had none when this was written: there, and anywhere else without it, `countText` uses the basic rules instead of throwing, and says so in `segmentation`. Pass `segmentation: "basic"` everywhere when a web page and an app must show the same counts.
 - **`Intl.Collator`** for sorting. Without it, lines sort by UTF-16 code units, folded when case is ignored.
 - **`toLocaleUpperCase` and `toLocaleLowerCase`** for case in a locale.
-- **Unicode property escapes in regular expressions** (`\p{L}`, ES2018) to tell letters, numbers and marks apart. The React Native app, when it comes, checks them on its Hermes version.
+- **Unicode property escapes in regular expressions** (`\p{L}`, ES2018) to tell letters, numbers and marks apart.
+
+React Native imports the `.` entry as it is: a test runs the built entry in a realm with the ECMAScript language and nothing else, no `Intl` included, and checks the fallbacks above ([ADR 0069](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0069-react-native-entry-points.md)). There, `toLocaleUpperCase` and `toLocaleLowerCase` may ignore the locale, as the language allows without `Intl`.
 
 ## Hostile input
 

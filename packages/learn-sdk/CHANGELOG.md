@@ -1,5 +1,56 @@
 # @hussmartinez/learn-sdk
 
+## 0.4.6
+
+### Patch Changes
+
+- [#252](https://github.com/ie-huss-martinez/sdk-core/pull/252) [`318ee8c`](https://github.com/ie-huss-martinez/sdk-core/commit/318ee8c0ed7e425c16de99e0e2a1a1891bcc685b) Thanks [@hussmartinez](https://github.com/hussmartinez)! - learn-sdk runs on React Native, and gains what a memory-training application needs. Everything is additive.
+  
+  - **The core runs on Hermes.** Grading no longer needs `String.prototype.normalize`: without it, text is compared as typed, and the language profile's rules do the work. The in-memory and `localStorage` progress stores no longer need `structuredClone` or `TextEncoder`. `loadClip`, `applyLearnCommand` and the editor session's default ids now throw `LearnError` with `UNSUPPORTED_ENVIRONMENT`, and `details.feature` naming it, where `Blob`, `structuredClone` or `crypto.getRandomValues` is missing.
+  - **`@hussmartinez/learn-sdk/native`,** experimental: `useLearnPlayer(options)` and `usePlayerSnapshot(player)`, the headless player as hooks, with no DOM and no text. They need React only.
+  - **`createAsyncProgressStore({ namespace, storage })`** keeps progress in a storage of AsyncStorage's shape, passed in.
+  - **`dueItems(progress, now, { limit })`** returns the cards due for review.
+  - **`spanishProfile`, `englishProfile` and `arabicProfile`:** language profiles that compare answers without case, accents, punctuation or, in Arabic, tashkeel and letter variants, with no `Intl`.
+  - **`matchTolerantly`, `editDistance` and `DEFAULT_MATCH_DISTANCE`:** forgiving matching, which no exercise type uses unless you ask for it.
+  - **Two exercise types,** in `hm-learn-content` version 1's schema: `recall`, which rates its own items for spaced repetition, with `createRecallType({ tolerance })` for forgiving grading, and `sequenceRecall`, with `expectedTaps`. `LearnPlayer` and `LearnEditor` have no blocks for them yet.
+  
+  `LanguageProfile` gains two optional members, `articles` and `stem`, which only `matchTolerantly` reads. `LearnIssueCode` gains `repeated-tile`, with its text in `learnMessages`: a hand-written list of every code, such as in a test, must add it.
+
+- [#258](https://github.com/ie-huss-martinez/sdk-core/pull/258) [`ccfac2b`](https://github.com/ie-huss-martinez/sdk-core/commit/ccfac2b4e75af3aeddbe30cf262d25785aebf284) Thanks [@hussmartinez](https://github.com/hussmartinez)! - `LearnPlayer` keeps saving under React's `StrictMode`, and every import from the core is about 1.2 kB smaller.
+  
+  - **`StrictMode`:** in development, `StrictMode` runs effects twice. `LearnPlayer` disposed its session in the first run's cleanup and kept using it, so answers showed as checked and never reached `progressStore` or `onProgress`'s saves. Production builds weren't affected. The session now lives as long as the component listens to it, as `useLearnPlayer`'s does.
+  - **Size:** the message catalogue, the limit definitions and two constants no longer ride along with unrelated imports. `import { parseContent }` goes from 3.1 to 1.9 kB, `gradeAnswer` from 2.6 to 1.4 kB, and `defaultLanguageProfile` from 1.5 to 0.07 kB, minified and compressed. Nothing changes in the API.
+
+## 0.4.5
+
+### Patch Changes
+
+- [#249](https://github.com/ie-huss-martinez/sdk-core/pull/249) [`baaff02`](https://github.com/ie-huss-martinez/sdk-core/commit/baaff026372e2b49bd94dbc81e672e9cb378b3e5) Thanks [@hussmartinez](https://github.com/hussmartinez)! - Add `<hm-learn-editor>`, `LearnEditor` as a custom element, to `@hussmartinez/learn-sdk/element` (ADR 0009).
+  
+  - **`defineLearnEditorElement()`** registers it; importing the entry registers nothing, and is safe on a server. It renders the editor into its light DOM.
+  - **Attributes** `theme`, `locale`, `heading-level` and `single`; **properties** `initialContent`, `types`, `blocks`, `profile`, `limits`, `newId`, `messages`, `preferences` and `defaultPreferences`. Setting `initialContent`, `single`, `types`, `limits` or `newId` again opens the editor afresh, as a new React `key` does.
+  - **Methods** `getContent()`, which returns a promise that waits for the editor's first render, `flush()`, `undo()` and `redo()`.
+  - **Events** `hm-learn-editor-change` with `{ draft, issues, valid }`, `-event`, `-error` with `{ code, details }`, and `-preferences`.
+  - The entry also exports `learnEditorMessages`.
+
+- [#236](https://github.com/ie-huss-martinez/sdk-core/pull/236) [`ec6a699`](https://github.com/ie-huss-martinez/sdk-core/commit/ec6a699255aeead3053676e6f2b4de0cf25868eb) Thanks [@hussmartinez](https://github.com/hussmartinez)! - Add `LearnEditor`, the teacher's editor, to `@hussmartinez/learn-sdk/react` (ADR 0008).
+  
+  - **`LearnEditor`** edits `hm-learn-content` on the editor session. It renders through ui's editor frame, with an outline of exercises, tools to add, remove and move them, undo and redo with toasts, and start cards. Every problem is shown at its field. Pass `single` to edit a document of exactly one exercise, for hosts that store exercises one by one.
+  - **Saving stays yours:** `onChange(draft, { issues, valid })` reports every edit, and the handle's `getContent()` returns validated content, or throws `INVALID_DOCUMENT`. It also has `flush()`, `undo()` and `redo()`.
+  - **Typing** is committed as one edit per burst, and never while an input method is composing, so Thai, Chinese and Japanese input stay whole. Fields in the taught language get its `lang` and `dir` from `profile`, with spellcheck and autocorrect off.
+  - **Editor blocks** for the built-in types: `multipleChoiceEditor`, `gapFillEditor` and `wordOrderEditor`. Give your own types one with `defineEditorBlock({ edit, create })` and the `blocks` prop.
+  - **The editor's text** is `learnEditorMessages`, from `./react`; `LearnEditorMessageCatalogue` types overrides. New tools from `.`: `addExerciseTool(type, create)`, `moveExerciseUpTool` and `moveExerciseDownTool`.
+- Updated dependencies [[`0ba282b`](https://github.com/ie-huss-martinez/sdk-core/commit/0ba282b8f128846edc5e29b7457f18f300ea316f), [`0ba282b`](https://github.com/ie-huss-martinez/sdk-core/commit/0ba282b8f128846edc5e29b7457f18f300ea316f), [`9117d83`](https://github.com/ie-huss-martinez/sdk-core/commit/9117d83decaab57a7b0500a4d23e6f245b2097b7)]:
+  - @hussmartinez/ui@0.17.1
+
+## 0.4.4
+
+### Patch Changes
+
+- Updated dependencies [[`1dd7dc7`](https://github.com/ie-huss-martinez/sdk-core/commit/1dd7dc70b724452d766d4013c9d8f6f318020aaa), [`6883c62`](https://github.com/ie-huss-martinez/sdk-core/commit/6883c623af809908c033952615f5af06979a782c), [`42cf2be`](https://github.com/ie-huss-martinez/sdk-core/commit/42cf2be5f2c4af78df6f0e787a0cb44cd3b1cf9b), [`6883c62`](https://github.com/ie-huss-martinez/sdk-core/commit/6883c623af809908c033952615f5af06979a782c), [`bc27473`](https://github.com/ie-huss-martinez/sdk-core/commit/bc274734e86cfb7951b468ee6cd81dc27a00035d), [`f545758`](https://github.com/ie-huss-martinez/sdk-core/commit/f54575877f29c5558031020c04e9bee78f4b13a9), [`1dd7dc7`](https://github.com/ie-huss-martinez/sdk-core/commit/1dd7dc70b724452d766d4013c9d8f6f318020aaa), [`562e33d`](https://github.com/ie-huss-martinez/sdk-core/commit/562e33d49cf54f796b393a33adcee8ed26aceb11), [`cd6a92e`](https://github.com/ie-huss-martinez/sdk-core/commit/cd6a92e868dcb90240eb7ae4c14b6911a3c683c9), [`b732a7d`](https://github.com/ie-huss-martinez/sdk-core/commit/b732a7df11a1307d550f4ad8ff881328efe6e513)]:
+  - @hussmartinez/sdk-core@0.4.9
+  - @hussmartinez/ui@0.17.0
+
 ## 0.4.3
 
 ### Patch Changes

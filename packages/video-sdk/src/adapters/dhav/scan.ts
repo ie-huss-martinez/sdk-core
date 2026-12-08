@@ -92,6 +92,13 @@ const MIN_JUMP = 500;
 const JUMP_PERIODS = 4;
 /** How far the date's step may be from the counter's, in milliseconds. The date counts whole seconds. */
 const DATE_SLACK = 2_000;
+/**
+ * How fast the picture's times may follow the recorder's clock away from
+ * the sound's, as a part of each sound frame's length: a thousandth, which
+ * follows clocks up to 1,000 parts in a million apart and none of the
+ * stamps' jitter. A real recording's were 417 apart (docs/adr/0011).
+ */
+export const SOUND_SLEW = 0.001;
 /** How much of the first key picture is searched for its parameter set, in bytes. */
 const HEADER_SEARCH = 65_536;
 /** How many bytes are read at a time when looking for the next frame. */
@@ -173,6 +180,12 @@ async function nextFrame(reader: WindowReader, from: number): Promise<number> {
  *   way, or that the frames' dates contradict, is a jump in the recorder's
  *   clock or a gap in the recording: the timeline goes on from where it
  *   was, as if nothing were missing. A track's times never go back.
+ * - **Sound is the clock.** A recorder stamps a sound frame when it writes
+ *   it, tens of milliseconds late and unevenly, and its clock drifts from
+ *   the one the samples are counted by. So sound frames are placed end to
+ *   end, by their samples alone, and the stamps only say how far the two
+ *   clocks have moved apart: the pictures' times are moved by that much,
+ *   slowly, so a picture stays with the sound recorded with it.
  *
  * Throws `VideoError`: `INVALID_VIDEO` for a malformed file,
  * `UNSUPPORTED_FORMAT` for one without a picture, `UNSUPPORTED_CODEC` for a
@@ -212,14 +225,28 @@ export async function scanDhav(
   /** The timeline, in milliseconds: the last frame placed, and where what's placed so far ends. */
   let last: { counter: number; date: number; time: number } | undefined;
   let horizon = 0;
+  /** Where the sound placed so far ends, on the timeline, in microseconds. */
+  let soundEnd: number | undefined;
+  /** Where the recorder's clock is taken to be at that point, without its stamps' jitter, in microseconds. */
+  let soundClock = 0;
+  /** How far the timeline is from the recorder's clock, in microseconds: what the clocks have drifted. */
+  let drift = 0;
+  /**
+   * Whether there has been a jump since the last sound frame: the next one
+   * starts again from the clock, whichever kind of frame the jump was seen at.
+   */
+  let soundJumped = false;
+  /** The largest step that isn't a jump, in milliseconds. */
+  const jumpStep = () => Math.max(MIN_JUMP, JUMP_PERIODS * period);
   const place = (header: FrameHeader): number => {
     let time = 0;
     if (last) {
       // The counter's step, as a signed 16-bit number: it wraps every 65.536 s.
       const step = ((header.timestamp - last.counter + 0x8000) & 0xffff) - 0x8000;
-      const jump = Math.max(MIN_JUMP, JUMP_PERIODS * period);
       const continuous =
-        Math.abs(step) <= jump && Math.abs((header.date - last.date) * 1_000 - step) <= DATE_SLACK;
+        Math.abs(step) <= jumpStep() &&
+        Math.abs((header.date - last.date) * 1_000 - step) <= DATE_SLACK;
+      if (!continuous) soundJumped = true;
       time = continuous ? Math.max(0, last.time + step) : horizon;
     }
     last = { counter: header.timestamp, date: header.date, time };
@@ -289,13 +316,14 @@ export async function scanDhav(
         video = { ...stream, parameterSets };
         videoChannel = header.channel;
       }
-      let time = place(header);
+      const clock = place(header);
+      let time = Math.max(0, Math.round(clock * 1_000 + drift));
       const before = videoPackets.times[videoPackets.count - 1];
       // Two pictures never share a time: the second plays a millisecond later.
-      if (before !== undefined && time * 1_000 <= before) time = before / 1_000 + 1;
-      videoPackets.push(payload, size, time * 1_000, header.type === FRAME.key);
+      if (before !== undefined && time <= before) time = before + 1_000;
+      videoPackets.push(payload, size, time, header.type === FRAME.key);
       if (videoPackets.count > caps.video) throw overPacketCap("video", videoPackets.count, policy);
-      horizon = Math.max(horizon, time + period);
+      horizon = Math.max(horizon, clock + period);
     } else {
       if (audio && header.channel !== audio.channel) continue;
       if (!audio) {
@@ -312,14 +340,45 @@ export async function scanDhav(
           frameBytes: (codec.bytesPerSample ?? 0) * tags.audio.channels,
         };
       }
-      let time = place(header);
-      const before = audioPackets.times[audioPackets.count - 1];
-      if (before !== undefined && time * 1_000 < before) time = before / 1_000;
-      audioPackets.push(payload, size, time * 1_000, true);
-      if (audioPackets.count > caps.audio) throw overPacketCap("audio", audioPackets.count, policy);
+      const clock = place(header) * 1_000;
+      // In microseconds, not rounded: a frame's length needn't be a whole number of them.
       const length =
-        audio.frameBytes > 0 ? (size / audio.frameBytes / audio.sampleRate) * 1_000 : 0;
-      horizon = Math.max(horizon, time + length);
+        audio.frameBytes > 0 ? (size / audio.frameBytes / audio.sampleRate) * 1_000_000 : 0;
+      const stamped = clock + drift;
+      let start: number;
+      const afterJump = soundJumped;
+      soundJumped = false;
+      if (
+        soundEnd !== undefined &&
+        !afterJump &&
+        Math.abs(stamped - soundEnd) <= jumpStep() * 1_000
+      ) {
+        // Samples follow each other without a gap, whatever the counter said
+        // when their frame was written. The recorder's clock is followed
+        // from frame to frame by SOUND_SLEW of a frame at most, and the
+        // pictures are moved by how far it has gone from the samples'.
+        start = soundEnd;
+        const slew = length * SOUND_SLEW;
+        soundClock = Math.min(soundClock + slew, Math.max(soundClock - slew, clock));
+        drift = start - soundClock;
+      } else {
+        // The first sound, sound after a jump or a gap of its own, and
+        // sound the SDK doesn't play, which has no length it knows: where
+        // the recorder's clock puts it.
+        // After a jump it never starts before the sound placed so far ends.
+        start = Math.max(0, stamped, afterJump ? (soundEnd ?? 0) : 0);
+        soundClock = clock;
+        drift = start - clock;
+      }
+      let time = Math.round(start);
+      const before = audioPackets.times[audioPackets.count - 1];
+      if (before !== undefined && time < before) time = before;
+      audioPackets.push(payload, size, time, true);
+      if (audioPackets.count > caps.audio) throw overPacketCap("audio", audioPackets.count, policy);
+      soundEnd = length > 0 ? start + length : undefined;
+      // The clock is taken to run on through the frame, as the samples do.
+      soundClock += length;
+      horizon = Math.max(horizon, (clock + length) / 1_000);
     }
     checkIndex();
   }

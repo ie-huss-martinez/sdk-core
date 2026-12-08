@@ -1,5 +1,66 @@
 # @hussmartinez/pdf-sdk
 
+## 0.8.2
+
+### Patch Changes
+
+- [#260](https://github.com/ie-huss-martinez/sdk-core/pull/260) [`d6a9bec`](https://github.com/ie-huss-martinez/sdk-core/commit/d6a9bec5db32c3b27c3aca55afabf9be801c71a8) Thanks [@hussmartinez](https://github.com/hussmartinez)! - pdf-sdk opens password-protected PDFs. Everything is additive.
+  
+  - **`session.open(file, { password })` and `session.insert(file, { password })`** open a file that needs a password, with its user or its owner password. `PdfEditor` asks for it in a dialog when it's missing, says when it's wrong, and lets the person try again or cancel; `handle.open` settles once they have.
+  - **One error code, two cases:** `PASSWORD_REQUIRED` with no `details.reason` when no password was given, and with `details.reason` `"incorrect-password"` (`PdfPasswordRejection`) when the one given is wrong. There's no new code, so an exhaustive `switch` over `PdfErrorCode` still compiles. The wrong password's text is the new key `errors.PASSWORD_REQUIRED.incorrect-password`.
+  - **Exports keep the password.** `session.export()` of a document that needed a password encrypts the result with AES-256, with the same password. `keepPassword: false` builds a document anyone can open, and `encrypt` still sets passwords of your own. The editor's download tool asks which, keeping the password unless the person chooses otherwise.
+  - **`passwordProtected`** in the session's snapshot says whether the open document needed a password, and **`restricted`** whether its encryption restricts printing, copying or changing it. **`session.exportsOriginal(options)`** says whether an export would be the opened file's own bytes or a built copy. A hand-written `PdfSessionSnapshot` or `PdfSession`, such as a test double, must add them.
+  - **Ports:** `PdfEngine.open` takes `password` in new `PdfEngineOpenOptions`, `PdfBuildSource` takes `password`, and a `PdfDocumentHandle` may report `restricted`. An engine or processor of your own keeps working, and refuses protected files as before until it honours them.
+  - **The password stays in memory,** with the open document, and is dropped when it closes or another replaces it. It's never in an event, an error, a snapshot or any storage.
+  
+  Two changes for PDFs that already opened, those with only an owner password, which restrict printing or changes: a document built from one no longer carries its restrictions, where before that depended on the edit, and filling a form in one now works instead of failing. The editor's download tool says so before it saves such a copy.
+
+## 0.8.1
+
+### Patch Changes
+
+- [#248](https://github.com/ie-huss-martinez/sdk-core/pull/248) [`0ba282b`](https://github.com/ie-huss-martinez/sdk-core/commit/0ba282b8f128846edc5e29b7457f18f300ea316f) Thanks [@hussmartinez](https://github.com/hussmartinez)! - `propertiesFooter`: host content in the properties column, such as an app's ad slot. `PdfEditor` has no properties panel, so on a frame 60 rem wide or more the footer has a column of its own at the inline end, at its foot, beside the stage, while it fits the column's height. Narrower, it hides.
+- Updated dependencies [[`0ba282b`](https://github.com/ie-huss-martinez/sdk-core/commit/0ba282b8f128846edc5e29b7457f18f300ea316f), [`0ba282b`](https://github.com/ie-huss-martinez/sdk-core/commit/0ba282b8f128846edc5e29b7457f18f300ea316f), [`9117d83`](https://github.com/ie-huss-martinez/sdk-core/commit/9117d83decaab57a7b0500a4d23e6f245b2097b7)]:
+  - @hussmartinez/ui@0.17.1
+
+## 0.8.0
+
+### Minor Changes
+
+- [#230](https://github.com/ie-huss-martinez/sdk-core/pull/230) [`9565590`](https://github.com/ie-huss-martinez/sdk-core/commit/95655907223b0a210d6e63e13146283cf5259d68) Thanks [@hussmartinez](https://github.com/hussmartinez)! - `PdfEditor` renders through ui's editor frame (sdk-core ADR 0067, docs/adr/0012):
+  
+  - **The top bar** holds Open, Undo, Redo, the mode switch, the theme toggle, Settings and Download.
+  - **A tools panel** lists the page tools in three groups, Rotate, Remove and add, and Reorder. It shows full, as icons or hidden, with `Ctrl+\` to toggle it.
+  - **The notices** for saving, failures and warnings sit above the document, which keeps its thumbnails beside it.
+  - **On phones,** a tab bar opens each group of tools in a sheet.
+  
+  New:
+  
+  - **Levels and descriptions:** rotating, deleting and inserting are Easy tools; moving pages is Advanced. Each has a one-line description. Easy, Advanced and Expert modes decide what the tools panel lists, and the command palette (`Mod+K`) reaches every tool in every mode.
+  - **Start cards:** in Easy mode, each document opens on four cards: Rotate pages, Remove pages, Add pages from another PDF and Reorder pages.
+  - **Toasts:** opening, each edit, undo, redo and saving show a toast with the text the editor announced before. An edit's toast offers Undo.
+  - **Preferences:** new props `preferences`, `defaultPreferences` and `onPreferencesChange` take ui's `EditorPreferences`. The editor never stores them; keep them where you like, such as `localStorage`. Without them, the editor starts in Advanced mode, which lists every tool, as the toolbar did.
+  - **Messages:** new keys `tools.*.description`, `toolbar.bar`, `toolbar.groups.rotate`, `toolbar.groups.order`, `editor.mode.*`, `editor.theme.*`, `editor.commands`, `editor.settings` and `start.*`. `toolbar.groups.pages` now reads "Remove and add".
+  
+  **Migrating:**
+  
+  - **Finding the editor:** its root is a `section`, a region named "PDF editor", rather than a `role="group"`.
+  - **Finding tools in the DOM:** rows in the tools panel carry `data-hm-tool-id`, and the top bar's buttons `data-tool`. The editor no longer sets `data-hm-tool`.
+  - **`toolbar`:** its groups now place tools: Open, Undo, Redo and Download in the top bar, and the rest in the tools panel. `toolbar={[]}` still shows no tool, and keeps the shortcuts and the palette.
+  - **Tool groups:** the rotate tools' `group` is now `rotate`, the insert tool's `pages` and the move tools' `order`.
+  - **The `header` part** of `classNames` now styles the notices above the document; the toolbar is no longer in it.
+  - **Theme, density and motion:** unchanged unless you opt in: without preferences, or a default for the field, the editor inherits the page's until the person picks one in the settings, or the theme with the toggle, which shows the inherited theme.
+  - **`PdfToolbar`:** it's still exported, but the editor no longer uses it.
+
+### Patch Changes
+
+- [#242](https://github.com/ie-huss-martinez/sdk-core/pull/242) [`bc27473`](https://github.com/ie-huss-martinez/sdk-core/commit/bc274734e86cfb7951b468ee6cd81dc27a00035d) Thanks [@hussmartinez](https://github.com/hussmartinez)! - **ui:** new `useEditorPreferences` hook in `@hussmartinez/ui/react`, for editors built on `EditorFrame` (sdk-core ADR 0067). It takes the editor's `preferences`, `defaultPreferences` and `onPreferencesChange` props, an `onChange` for the editor's own response to a change, such as a toast, and an optional host `theme`. It returns the preferences and everything around them: which inherited fields (theme, density, motion) have been chosen, `change(next)`, the root's `data-hm-*` attributes, the `ThemeToggle`'s value, and `openSettings(root)` with props to spread on `SettingsPanel`. Without preferences, the editor starts in Advanced mode and inherits its page's theme, density and motion until the host or the person chooses them. New types: `UseEditorPreferencesOptions`, `EditorPreferencesControls`, `EditorPreferencesChange` and `InheritedEditorPreference`.
+  
+  **image-sdk, pdf-sdk, video-sdk and audio-sdk:** the editor uses ui's shared editor preferences; no change in behaviour.
+- Updated dependencies [[`1dd7dc7`](https://github.com/ie-huss-martinez/sdk-core/commit/1dd7dc70b724452d766d4013c9d8f6f318020aaa), [`6883c62`](https://github.com/ie-huss-martinez/sdk-core/commit/6883c623af809908c033952615f5af06979a782c), [`42cf2be`](https://github.com/ie-huss-martinez/sdk-core/commit/42cf2be5f2c4af78df6f0e787a0cb44cd3b1cf9b), [`6883c62`](https://github.com/ie-huss-martinez/sdk-core/commit/6883c623af809908c033952615f5af06979a782c), [`bc27473`](https://github.com/ie-huss-martinez/sdk-core/commit/bc274734e86cfb7951b468ee6cd81dc27a00035d), [`f545758`](https://github.com/ie-huss-martinez/sdk-core/commit/f54575877f29c5558031020c04e9bee78f4b13a9), [`1dd7dc7`](https://github.com/ie-huss-martinez/sdk-core/commit/1dd7dc70b724452d766d4013c9d8f6f318020aaa), [`562e33d`](https://github.com/ie-huss-martinez/sdk-core/commit/562e33d49cf54f796b393a33adcee8ed26aceb11), [`cd6a92e`](https://github.com/ie-huss-martinez/sdk-core/commit/cd6a92e868dcb90240eb7ae4c14b6911a3c683c9), [`b732a7d`](https://github.com/ie-huss-martinez/sdk-core/commit/b732a7df11a1307d550f4ad8ff881328efe6e513)]:
+  - @hussmartinez/sdk-core@0.4.9
+  - @hussmartinez/ui@0.17.0
+
 ## 0.7.1
 
 ### Patch Changes

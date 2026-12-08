@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AnchorHTMLAttributes } from 'react';
 import { ButtonHTMLAttributes } from 'react';
 import { DialogHTMLAttributes } from 'react';
 import type { EditorMode } from '@hussmartinez/sdk-core';
@@ -46,7 +47,29 @@ export interface AnnouncerProviderProps {
 export function ArrowIcon(props: IconProps): ReactElement;
 
 // @public
+export function ArrowRightIcon(props: IconProps): ReactElement;
+
+// @public
+export function BookIcon(props: IconProps): ReactElement;
+
+// @public
+export function BrainIcon(props: IconProps): ReactElement;
+
+// @public
 export const Button: ForwardRefExoticComponent<ButtonProps & RefAttributes<HTMLButtonElement>>;
+
+// @public
+export const ButtonLink: ForwardRefExoticComponent<ButtonLinkProps & RefAttributes<HTMLAnchorElement>>;
+
+// @public
+export interface ButtonLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "href">, StyleProps<ButtonPart> {
+    readonly endIcon?: ReactNode;
+    readonly href: string;
+    readonly newTabHint?: string | undefined;
+    readonly size?: ButtonSize | undefined;
+    readonly startIcon?: ReactNode;
+    readonly variant?: ButtonVariant | undefined;
+}
 
 // @public
 export type ButtonPart = "root" | "icon" | "label";
@@ -68,6 +91,21 @@ export type ButtonSize = "medium" | "small";
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
 
 // @public
+export const Card: ForwardRefExoticComponent<CardProps & RefAttributes<HTMLElement>>;
+
+// @public
+export type CardPart = "root" | "title" | "eyebrow" | "media" | "body" | "footer";
+
+// @public
+export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, "className" | "title">, StyleProps<CardPart> {
+    readonly eyebrow?: ReactNode;
+    readonly footer?: ReactNode;
+    readonly headingLevel?: HeadingLevel | undefined;
+    readonly media?: ReactNode;
+    readonly title: ReactNode;
+}
+
+// @public
 export function CheckIcon(props: IconProps): ReactElement;
 
 // @public
@@ -86,6 +124,9 @@ export type ClassNames<Part extends string> = {
 
 // @public
 export function CloseIcon(props: IconProps): ReactElement;
+
+// @public
+export function CodeIcon(props: IconProps): ReactElement;
 
 // @public
 export const ColorField: ForwardRefExoticComponent<ColorFieldProps & RefAttributes<HTMLDivElement>>;
@@ -232,7 +273,7 @@ export interface EditorFrameControls {
 }
 
 // @public
-export type EditorFramePart = "root" | "top" | "body" | "tools" | "stage" | "properties" | "bottom" | "tabBar" | "edge";
+export type EditorFramePart = "root" | "top" | "body" | "tools" | "stage" | "properties" | "propertiesFooter" | "bottom" | "tabBar" | "edge";
 
 // @public
 export type EditorFramePropertiesState = "shown" | "hidden";
@@ -245,6 +286,7 @@ export interface EditorFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, "
     // (undocumented)
     readonly onToolsStateChange?: ((state: EditorFrameToolsState) => void) | undefined;
     readonly properties?: ReactNode;
+    readonly propertiesFooter?: ReactNode;
     readonly propertiesLabel?: string | undefined;
     readonly propertiesState?: EditorFramePropertiesState | undefined;
     readonly tabBar?: ReactNode;
@@ -277,7 +319,37 @@ export interface EditorPreferences {
 }
 
 // @public
+export interface EditorPreferencesChange {
+    readonly chosen: readonly InheritedEditorPreference[];
+    readonly preferences: EditorPreferences;
+    readonly previous: EditorPreferences;
+}
+
+// @public
+export interface EditorPreferencesControls {
+    readonly change: (next: EditorPreferences) => void;
+    readonly isChosen: (field: InheritedEditorPreference) => boolean;
+    readonly openSettings: (root: Element | null) => void;
+    readonly preferences: EditorPreferences;
+    readonly rootAttributes: {
+        readonly "data-hm-theme": EditorPreferences["theme"] | undefined;
+        readonly "data-hm-density": EditorPreferences["density"] | undefined;
+        readonly "data-hm-motion": EditorPreferences["motion"] | undefined;
+    };
+    readonly settings: {
+        readonly open: boolean;
+        readonly onOpenChange: (open: boolean) => void;
+        readonly value: EditorPreferences;
+        readonly onValueChange: (value: EditorPreferences) => void;
+    };
+    readonly themeToggleValue: EditorPreferences["theme"] | "inherit";
+}
+
+// @public
 export function EllipseIcon(props: IconProps): ReactElement;
+
+// @public
+export function ExternalLinkIcon(props: IconProps): ReactElement;
 
 // @public
 export function EyedropperIcon(props: IconProps): ReactElement;
@@ -287,6 +359,9 @@ export function FadeInIcon(props: IconProps): ReactElement;
 
 // @public
 export function FadeOutIcon(props: IconProps): ReactElement;
+
+// @public
+export function FeedIcon(props: IconProps): ReactElement;
 
 // @public
 export const Field: ForwardRefExoticComponent<FieldProps & RefAttributes<HTMLDivElement>>;
@@ -385,6 +460,9 @@ export function HiddenIcon(props: IconProps): ReactElement;
 export function HighlighterIcon(props: IconProps): ReactElement;
 
 // @public
+export function HistoryIcon(props: IconProps): ReactElement;
+
+// @public
 export const IconButton: ForwardRefExoticComponent<IconButtonProps & RefAttributes<HTMLButtonElement>>;
 
 // @public
@@ -398,7 +476,7 @@ export interface IconButtonProps extends Omit<ButtonProps, "startIcon" | "endIco
 export type IconComponent = (props: IconProps) => ReactElement;
 
 // @public
-export type IconName = "add" | "arrow" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "close" | "command" | "crop" | "delete" | "download" | "duplicate" | "ellipse" | "eyedropper" | "fade-in" | "fade-out" | "fit" | "flip-horizontal" | "flip-vertical" | "hidden" | "highlighter" | "image" | "info" | "layers" | "loop" | "menu" | "more" | "move-down" | "move-up" | "muted" | "open" | "page-add" | "page-grid" | "page-single" | "pan" | "panel-collapse" | "panel-expand" | "pause" | "pen" | "play" | "properties" | "range-end" | "range-start" | "rectangle" | "redact" | "redo" | "remove" | "ripple" | "rotate-left" | "rotate-right" | "search" | "select" | "settings" | "skip-back" | "skip-forward" | "snap" | "split" | "stop" | "text" | "theme-dark" | "theme-light" | "trim-end" | "trim-start" | "undo" | "upload" | "visible" | "volume" | "warning" | "zoom-in" | "zoom-out";
+export type IconName = "add" | "arrow" | "arrow-right" | "book" | "brain" | "check" | "chevron-down" | "chevron-left" | "chevron-right" | "close" | "code" | "command" | "crop" | "delete" | "download" | "duplicate" | "ellipse" | "external-link" | "eyedropper" | "fade-in" | "fade-out" | "feed" | "fit" | "flip-horizontal" | "flip-vertical" | "hidden" | "highlighter" | "history" | "image" | "info" | "layers" | "location" | "loop" | "mail" | "menu" | "more" | "move-down" | "move-up" | "muted" | "open" | "page-add" | "page-grid" | "page-single" | "pan" | "panel-collapse" | "panel-expand" | "pause" | "pen" | "play" | "properties" | "question" | "range-end" | "range-start" | "rectangle" | "redact" | "redo" | "remove" | "ripple" | "rotate-left" | "rotate-right" | "route" | "search" | "select" | "settings" | "skip-back" | "skip-forward" | "snap" | "sparkles" | "split" | "stop" | "text" | "theme-dark" | "theme-light" | "time" | "tip" | "trim-end" | "trim-start" | "undo" | "upload" | "visible" | "volume" | "warning" | "zoom-in" | "zoom-out";
 
 // @public
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, "children" | "dangerouslySetInnerHTML" | "ref"> {
@@ -412,10 +490,19 @@ export function ImageIcon(props: IconProps): ReactElement;
 export function InfoIcon(props: IconProps): ReactElement;
 
 // @public
+export type InheritedEditorPreference = "theme" | "density" | "motion";
+
+// @public
 export function LayersIcon(props: IconProps): ReactElement;
 
 // @public
+export function LocationIcon(props: IconProps): ReactElement;
+
+// @public
 export function LoopIcon(props: IconProps): ReactElement;
+
+// @public
+export function MailIcon(props: IconProps): ReactElement;
 
 // @public
 export function MenuIcon(props: IconProps): ReactElement;
@@ -431,6 +518,13 @@ export interface ModeSwitchProps extends Omit<SegmentedControlProps<EditorMode>,
 
 // @public
 export function MoreIcon(props: IconProps): ReactElement;
+
+// @public
+export interface MorphTransitionOptions {
+    readonly from: RefObject<HTMLElement | null>;
+    readonly to: RefObject<HTMLElement | null>;
+    readonly update: () => void;
+}
 
 // @public
 export function MoveDownIcon(props: IconProps): ReactElement;
@@ -526,6 +620,9 @@ export interface ProgressOverlayProps extends Omit<HTMLAttributes<HTMLDivElement
 export function PropertiesIcon(props: IconProps): ReactElement;
 
 // @public
+export function QuestionIcon(props: IconProps): ReactElement;
+
+// @public
 export function RangeEndIcon(props: IconProps): ReactElement;
 
 // @public
@@ -582,6 +679,26 @@ export function RotateLeftIcon(props: IconProps): ReactElement;
 
 // @public
 export function RotateRightIcon(props: IconProps): ReactElement;
+
+// @public
+export function RouteIcon(props: IconProps): ReactElement;
+
+// @public
+export const SearchField: ForwardRefExoticComponent<SearchFieldProps & RefAttributes<HTMLInputElement>>;
+
+// @public
+export type SearchFieldPart = "root" | "icon" | "input" | "clear" | "end";
+
+// @public
+export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "className" | "type" | "value" | "defaultValue">, StyleProps<SearchFieldPart> {
+    readonly clearLabel?: string | undefined;
+    readonly defaultValue?: string | undefined;
+    readonly end?: ReactNode;
+    readonly icon?: ReactNode;
+    readonly label?: string | undefined;
+    readonly onValueChange?: ((value: string) => void) | undefined;
+    readonly value?: string | undefined;
+}
 
 // @public
 export function SearchIcon(props: IconProps): ReactElement;
@@ -668,6 +785,9 @@ export interface SliderProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 export function SnapIcon(props: IconProps): ReactElement;
 
 // @public
+export function SparklesIcon(props: IconProps): ReactElement;
+
+// @public
 export const Spinner: ForwardRefExoticComponent<SpinnerProps & RefAttributes<HTMLSpanElement>>;
 
 // @public
@@ -677,6 +797,9 @@ export interface SpinnerProps extends Omit<HTMLAttributes<HTMLSpanElement>, "cla
 
 // @public
 export function SplitIcon(props: IconProps): ReactElement;
+
+// @public
+export function startMorphTransition(input: MorphTransitionOptions): Promise<void>;
 
 // @public
 export function StopIcon(props: IconProps): ReactElement;
@@ -713,6 +836,54 @@ export interface TabBarProps extends Omit<ToolbarProps, "classNames" | "orientat
     readonly onValueChange: (id: string) => void;
     readonly value: string | null;
 }
+
+// @public
+export const Tabs: ForwardRefExoticComponent<TabsProps & RefAttributes<HTMLDivElement>>;
+
+// @public
+export interface TabsItem {
+    readonly content: ReactNode;
+    readonly icon?: ReactNode;
+    readonly id: string;
+    readonly label: string;
+}
+
+// @public
+export type TabsPart = "root" | "list" | "tab" | "icon" | "label" | "panel" | "title";
+
+// @public
+export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, "className" | "defaultValue" | "onChange">, StyleProps<TabsPart> {
+    readonly activation?: "automatic" | "manual" | undefined;
+    readonly defaultValue?: string | undefined;
+    readonly headingLevel?: HeadingLevel | undefined;
+    readonly label: string;
+    readonly onValueChange?: ((id: string) => void) | undefined;
+    // (undocumented)
+    readonly tabs: readonly TabsItem[];
+    readonly value?: string | undefined;
+}
+
+// @public
+export const Tag: ForwardRefExoticComponent<TagProps & RefAttributes<HTMLElement>>;
+
+// @public
+export const TagList: ForwardRefExoticComponent<TagListProps & RefAttributes<HTMLUListElement>>;
+
+// @public
+export type TagListProps = Omit<HTMLAttributes<HTMLUListElement>, "role">;
+
+// @public
+export type TagPart = "root" | "icon" | "label";
+
+// @public
+export interface TagProps extends Omit<HTMLAttributes<HTMLElement>, "className">, StyleProps<TagPart> {
+    readonly as?: "span" | "li" | undefined;
+    readonly icon?: ReactNode;
+    readonly tone?: TagTone | undefined;
+}
+
+// @public
+export type TagTone = "neutral" | "accent" | "success" | "warning" | "danger";
 
 // @public
 export const TextArea: ForwardRefExoticComponent<TextAreaProps & RefAttributes<HTMLTextAreaElement>>;
@@ -799,6 +970,9 @@ export interface ThemeToggleProps extends Omit<IconButtonProps, "label" | "icon"
     readonly onValueChange: (value: "light" | "dark") => void;
     readonly value: "system" | "light" | "dark" | "inherit";
 }
+
+// @public
+export function TimeIcon(props: IconProps): ReactElement;
 
 // @public
 export const Timeline: ForwardRefExoticComponent<TimelineProps & RefAttributes<HTMLElement>>;
@@ -938,6 +1112,9 @@ export interface TimelineScale {
     }) => number;
     readonly visibleRange: () => TimelineRange;
 }
+
+// @public
+export function TipIcon(props: IconProps): ReactElement;
 
 // @public
 export interface ToastApi {
@@ -1205,6 +1382,10 @@ export const uiMessages: {
     readonly "colorPicker.hue.blue": "blue";
     readonly "colorPicker.hue.purple": "purple";
     readonly "colorPicker.hue.pink": "pink";
+} & {
+    readonly "buttonLink.newTab": "(opens in a new tab)";
+} & {
+    readonly "searchField.clear": "Clear search";
 };
 
 // @public
@@ -1228,6 +1409,18 @@ export function useAnnounce(): Announce;
 
 // @public
 export function useEditorFrame(): EditorFrameControls | null;
+
+// @public
+export function useEditorPreferences(options?: UseEditorPreferencesOptions): EditorPreferencesControls;
+
+// @public
+export interface UseEditorPreferencesOptions {
+    readonly defaultPreferences?: Partial<EditorPreferences> | undefined;
+    readonly onChange?: ((change: EditorPreferencesChange) => void) | undefined;
+    readonly onPreferencesChange?: ((preferences: EditorPreferences) => void) | undefined;
+    readonly preferences?: EditorPreferences | undefined;
+    readonly theme?: EditorPreferences["theme"] | undefined;
+}
 
 // @public
 export function useHeadingLevel(): HeadingLevel;

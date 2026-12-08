@@ -10,7 +10,7 @@ import {
 } from "../../src/index.js";
 
 /**
- * The conformance vectors (sdk-core ADR 0045, ADR 0069): the same files a
+ * The conformance vectors (sdk-core ADR 0045, ADR 0070): the same files a
  * port in another language runs, checked here against text-sdk. Their
  * expected values were worked out by hand from the rules the README and the
  * TSDoc state, not printed by this implementation.

@@ -248,6 +248,36 @@ describe("what applications ship", () => {
       includes: ["hm-heading"],
       excludes: ["hm-dialog", "hm-button", "hm-icon", ROVING_FOCUS],
     });
+    await expectShipped(
+      'import { Tag, TagList } from "./react.js"; export const app = [Tag, TagList];',
+      {
+        includes: ["hm-tag", "hm-tag-list"],
+        excludes: ["hm-button", "hm-heading", "hm-visually-hidden", "dialog.close", ROVING_FOCUS],
+      },
+    );
+    // A search field brings its icons and its clear button, and only its own text.
+    await expectShipped(
+      'import { SearchField } from "./react.js"; export const app = SearchField;',
+      {
+        includes: ["hm-search-field", "searchField.clear", "hm-icon-button"],
+        excludes: ["hm-text-field", "hm-tabs", "dialog.close", "buttonLink.newTab", ROVING_FOCUS],
+      },
+    );
+    // Tabs bring the heading they show before they're ready, and nothing else.
+    await expectShipped('import { Tabs } from "./react.js"; export const app = Tabs;', {
+      includes: ["hm-tabs", "tablist", "hm-heading"],
+      excludes: ["hm-button", "hm-tab-bar", "hm-toolbar", "dialog.close", ROVING_FOCUS],
+    });
+    // A link ships its own text, the new-tab hint, and none of the other
+    // components'; a button ships nothing of the link.
+    await expectShipped('import { ButtonLink } from "./react.js"; export const app = ButtonLink;', {
+      includes: ["hm-button-link", "buttonLink.newTab"],
+      excludes: ["aria-pressed", "hm-tag", "dialog.close", "INVALID_THEME_TOKEN", ROVING_FOCUS],
+    });
+    await expectShipped('import { Button } from "./react.js"; export const app = Button;', {
+      includes: ["hm-button"],
+      excludes: ["hm-button-link", "buttonLink.newTab", "noopener"],
+    });
   });
 
   it("drops everything from the root entry that isn't imported", async () => {
@@ -261,6 +291,8 @@ describe("what applications ship", () => {
 // Texts that only appear in development warnings.
 const WARNINGS = [
   "IconButton needs a label",
+  "ButtonLink refused a javascript: URL",
+  "SearchField needs an accessible name",
   "below WCAG 2.2 AA contrast",
   "copies of @hussmartinez/ui",
   "isn't a heading level",
@@ -269,7 +301,7 @@ const WARNINGS = [
 
 describe("development warnings", () => {
   const app =
-    'import { Heading, IconButton, ThemeProvider } from "./react.js"; import { createTheme, toHeadingLevel } from "./index.js"; export const app = [Heading, IconButton, ThemeProvider, createTheme, toHeadingLevel];';
+    'import { ButtonLink, Heading, IconButton, SearchField, ThemeProvider } from "./react.js"; import { createTheme, toHeadingLevel } from "./index.js"; export const app = [ButtonLink, Heading, IconButton, SearchField, ThemeProvider, createTheme, toHeadingLevel];';
 
   it("stay in development bundles", async () => {
     await expectShipped(app, { includes: WARNINGS, excludes: [] }, "development");

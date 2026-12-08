@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 
 /**
  * One built file per public entry point (ADR 0004). text-sdk has one: the
- * headless core (sdk-core ADR 0069).
+ * headless core (sdk-core ADR 0070).
  */
 export const entries = {
   index: "src/index.ts",

@@ -70,12 +70,27 @@ function pictures(stream: Uint8Array, codec: keyof typeof CODECS) {
   }));
 }
 
-/** Wraps pictures, and the sound that plays with each, in DHAV frames. */
+/**
+ * How late a recorder stamps each sound frame, in milliseconds, in turn: the
+ * pattern of a real recording, whose sound frames are stamped when they're
+ * written, in bursts, 0 to 100 ms after the sound they hold (docs/adr/0011).
+ */
+const LATE = [0, 20, 10, 20, 30, 20, 0, 10, 60, 30, 20, 40, 100, 60, 20, 20];
+/** How much faster that recording's clock ran than its sample clock. */
+const DRIFT = 1.000417;
+
+/**
+ * Wraps pictures, and the sound that plays with each, in DHAV frames. With
+ * `recorder`, as a real recorder writes them: every picture with its size,
+ * codec and a tag no reader names, a data frame after each key picture, and
+ * sound stamped late and unevenly by a clock that drifts from the samples'.
+ */
 function dav(
   codec: keyof typeof CODECS,
   size: readonly [number, number],
   video: readonly { key: boolean; payload: Uint8Array }[],
   audio?: Uint8Array,
+  recorder = false,
 ): Uint8Array {
   const frames: Uint8Array[] = [];
   video.forEach((frame, index) => {
@@ -87,25 +102,42 @@ function dav(
         number: index,
         date,
         timestamp: time,
-        extension: frame.key
+        extension: recorder
           ? concat(
+              dhavTags.size8(...size),
               dhavTags.video(CODECS[codec].tag, RATE),
-              dhavTags.size16(...size),
               dhavTags.skipped(),
+              dhavTags.unnamed(),
             )
-          : dhavTags.skipped(),
+          : frame.key
+            ? concat(
+                dhavTags.video(CODECS[codec].tag, RATE),
+                dhavTags.size16(...size),
+                dhavTags.skipped(),
+              )
+            : dhavTags.skipped(),
         payload: frame.payload,
       }),
     );
+    if (recorder && frame.key) {
+      frames.push(
+        dhavFrame({ type: DHAV_TYPES.data, number: index, date, payload: new Uint8Array(16) }),
+      );
+    }
     const sound = audio?.subarray(index * AUDIO_FRAME, (index + 1) * AUDIO_FRAME);
     if (sound?.length) {
+      const stamp = recorder
+        ? Math.round(time * DRIFT) + (LATE[index % LATE.length] as number)
+        : time;
       frames.push(
         dhavFrame({
           type: DHAV_TYPES.audio,
           number: index,
-          date,
-          timestamp: time,
-          extension: dhavTags.audio(1, 0x0e, 2),
+          date: dhavClock(stamp / 1_000),
+          timestamp: stamp,
+          extension: recorder
+            ? concat(dhavTags.audio(1, 0x0e, 2), dhavTags.skipped(), dhavTags.skippedShort())
+            : dhavTags.audio(1, 0x0e, 2),
           payload: sound,
         }),
       );
@@ -133,6 +165,11 @@ try {
   writeFileSync(
     join(out, "numbered.dav"),
     dav("h264", [256, 32], pictures(readFileSync(h264), "h264"), readFileSync(alaw)),
+  );
+  // The same picture and tone, framed and stamped as a real recorder does.
+  writeFileSync(
+    join(out, "recorder.dav"),
+    dav("h264", [256, 32], pictures(readFileSync(h264), "h264"), readFileSync(alaw), true),
   );
 
   // HEVC, which Chromium and Firefox don't decode, half a second, no sound.

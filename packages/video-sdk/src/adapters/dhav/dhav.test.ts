@@ -107,6 +107,21 @@ describe("probing the generated DAV fixtures", () => {
     expect(checkProbe(videoLimits.resolve(), probed)).toEqual([]);
   });
 
+  it("reads recorder.dav, framed and stamped as a real recorder does, like numbered.dav", async () => {
+    const probed = await probe(await fixture("recorder.dav"));
+    // The data frames aren't a track, and the tag no reader names ends nothing that matters.
+    expect(probed).toMatchObject({ container: "dav", tracks: 2, start: 0 });
+    expect(probed.video).toMatchObject({ codec: "avc1.64000a", frameRate: 25, packets: 75 });
+    expect(probed.audio).toEqual({ codec: "alaw", sampleRate: 8_000, channels: 1 });
+    const { audio, front } = await index(await fixture("recorder.dav"));
+    if (front.family !== "dhav") throw new Error("not a DHAV file");
+    expect(front.index.video.period).toBe(40_000);
+    // Stamped up to 100 ms late, in bursts; placed by its samples, 40 ms apart.
+    expect(audio).toEqual(Array.from({ length: 75 }, (_, n) => n * 40));
+    // Three seconds of sound, whatever the last stamp says.
+    expect(probed.duration).toBe(3_000_000);
+  });
+
   it("reads hevc.dav: HEVC, and no sound", async () => {
     const probed = await probe(await fixture("hevc.dav"));
     expect(probed).toMatchObject({ container: "dav", tracks: 1, duration: 480_000, audio: null });
@@ -302,6 +317,73 @@ describe("a DHAV file's timeline", () => {
     expect(video).toEqual([0, 40, 80, 120]);
   });
 
+  it("places sound end to end, whatever the stamps of its frames", async () => {
+    // 40 ms frames, stamped late and unevenly, two of them at one time.
+    const stamps = [0, 60, 70, 130, 130, 220, 240];
+    const bytes = await file(key(0), ...stamps.map((time) => sound(time)));
+    const { audio } = await index(bytes);
+    for (const [n, time] of (audio ?? []).entries()) {
+      // Each starts where the last ended, exactly.
+      expect(time).toBe(n * 40);
+    }
+    expect(audio).toHaveLength(7);
+  });
+
+  it("moves the pictures, slowly, when the recorder's clock drifts from the sample clock", async () => {
+    // A clock that counts 41 ms for every 40 ms of samples: far more than is followed at once.
+    const frames = Array.from({ length: 50 }, (_, n) => [picture(n * 41), sound(n * 41)]).flat();
+    const { audio, video } = await index(await file(key(0), ...frames.slice(1)));
+    // The sound is its samples, end to end.
+    expect(audio).toEqual(Array.from({ length: 50 }, (_, n) => n * 40));
+    // Each sound frame says the clocks are 1 ms further apart, and the
+    // pictures are moved 40 µs for it: a thousandth of the frame.
+    const steps = video.slice(2).map((time, n) => time - (video[n + 1] as number));
+    for (const step of steps) expect(step).toBeCloseTo(40.96, 6);
+  });
+
+  it("keeps the pictures where the recorder put them when the stamps are only late", async () => {
+    // Sound stamped 0 to 30 ms late, by a clock that doesn't drift.
+    const late = [0, 30, 10, 20, 0, 30, 20, 10];
+    const frames = Array.from({ length: 100 }, (_, n) => [
+      picture(n * 40),
+      sound(n * 40 + (late[n % late.length] as number)),
+    ]).flat();
+    const { audio, video } = await index(await file(key(0), ...frames.slice(1)));
+    expect(audio).toEqual(Array.from({ length: 100 }, (_, n) => n * 40));
+    // The lateness is followed a little, and never by more than it is: the
+    // pictures stay within a frame of the sound recorded with them.
+    for (const [n, time] of video.entries()) {
+      expect(time).toBeLessThanOrEqual(n * 40);
+      expect(time).toBeGreaterThan(n * 40 - 30);
+    }
+  });
+
+  it("starts sound again from its stamp after a gap in the sound alone", async () => {
+    const pictures = Array.from({ length: 50 }, (_, n) => picture(40 + n * 40));
+    const bytes = await file(key(0), sound(0), sound(40), ...pictures, sound(2_000), sound(2_050));
+    const { audio, video } = await index(bytes);
+    expect(video.at(-1)).toBe(2_000);
+    expect(audio?.[2]).toBe(2_000);
+    expect(audio?.[3]).toBeCloseTo(2_040, 1);
+  });
+
+  it("starts sound again after a jump, even one first seen at a picture", async () => {
+    // The sound stops 400 ms before the pictures do; then both jump ten seconds.
+    const pictures = Array.from({ length: 10 }, (_, n) => picture(40 + n * 40));
+    const bytes = await file(
+      key(0),
+      sound(0),
+      ...pictures,
+      picture(10_000),
+      sound(10_000),
+      sound(10_040),
+    );
+    const { audio, video } = await index(bytes);
+    // The jump is closed where the pictures ended, for the sound too: not 400 ms before it.
+    expect(video.slice(-2)).toEqual([400, 440]);
+    expect(audio).toEqual([0, 440, 480]);
+  });
+
   it("measures the file from its first picture to the end of the longer track", async () => {
     const bytes = await file(sound(0), key(40), sound(40), picture(80), sound(80));
     const probed = await probe(bytes);
@@ -420,11 +502,13 @@ describe("reading a DHAV file's packets", () => {
   });
 
   it("starts from the first of several sound frames that share a time", async () => {
+    // Sound the SDK doesn't play keeps its stamps, so two frames can share one.
+    const extension = dhavTags.audio(1, 0x1a, 2);
     const bytes = await file(
       key(0),
-      sound(0, { payload: new Uint8Array(320).fill(1) }),
-      sound(0, { payload: new Uint8Array(320).fill(2) }),
-      sound(40, { payload: new Uint8Array(320).fill(3) }),
+      sound(0, { extension, payload: new Uint8Array(320).fill(1) }),
+      sound(0, { extension, payload: new Uint8Array(320).fill(2) }),
+      sound(40, { extension, payload: new Uint8Array(320).fill(3) }),
     );
     const { front, audio } = await index(bytes);
     if (front.family !== "dhav") throw new Error("not a DHAV file");

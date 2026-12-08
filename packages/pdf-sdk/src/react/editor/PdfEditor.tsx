@@ -24,6 +24,7 @@ import {
   ToolList,
   Tooltip,
   UiMessagesProvider,
+  useEditorPreferences,
   useLatest,
   usePlatform,
   useToast,
@@ -41,8 +42,9 @@ import {
   useState,
 } from "react";
 import type { PdfLimitName } from "../../core/errors/pdf-limits.js";
+import type { PdfBytes } from "../../core/model/document.js";
 import type { PdfPlan } from "../../core/model/plan.js";
-import type { PdfSessionSnapshot, PdfWarning } from "../../core/session/session.js";
+import type { PdfOpenOptions, PdfSessionSnapshot, PdfWarning } from "../../core/session/session.js";
 import { targetPages } from "../../features/pages/rotate-tools.js";
 import type { PdfTool, PdfToolContext } from "../../features/tool-types.js";
 import { DEFAULT_TOOLBAR, pdfTools } from "../../features/tools.js";
@@ -53,19 +55,13 @@ import { useProvidedSession } from "../PdfSessionProvider.js";
 import { PdfThumbnails } from "../thumbnails/PdfThumbnails.js";
 import { pdfIcons } from "../toolbar/icons.js";
 import { PdfViewer } from "../viewer/PdfViewer.js";
-import {
-  fromSettings,
-  INHERITED,
-  type Inherited,
-  type InheritedValues,
-  inheritedValues,
-  settingsValue,
-} from "./inherited.js";
+import { PasswordDialog } from "./PasswordDialog.js";
 import { PdfEditorStart } from "./PdfEditorStart.js";
-import { useEditorPreferences } from "./preferences.js";
+import { SaveDialog } from "./SaveDialog.js";
 import { START_CARDS, type StartCard, StartCards } from "./StartCards.js";
 import { toolLists } from "./tool-lists.js";
 import type { PdfEditorChange, PdfEditorHandle, PdfEditorProps } from "./types.js";
+import { usePasswordPrompt } from "./use-password-prompt.js";
 import { useSave } from "./use-save.js";
 
 /** The command palette's place in the shortcut registry: a family action, not a tool. */
@@ -179,6 +175,7 @@ interface BodyProps
     | "preferences"
     | "defaultPreferences"
     | "onPreferencesChange"
+    | "propertiesFooter"
   > {
   readonly handle: ForwardedRef<PdfEditorHandle>;
 }
@@ -209,14 +206,61 @@ function PdfEditorBody(props: BodyProps): ReactNode {
   const startButton = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const insertInput = useRef<HTMLInputElement>(null);
+  const [inserting, setInserting] = useState(false);
   // What takes focus once the next render commits, by selector: a start
   // card's tool, or the document once the cards are skipped.
   const pendingFocus = useRef<string | null>(null);
-  const [inserting, setInserting] = useState(false);
   // The host's latest props, taken as each render commits, never during it.
   const latestOnChange = useLatest(onChange);
   const saveProps = useLatest(props);
   const saving = useSave({ session, messages, done, props: saveProps });
+  // Before it saves, a document that needed a password asks whether the copy
+  // keeps it, and one whose restrictions the copy would lose says so
+  // (docs/adr/0013).
+  // By the document it's about, so the question never outlives it: another
+  // document, even a protected one, starts from its own.
+  const [choosingSaveFor, setChoosingSaveFor] = useState<string | null>(null);
+  const { save: saveNow } = saving;
+  const chooseOrSave = useLatest(() => {
+    const now = session.getSnapshot();
+    if (now.passwordProtected || (now.restricted && !session.exportsOriginal())) {
+      setChoosingSaveFor(now.sources[0]?.id ?? null);
+    } else saveNow();
+  });
+  const save = useCallback(() => chooseOrSave.current(), [chooseOrSave]);
+  // Asks for the password of a file that needs one, and tries again with it.
+  const prompt = usePasswordPrompt();
+  const { run: runWithPassword, cancel: cancelPrompt } = prompt;
+  // What to say once the password dialog has closed. A toast shown while a
+  // modal dialog is open speaks from inside it, and this dialog closes the
+  // moment the document opens, which would take the words with it.
+  const asking = useLatest(prompt.asking);
+  const afterPrompt = useRef<(() => void)[]>([]);
+  const oncePromptCloses = useLatest((say: () => void) => {
+    if (asking.current) afterPrompt.current.push(say);
+    else say();
+  });
+  useEffect(() => {
+    if (prompt.asking) return;
+    for (const say of afterPrompt.current.splice(0)) say();
+  }, [prompt.asking]);
+  /**
+   * Opens a file, asking for its password if it needs one. Settles once it
+   * has opened, or failed for good, the person cancelling included. After a
+   * prompt, focus goes to what replaced the start: the dialog gave it back
+   * to something that's gone.
+   */
+  const openFile = useCallback(
+    (next: Blob | PdfBytes, options: PdfOpenOptions = {}) =>
+      runWithPassword(
+        (password) =>
+          session.open(next, { ...options, ...(password === undefined ? {} : { password }) }),
+        () => {
+          pendingFocus.current = ".hm-pdf-start-card";
+        },
+      ),
+    [session, runWithPassword],
+  );
 
   // Mistakes in `tools` or `toolbar`, such as an unknown id, throw here, when
   // the editor renders, rather than leaving a tool silently missing.
@@ -245,9 +289,9 @@ function PdfEditorBody(props: BodyProps): ReactNode {
       session,
       chooseFile: () => input.current?.click(),
       chooseInsertFile: () => insertInput.current?.click(),
-      save: saving.save,
+      save,
     }),
-    [session, saving.save],
+    [session, save],
   );
   const icons = useMemo(() => ({ ...pdfIcons, ...props.icons }), [props.icons]);
 
@@ -259,29 +303,30 @@ function PdfEditorBody(props: BodyProps): ReactNode {
   };
   const undoTool = registry.get("pdf.undo");
 
-  const [preferences, setPreferences] = useEditorPreferences(
-    props.preferences,
-    props.defaultPreferences,
-    props.onPreferencesChange,
-  );
-  // An embedded editor inherits the page's theme, density and motion until
-  // someone chooses them: the host, through its preferences or a default for
-  // that field, or the person, through the toggle or the settings.
-  const [picked, setPicked] = useState<ReadonlySet<Inherited>>(() => new Set());
-  const isChosen = (field: Inherited): boolean =>
-    picked.has(field) ||
-    props.preferences !== undefined ||
-    props.defaultPreferences?.[field] !== undefined;
+  // The host's preferences, or the editor's own; an embedded editor inherits
+  // the page's theme, density and motion until someone chooses them
+  // (sdk-core ADR 0067).
+  const prefs = useEditorPreferences({
+    preferences: props.preferences,
+    defaultPreferences: props.defaultPreferences,
+    onPreferencesChange: props.onPreferencesChange,
+    // Says what changed that isn't on screen.
+    onChange: ({ previous, preferences: next, chosen }) => {
+      if (next.mode !== previous.mode) {
+        toastTo.current.show({ message: t(`editor.mode.${next.mode}`) });
+      }
+      if (chosen.includes("theme")) {
+        toastTo.current.show({ message: t(`editor.theme.${next.theme}`) });
+      }
+    },
+  });
+  const { preferences } = prefs;
   // How the tools were last shown, to show them that way again for a start card.
   const lastTools = useRef<"full" | "icons">("full");
   useEffect(() => {
     if (preferences.tools !== "hidden") lastTools.current = preferences.tools;
   }, [preferences.tools]);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  // The page's values for the fields the editor inherits, read as the settings open.
-  const [inheritedAtOpen, setInheritedAtOpen] = useState<InheritedValues | null>(null);
-  const shownSettings = settingsValue(preferences, isChosen, inheritedAtOpen);
   const [tab, setTab] = useState<string | null>(null);
   const { mode } = preferences;
   const { status } = snapshot;
@@ -355,53 +400,41 @@ function PdfEditorBody(props: BodyProps): ReactNode {
     runTool(tool);
   };
 
-  /**
-   * Applies a change of preferences, and says what changed that isn't on
-   * screen. `changed` are the inherited fields the person chose, which are
-   * the editor's own from then on: by default, those that differ from the
-   * preferences.
-   */
-  const changePreferences = (
-    next: EditorPreferences,
-    changed: readonly Inherited[] = INHERITED.filter((field) => next[field] !== preferences[field]),
-  ) => {
-    if (next.mode !== preferences.mode) {
-      toastTo.current.show({ message: t(`editor.mode.${next.mode}`) });
-    }
-    if (changed.includes("theme")) {
-      toastTo.current.show({ message: t(`editor.theme.${next.theme}`) });
-    }
-    if (changed.some((field) => !picked.has(field))) {
-      setPicked(new Set([...picked, ...changed]));
-    }
-    setPreferences(next);
-  };
-
   useImperativeHandle(
     handle,
     () => ({
       session,
-      open: (next, options) => session.open(next, options),
+      open: openFile,
       export: (options) => session.export(options),
       undo: () => session.undo(),
       redo: () => session.redo(),
-      close: () => session.close(),
+      close: () => {
+        // Whatever was being asked goes with the document: a pending open
+        // rejects, and can't open its file after the close.
+        cancelPrompt();
+        return session.close();
+      },
     }),
-    [session],
+    [session, openFile, cancelPrompt],
   );
 
-  // The host's file opens when its identity changes; a newer one cancels it.
+  // The host's file opens when its identity changes; a newer one cancels it,
+  // and whatever was being asked about the last one.
   useEffect(() => {
     if (file === undefined) return;
     if (file === null) {
+      cancelPrompt();
       void session.close();
       return;
     }
     const controller = new AbortController();
     // A failure is in the snapshot, which the editor shows.
-    session.open(file, { signal: controller.signal }).catch(() => {});
-    return () => controller.abort();
-  }, [session, file]);
+    openFile(file, { signal: controller.signal }).catch(() => {});
+    return () => {
+      controller.abort();
+      cancelPrompt();
+    };
+  }, [session, file, openFile, cancelPrompt]);
 
   // Changes reach the host, and opening and closing show a toast, which
   // screen readers hear too. An edit's toast goes once the plan moves on.
@@ -418,13 +451,14 @@ function PdfEditorBody(props: BodyProps): ReactNode {
       }
       if (!change) return;
       if (change.reason === "open") {
-        toastTo.current.show({ message: messages.t("editor.opened", { count: change.pageCount }) });
+        const message = messages.t("editor.opened", { count: change.pageCount });
+        oncePromptCloses.current(() => toastTo.current.show({ message }));
       } else if (change.reason === "close") {
         toastTo.current.show({ message: messages.t("editor.closed") });
       }
       latestOnChange.current?.(change);
     });
-  }, [session, messages, latestOnChange]);
+  }, [session, messages, latestOnChange, oncePromptCloses]);
 
   // Focus follows the content that replaced what had it: Easy mode's first
   // start card, or else the document, once it opens; or the button to try
@@ -460,14 +494,14 @@ function PdfEditorBody(props: BodyProps): ReactNode {
 
   const open = (chosenFile: File) => {
     // A failure is in the snapshot, which the editor shows.
-    session.open(chosenFile).catch(() => {});
+    openFile(chosenFile).catch(() => {});
   };
 
   /**
    * Inserts every page of another file after the current page, then selects
    * the inserted pages and shows the first (docs/adr/0008). A failure is in
    * the snapshot, which the alert above the document shows, and changes
-   * nothing.
+   * nothing. A file that needs a password is asked for it first.
    */
   const insert = async (chosenFile: File) => {
     const before = session.getSnapshot();
@@ -475,7 +509,9 @@ function PdfEditorBody(props: BodyProps): ReactNode {
     const at = current >= 0 ? current + 1 : before.plan.pages.length;
     setInserting(true);
     try {
-      await session.insert(chosenFile, { at });
+      await runWithPassword((password) =>
+        session.insert(chosenFile, { at, ...(password === undefined ? {} : { password }) }),
+      );
     } catch {
       return;
     } finally {
@@ -490,7 +526,9 @@ function PdfEditorBody(props: BodyProps): ReactNode {
     if (!first) return;
     session.select(added);
     session.goToPage(first);
-    showEdit(messages.t("editor.inserted", { count: added.length, page: at }));
+    oncePromptCloses.current(() =>
+      showEdit(messages.t("editor.inserted", { count: added.length, page: at })),
+    );
   };
 
   // Only the cards whose tools the host kept and that can run now, such as
@@ -533,7 +571,7 @@ function PdfEditorBody(props: BodyProps): ReactNode {
       }
       setTab(group?.[0]?.id ?? null);
     } else if (preferences.tools === "hidden") {
-      changePreferences({ ...preferences, tools: lastTools.current });
+      prefs.change({ ...preferences, tools: lastTools.current });
     }
     pendingFocus.current = `[data-hm-tool-id="${target}"]`;
   };
@@ -544,7 +582,12 @@ function PdfEditorBody(props: BodyProps): ReactNode {
   };
 
   const { error, warnings } = snapshot;
-  const showError = error !== undefined && error.code !== "ABORTED";
+  // A missing or wrong password is the password dialog's to say, while it
+  // asks. Once the person cancels, it's the reason nothing opened.
+  const showError =
+    error !== undefined &&
+    error.code !== "ABORTED" &&
+    !(prompt.pending && error.code === "PASSWORD_REQUIRED");
   let content: ReactNode;
   if (status === "ready") {
     content = (
@@ -633,9 +676,7 @@ function PdfEditorBody(props: BodyProps): ReactNode {
       )}
       data-hm-status={status}
       // ui's colour mode, density and motion for the editor alone (sdk-core ADR 0067).
-      data-hm-theme={isChosen("theme") ? preferences.theme : undefined}
-      data-hm-density={isChosen("density") ? preferences.density : undefined}
-      data-hm-motion={isChosen("motion") ? preferences.motion : undefined}
+      {...prefs.rootAttributes}
       onKeyDown={onKeyDown}
       {...(unstyled ? { "data-hm-unstyled": "" } : {})}
     >
@@ -672,8 +713,9 @@ function PdfEditorBody(props: BodyProps): ReactNode {
         className="hm-pdf-editor-frame"
         unstyled={unstyled}
         toolsState={preferences.tools}
-        onToolsStateChange={(tools) => changePreferences({ ...preferences, tools })}
+        onToolsStateChange={(tools) => prefs.change({ ...preferences, tools })}
         toolsLayout={preferences.toolsLayout}
+        propertiesFooter={props.propertiesFooter}
         topBar={
           <>
             <span className="hm-pdf-editor-title">
@@ -684,7 +726,7 @@ function PdfEditorBody(props: BodyProps): ReactNode {
               className="hm-pdf-editor-mode"
               size="small"
               value={mode}
-              onValueChange={(next) => changePreferences({ ...preferences, mode: next })}
+              onValueChange={(next) => prefs.change({ ...preferences, mode: next })}
             />
             <Toolbar label={t("toolbar.bar")} className="hm-pdf-editor-bar">
               {barButton(barTool("pdf.open"))}
@@ -704,8 +746,8 @@ function PdfEditorBody(props: BodyProps): ReactNode {
               ) : null}
               <ThemeToggle
                 // Until a theme is chosen, the toggle shows the page's.
-                value={isChosen("theme") ? preferences.theme : "inherit"}
-                onValueChange={(theme) => changePreferences({ ...preferences, theme })}
+                value={prefs.themeToggleValue}
+                onValueChange={(theme) => prefs.change({ ...preferences, theme })}
               />
               <Tooltip type="label" content={t("editor.settings")}>
                 <IconButton
@@ -713,12 +755,9 @@ function PdfEditorBody(props: BodyProps): ReactNode {
                   label={t("editor.settings")}
                   icon={<SettingsIcon />}
                   aria-haspopup="dialog"
-                  onClick={() => {
-                    // The settings show what's in effect, the page's values
-                    // included, as they are when they open.
-                    setInheritedAtOpen(inheritedValues(root.current));
-                    setSettingsOpen(true);
-                  }}
+                  // The settings show what's in effect, the page's values
+                  // included, as they are when they open.
+                  onClick={() => prefs.openSettings(root.current)}
                 />
               </Tooltip>
             </Toolbar>
@@ -830,15 +869,29 @@ function PdfEditorBody(props: BodyProps): ReactNode {
         items={lists.palette}
         onRun={run}
       />
-      <SettingsPanel
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        value={shownSettings}
-        onValueChange={(next) => {
-          const choice = fromSettings(next, shownSettings, preferences, isChosen);
-          changePreferences(choice.preferences, choice.chosen);
+      <SettingsPanel {...prefs.settings} settings={SETTINGS} />
+      <PasswordDialog
+        asking={prompt.asking}
+        checking={prompt.checking}
+        incorrect={prompt.incorrect}
+        onSubmit={prompt.submit}
+        onCancel={prompt.cancel}
+      />
+      <SaveDialog
+        open={
+          choosingSaveFor !== null &&
+          choosingSaveFor === sourceId &&
+          (snapshot.passwordProtected || snapshot.restricted)
+        }
+        passwordProtected={snapshot.passwordProtected}
+        losesRestrictions={(keepPassword) =>
+          snapshot.restricted && !session.exportsOriginal({ keepPassword })
+        }
+        onSave={(choice) => {
+          setChoosingSaveFor(null);
+          saveNow(choice);
         }}
-        settings={SETTINGS}
+        onCancel={() => setChoosingSaveFor(null)}
       />
       <AnnouncerProvider>
         <ToastProvider>
@@ -903,6 +956,7 @@ export const PdfEditor = /* @__PURE__ */ forwardRef(function PdfEditor(
     preferences,
     defaultPreferences,
     onPreferencesChange,
+    propertiesFooter,
     messages: overrides,
     locale = "en",
     ...source
@@ -937,6 +991,7 @@ export const PdfEditor = /* @__PURE__ */ forwardRef(function PdfEditor(
           {...(preferences ? { preferences } : {})}
           {...(defaultPreferences ? { defaultPreferences } : {})}
           {...(onPreferencesChange ? { onPreferencesChange } : {})}
+          propertiesFooter={propertiesFooter}
         />
       </UiMessagesProvider>
     </PdfContext.Provider>

@@ -20,6 +20,7 @@ import {
   ToolList,
   Tooltip,
   UiMessagesProvider,
+  useEditorPreferences,
   useToast,
 } from "@hussmartinez/ui/react";
 import {
@@ -52,15 +53,6 @@ import {
   useAudioEditorContext,
   useAudioSession,
 } from "./context.js";
-import {
-  fromSettings,
-  INHERITED,
-  type Inherited,
-  type InheritedValues,
-  inheritedValues,
-  settingsValue,
-} from "./editor/inherited.js";
-import { useEditorPreferences } from "./editor/preferences.js";
 import { START_CARDS, type StartCard, StartCards } from "./editor/StartCards.js";
 import { toolLists } from "./editor/tool-lists.js";
 import { ElementListenersContext } from "./element/listeners.js";
@@ -145,6 +137,15 @@ export interface AudioEditorProps extends Omit<AudioEditorProviderProps, "childr
   readonly defaultPreferences?: Partial<EditorPreferences>;
   /** Called with the whole preferences when the person changes one. */
   readonly onPreferencesChange?: (preferences: EditorPreferences) => void;
+  /**
+   * Host content under the properties panel, in its column, such as an app's
+   * ad slot, passed to ui's `EditorFrame` unchanged (sdk-core ADR 0067). It
+   * shows only while the panel's content and it both fit in the column's
+   * height. Without a panel shown, it stays in the column alone from 60 rem
+   * and hides below that. `<hm-audio-editor>` has no equivalent, as it
+   * takes no React content.
+   */
+  readonly propertiesFooter?: ReactNode;
 }
 
 /**
@@ -175,7 +176,10 @@ export interface AudioEditorHandle {
 }
 
 interface ShellProps
-  extends Pick<AudioEditorProps, "preferences" | "defaultPreferences" | "onPreferencesChange"> {
+  extends Pick<
+    AudioEditorProps,
+    "preferences" | "defaultPreferences" | "onPreferencesChange" | "propertiesFooter"
+  > {
   readonly initialFile: Blob | undefined;
   readonly fileName: string | undefined;
   readonly onChange: ((plan: AudioPlan) => void) | undefined;
@@ -313,29 +317,31 @@ function Root(props: ShellProps): ReactNode {
     runRef.current = run;
   }, [run]);
 
-  const [preferences, setPreferences] = useEditorPreferences(
-    props.preferences,
-    props.defaultPreferences,
-    props.onPreferencesChange,
-  );
-  // An embedded editor inherits the page's theme, density and motion until
-  // someone chooses them: the host, through its preferences or a default for
-  // that field, or the person, through the toggle or the settings.
-  const [picked, setPicked] = useState<ReadonlySet<Inherited>>(() => new Set());
-  const isChosen = (field: Inherited): boolean =>
-    picked.has(field) ||
-    props.preferences !== undefined ||
-    props.defaultPreferences?.[field] !== undefined;
+  // The host's preferences, or the editor's own; an embedded editor inherits
+  // the page's theme, density and motion until someone chooses them
+  // (sdk-core ADR 0067).
+  const prefs = useEditorPreferences({
+    preferences: props.preferences,
+    defaultPreferences: props.defaultPreferences,
+    onPreferencesChange: props.onPreferencesChange,
+    theme,
+    // Says what changed that isn't on screen.
+    onChange: ({ previous, preferences: next, chosen }) => {
+      if (next.mode !== previous.mode) {
+        toastTo.current.show({ message: t(`editor.mode.${next.mode}`) });
+      }
+      if (chosen.includes("theme")) {
+        toastTo.current.show({ message: t(`editor.theme.${next.theme}`) });
+      }
+    },
+  });
+  const { preferences } = prefs;
   // How the tools were last shown, to show them that way again for a start card.
   const lastTools = useRef<"full" | "icons">("full");
   useEffect(() => {
     if (preferences.tools !== "hidden") lastTools.current = preferences.tools;
   }, [preferences.tools]);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  // The page's values for the fields the editor inherits, read as the settings open.
-  const [inheritedAtOpen, setInheritedAtOpen] = useState<InheritedValues | null>(null);
-  const shownSettings = settingsValue(preferences, isChosen, inheritedAtOpen);
   const [tab, setTab] = useState<string | null>(null);
   const { mode } = preferences;
   // The recording a start card or the cards belong to: the one opened.
@@ -377,28 +383,6 @@ function Root(props: ShellProps): ReactNode {
       if (fileChooser.current === chooser) fileChooser.current = null;
     };
   }, [fileChooser]);
-
-  /**
-   * Applies a change of preferences, and says what changed that isn't on
-   * screen. `changed` are the inherited fields the person chose, which are
-   * the editor's own from then on: by default, those that differ from the
-   * preferences.
-   */
-  const changePreferences = (
-    next: EditorPreferences,
-    changed: readonly Inherited[] = INHERITED.filter((field) => next[field] !== preferences[field]),
-  ) => {
-    if (next.mode !== preferences.mode) {
-      toastTo.current.show({ message: t(`editor.mode.${next.mode}`) });
-    }
-    if (changed.includes("theme")) {
-      toastTo.current.show({ message: t(`editor.theme.${next.theme}`) });
-    }
-    if (changed.some((field) => !picked.has(field))) {
-      setPicked(new Set([...picked, ...changed]));
-    }
-    setPreferences(next);
-  };
 
   // The host hears of every plan: an open, an insert, an edit, undo and redo.
   const change = useRef(onChange);
@@ -523,7 +507,7 @@ function Root(props: ShellProps): ReactNode {
       }
       setTab(group?.[0]?.id ?? null);
     } else if (preferences.tools === "hidden") {
-      changePreferences({ ...preferences, tools: lastTools.current });
+      prefs.change({ ...preferences, tools: lastTools.current });
     }
     focusNext.current = `[data-hm-tool-id="${target}"]`;
   };
@@ -582,8 +566,6 @@ function Root(props: ShellProps): ReactNode {
   // Easy mode shows the properties only when a card asked, for that recording.
   const propertiesWanted =
     plan !== undefined && (mode !== "easy" || chosenNow?.properties === true);
-  // The host's theme wins over the preferences', and takes the toggle's place.
-  const rootTheme = theme ?? (isChosen("theme") ? preferences.theme : undefined);
 
   return (
     // A named section is a region landmark, so the editor is easy to find on
@@ -598,9 +580,8 @@ function Root(props: ShellProps): ReactNode {
       )}
       aria-label={messages.t("editor.label")}
       // ui's colour mode, density and motion for the editor alone (sdk-core ADR 0067).
-      data-hm-theme={rootTheme}
-      data-hm-density={isChosen("density") ? preferences.density : undefined}
-      data-hm-motion={isChosen("motion") ? preferences.motion : undefined}
+      // The host's theme wins over the preferences', and takes the toggle's place.
+      {...prefs.rootAttributes}
       data-hm-unstyled={unstyled ? "" : undefined}
       onKeyDown={onKeyDown}
     >
@@ -625,16 +606,17 @@ function Root(props: ShellProps): ReactNode {
         className="hm-audio-editor-frame"
         unstyled={unstyled}
         toolsState={preferences.tools}
-        onToolsStateChange={(tools) => changePreferences({ ...preferences, tools })}
+        onToolsStateChange={(tools) => prefs.change({ ...preferences, tools })}
         propertiesState={
           mode === "easy" && chosenNow?.properties ? "shown" : preferences.properties
         }
         onPropertiesStateChange={(properties) => {
           // Hiding them leaves the card's choice behind, for this recording.
           if (mode === "easy") setChosen(null);
-          changePreferences({ ...preferences, properties });
+          prefs.change({ ...preferences, properties });
         }}
         toolsLayout={preferences.toolsLayout}
+        propertiesFooter={props.propertiesFooter}
         topBar={
           <>
             <span className="hm-audio-editor-title">
@@ -645,7 +627,7 @@ function Root(props: ShellProps): ReactNode {
               className="hm-audio-editor-mode"
               size="small"
               value={mode}
-              onValueChange={(next) => changePreferences({ ...preferences, mode: next })}
+              onValueChange={(next) => prefs.change({ ...preferences, mode: next })}
             />
             <Toolbar label={t("toolbar.bar")} className="hm-audio-editor-bar">
               {barButton(barTool("audio.open"))}
@@ -666,8 +648,8 @@ function Root(props: ShellProps): ReactNode {
               {theme ? null : (
                 <ThemeToggle
                   // Until a theme is chosen, the toggle shows the page's.
-                  value={isChosen("theme") ? preferences.theme : "inherit"}
-                  onValueChange={(next) => changePreferences({ ...preferences, theme: next })}
+                  value={prefs.themeToggleValue}
+                  onValueChange={(next) => prefs.change({ ...preferences, theme: next })}
                 />
               )}
               <Tooltip type="label" content={t("editor.settings")}>
@@ -676,12 +658,9 @@ function Root(props: ShellProps): ReactNode {
                   label={t("editor.settings")}
                   icon={<SettingsIcon />}
                   aria-haspopup="dialog"
-                  onClick={() => {
-                    // The settings show what's in effect, the page's values
-                    // included, as they are when they open.
-                    setInheritedAtOpen(inheritedValues(root.current));
-                    setSettingsOpen(true);
-                  }}
+                  // The settings show what's in effect, the page's values
+                  // included, as they are when they open.
+                  onClick={() => prefs.openSettings(root.current)}
                 />
               </Tooltip>
             </Toolbar>
@@ -777,16 +756,7 @@ function Root(props: ShellProps): ReactNode {
         items={lists.palette}
         onRun={runTool}
       />
-      <SettingsPanel
-        open={settingsOpen}
-        onOpenChange={setSettingsOpen}
-        value={shownSettings}
-        onValueChange={(next) => {
-          const choice = fromSettings(next, shownSettings, preferences, isChosen);
-          changePreferences(choice.preferences, choice.chosen);
-        }}
-        {...(theme ? { settings: SETTINGS_WITHOUT_THEME } : {})}
-      />
+      <SettingsPanel {...prefs.settings} {...(theme ? { settings: SETTINGS_WITHOUT_THEME } : {})} />
       <AudioRenameDialog />
       <AudioExportDialog
         {...(fileName === undefined ? {} : { fileName })}
@@ -842,6 +812,7 @@ export const AudioEditor = /* @__PURE__ */ forwardRef<AudioEditorHandle, AudioEd
       preferences,
       defaultPreferences,
       onPreferencesChange,
+      propertiesFooter,
       ...provider
     },
     ref,
@@ -862,6 +833,7 @@ export const AudioEditor = /* @__PURE__ */ forwardRef<AudioEditorHandle, AudioEd
           {...(preferences ? { preferences } : {})}
           {...(defaultPreferences ? { defaultPreferences } : {})}
           {...(onPreferencesChange ? { onPreferencesChange } : {})}
+          propertiesFooter={propertiesFooter}
         />
       </AudioEditorProvider>
     );

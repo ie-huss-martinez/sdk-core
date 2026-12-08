@@ -2,7 +2,7 @@
 
 These rules apply to `sdk-core`, `ui`, `ai-core` and every `<kind>-sdk` repository. Each rule links to the architecture decision record (ADR) that explains it. When a rule and an ADR disagree, the newest accepted ADR wins, and this file must be corrected.
 
-## Repositories and packages ([ADR 0002](docs/adr/0002-one-repository-per-sdk.md), [ADR 0024](docs/adr/0024-github-organisation-for-the-sdk-family.md), [ADR 0035](docs/adr/0035-ai-core-and-host-configured-network.md), [ADR 0069](docs/adr/0069-headless-tools-sdks.md))
+## Repositories and packages ([ADR 0002](docs/adr/0002-one-repository-per-sdk.md), [ADR 0024](docs/adr/0024-github-organisation-for-the-sdk-family.md), [ADR 0035](docs/adr/0035-ai-core-and-host-configured-network.md), [ADR 0070](docs/adr/0070-headless-tools-sdks.md))
 
 | Folder | Publishes | Role |
 |---|---|---|
@@ -11,7 +11,7 @@ These rules apply to `sdk-core`, `ui`, `ai-core` and every `<kind>-sdk` reposito
 | `packages/ui` | `@hussmartinez/ui` | Design system: tokens, themes, base styles, shared React components |
 | `packages/ai-core` | `@hussmartinez/ai-core` | Headless AI provider layer: message model, provider adapters, errors, server handler and browser transport. Renders nothing, and is the only package with network code |
 | `packages/<kind>-sdk` | `@hussmartinez/<kind>-sdk` | One kind: media such as `pdf`, `image`, `video` and `audio`, or another product area such as `chat` |
-| `packages/text-sdk`, and later `data-sdk` and `crypto-sdk` | `@hussmartinez/<area>-sdk` | Headless tools: text, data formats and encodings, and crypto through the platform. Only the `.` entry until a host needs another, and no dependency a package doesn't need ([ADR 0069](docs/adr/0069-headless-tools-sdks.md)) |
+| `packages/text-sdk`, and later `data-sdk` and `crypto-sdk` | `@hussmartinez/<area>-sdk` | Headless tools: text, data formats and encodings, and crypto through the platform. Only the `.` entry until a host needs another, and no dependency a package doesn't need ([ADR 0070](docs/adr/0070-headless-tools-sdks.md)) |
 
 Every package lives in one repository, `ie-huss-martinez/sdk-core`, in a folder of its own, and the npm scope is `@hussmartinez` ([ADR 0064](docs/adr/0064-one-repository-for-the-family.md)). Everything specific to one kind stays in that SDK's folder. `sdk-core` and `ui` stay small and stable. AI provider code lives in `ai-core`, never in `sdk-core`.
 
@@ -33,7 +33,7 @@ Every package lives in one repository, `ie-huss-martinez/sdk-core`, in a folder 
 
 Everything that reaches the page starts with `hm-`. States use ARIA attributes, then `data-hm-*`. Never use generic state classes such as `.is-active`.
 
-## Package shape ([ADR 0004](docs/adr/0004-entry-points-and-module-format.md), [ADR 0036](docs/adr/0036-ui-as-a-dependency-of-the-sdks.md), [ADR 0069](docs/adr/0069-headless-tools-sdks.md))
+## Package shape ([ADR 0004](docs/adr/0004-entry-points-and-module-format.md), [ADR 0036](docs/adr/0036-ui-as-a-dependency-of-the-sdks.md), [ADR 0070](docs/adr/0070-headless-tools-sdks.md))
 
 | Entry | Contents |
 |---|---|
@@ -42,12 +42,14 @@ Everything that reaches the page starts with `hm-`. States use ARIA attributes, 
 | `./element` | `define<Kind>EditorElement()`, built with `sdk-core/element`'s `createEditorElement`. Registers nothing on import, and renders into the light DOM ([ADR 0040](docs/adr/0040-editor-element-base.md)) |
 | `./styles.css` | All styles. Imported once by the application |
 | `./standalone` | Self-contained script for plain HTML pages. Adopts one shared copy of `ui`'s styles per `ui` minor ([ADR 0040](docs/adr/0040-editor-element-base.md)) |
+| `./native` | Optional. What only React Native can use: components on its views, hooks over its APIs, adapters to its storage. No DOM entry, no stylesheet, and no text of its own ([ADR 0069](docs/adr/0069-react-native-entry-points.md)) |
 
 - **Module format:** ESM only, with `"type": "module"`, `types` first in every `exports` condition, and `"sideEffects": ["**/*.css"]`.
-- **Peer dependencies:** `react` and `react-dom` are optional, `>=18.3`.
+- **Peer dependencies:** `react` and `react-dom` are optional, `>=18.3`. A package with a `./native` entry adds `react-native`, `>=0.81`, and `react-native-svg`, `>=15`, if it draws vectors, both optional.
+- **A `./native` entry never changes the web entries:** it's built on its own, into one file, with its own API report and size budgets, and the web entries' budgets don't move in the pull request that adds it ([ADR 0069](docs/adr/0069-react-native-entry-points.md)).
 - **`@hussmartinez/ui`:** a regular dependency of every SDK, on the current minor (`^0.N.0` during `0.x`), imported only by `features/`, `react/` and `element/`. Applications that use `ui` themselves depend on the same minor, so there's one copy; `ui` warns in development when there are two.
 - **No CSS from JavaScript:** library code never imports CSS.
-- **Headless tools SDKs** (`text-sdk`, `data-sdk`, `crypto-sdk`) have only the `.` entry, compiled without DOM's types, until a host needs another; an entry they add later follows this table ([ADR 0069](docs/adr/0069-headless-tools-sdks.md)). They depend on `ui` only once they have such an entry.
+- **Headless tools SDKs** (`text-sdk`, `data-sdk`, `crypto-sdk`) have only the `.` entry, compiled without DOM's types, until a host needs another; an entry they add later follows this table ([ADR 0070](docs/adr/0070-headless-tools-sdks.md)). They depend on `ui` only once they have such an entry.
 
 ## React API
 
@@ -125,7 +127,7 @@ Programmatic control goes through a ref handle, such as `open(file)`, `export()`
   - a call that can't be stopped terminates its worker, other calls on it fail with `WORKER_TERMINATED`, and none are retried automatically;
   - `exposeWorker` runs before any heavy initialisation, and WebAssembly loads lazily;
   - an engine's own worker protocol, such as pdf.js's, is allowed when it can't be replaced, if its adapter gives callers the same guarantees: copied inputs, abort, time limits, termination, error codes and managed lifetimes, with contract tests for each ([ADR 0028](docs/adr/0028-third-party-engines.md)).
-- **Errors:** one `SdkError` subclass per SDK, with a stable `code`, `details` and `cause`. User-facing text comes from messages, never from error text. A tools SDK whose functions can't fail on any input of their type has no error class and no message catalogue; misused options throw `TypeError` or `RangeError`, as `sdk-core`'s do ([ADR 0069](docs/adr/0069-headless-tools-sdks.md)).
+- **Errors:** one `SdkError` subclass per SDK, with a stable `code`, `details` and `cause`. User-facing text comes from messages, never from error text. A tools SDK whose functions can't fail on any input of their type has no error class and no message catalogue; misused options throw `TypeError` or `RangeError`, as `sdk-core`'s do ([ADR 0070](docs/adr/0070-headless-tools-sdks.md)).
 - **Contract tests:** every adapter passes the contract-test suite for its port.
 
 ## Portable formats and conformance ([ADR 0045](docs/adr/0045-portable-formats-and-conformance-vectors.md))
@@ -177,11 +179,14 @@ Programmatic control goes through a ref handle, such as `open(file)`, `export()`
   - trusted publishing with provenance;
   - `SECURITY.md` in every repository.
 
-## Platform ([ADR 0013](docs/adr/0013-browser-and-react-support.md))
+## Platform ([ADR 0013](docs/adr/0013-browser-and-react-support.md), [ADR 0069](docs/adr/0069-react-native-entry-points.md))
 
 - **Browsers:** the last two major versions of Chrome, Edge, Firefox and Safari, on desktop and mobile. Builds target ES2022 and ship no polyfills.
 - **Feature detection:** missing platform features fail with `UNSUPPORTED_ENVIRONMENT`, naming the feature.
 - **React:** `>=18.3`, avoiding React 19-only APIs.
+- **React Native,** through `./native` entries, on Hermes:
+  - every package's `.` entry stays safe to import and run there. Nothing it reaches calls `String.prototype.normalize`, `Intl`, `Blob`, `File`, `TextEncoder`, `URL`, `localStorage` or another DOM global without checking for it first, and what needs one fails with `UNSUPPORTED_ENVIRONMENT`, or uses a pure fallback its documentation names. A package meets this in the pull request that adds its `./native` entry. A package that another's native entry imports meets it before a release publishes that entry, and before that entry calls anything of it that needs one;
+  - native code keeps its decisions in pure functions with unit tests; a test runs the built `.` and `./native` entries in a realm with no `Intl`, no `normalize` and no DOM, with `sdk-config`'s `runInBareRealm`, naming any global it takes from React Native itself; and an Expo application in `examples/native` uses every export, and `pnpm verify` builds it with `expo export`. Nothing renders on a device in CI: the first application to use an entry checks how it looks and reads, by hand. Until it has, the package's README marks the entry as experimental, and its API may change in any release.
 
 ## Accessibility and text ([ADR 0014](docs/adr/0014-accessibility-and-translatable-text.md))
 
@@ -244,7 +249,7 @@ Every `<kind>-sdk` repository follows this structure:
 └─ README.md
 ```
 
-- **Headless tools SDKs** keep only what they use: `src/core/<capability>/`, `src/index.ts`, `conformance/`, `test/` and `api/`, with no empty folders for the rest. Their conformance vectors cover every capability and run in each browser engine ([ADR 0069](docs/adr/0069-headless-tools-sdks.md)).
+- **Headless tools SDKs** keep only what they use: `src/core/<capability>/`, `src/index.ts`, `conformance/`, `test/` and `api/`, with no empty folders for the rest. Their conformance vectors cover every capability and run in each browser engine, and their built `.` entry runs in `sdk-config`'s bare realm from the first release, so React Native can import it as it is ([ADR 0069](docs/adr/0069-react-native-entry-points.md), [ADR 0070](docs/adr/0070-headless-tools-sdks.md)).
 - **Tests:** unit tests sit next to the code they test, as `*.test.ts`.
 - **File names:** kebab-case for modules and PascalCase for React component files.
 - **Exports:** one public entry file per subpath export. Deep imports into `src/` are not part of the API.

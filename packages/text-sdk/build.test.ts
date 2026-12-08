@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { runInBareRealm } from "@hussmartinez/sdk-config/testing/bare-realm";
 import { build, type Rolldown } from "vite";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { entries } from "./vite.config.js";
@@ -23,7 +24,7 @@ const files = await buildInMemory();
 const chunks = files.filter((file): file is Rolldown.OutputChunk => file.type === "chunk");
 
 describe("the built package", () => {
-  it("has one entry, the headless core, and exports nothing else (sdk-core ADR 0069)", async () => {
+  it("has one entry, the headless core, and exports nothing else (sdk-core ADR 0070)", async () => {
     expect(Object.keys(entries)).toEqual(["index"]);
     const manifest = JSON.parse(await readFile("package.json", "utf8")) as {
       exports: Record<string, unknown>;
@@ -120,5 +121,39 @@ describe("importing on a server", () => {
     for (const stub of network) {
       expect(stub).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("running on Hermes (sdk-core ADR 0069)", () => {
+  it("works in a bare realm, with no Intl, and falls back to its documented rules", async () => {
+    const entry = join(await temporaryBuild, "index.js");
+    const result = await runInBareRealm({
+      entry: fileURLToPath(pathToFileURL(entry)),
+      probe: `(sdk) => ({
+        intl: typeof Intl,
+        counts: sdk.countText("Caf\\u00e9 au lait. Merci !\\n\\nNext"),
+        sorted: sdk.transformLines("b\\nB\\na\\n", { sort: "ascending", caseSensitive: false }),
+        snake: sdk.convertCase("XMLHttpRequest status", "snake"),
+        title: sdk.convertCase("hello wORLD", "title"),
+      })`,
+    });
+    expect(result).toEqual({
+      intl: "undefined",
+      // The basic rules, which Intl.Segmenter's absence selects, and says so.
+      counts: {
+        characters: 27,
+        charactersWithoutSpaces: 21,
+        words: 5,
+        sentences: 3,
+        lines: 3,
+        paragraphs: 2,
+        readingTimeSeconds: 2,
+        segmentation: "basic",
+      },
+      // Without Intl.Collator: code units, case folded, and stable.
+      sorted: "a\nb\nB\n",
+      snake: "xml_http_request_status",
+      title: "Hello World",
+    });
   });
 });

@@ -2,7 +2,7 @@
  * Text tools for the `@hussmartinez` family: counting, line operations and
  * case conversion. Pure, synchronous functions with no dependencies, which
  * need no DOM and make no request, so they run in browsers, on servers and
- * in React Native alike (sdk-core ADR 0069).
+ * in React Native alike (sdk-core ADR 0070).
  *
  * @packageDocumentation
  */

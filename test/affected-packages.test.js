@@ -95,6 +95,7 @@ describe("readPackages", () => {
       "pdf-sdk",
       "sdk-config",
       "sdk-core",
+      "text-sdk",
       "ui",
       "video-sdk",
     ]);

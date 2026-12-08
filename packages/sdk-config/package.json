@@ -1,6 +1,6 @@
 {
   "name": "@hussmartinez/sdk-config",
-  "version": "0.13.7",
+  "version": "0.13.9",
   "description": "Shared development configuration for the @hussmartinez SDK family.",
   "license": "Apache-2.0",
   "repository": {
@@ -44,6 +44,10 @@
     "./testing/audio-output": {
       "types": "./src/testing/audio-output.d.ts",
       "default": "./src/testing/audio-output.js"
+    },
+    "./testing/bare-realm": {
+      "types": "./src/testing/bare-realm.d.ts",
+      "default": "./src/testing/bare-realm.js"
     },
     "./testing/browser-instances": {
       "types": "./src/testing/browser-instances.d.ts",

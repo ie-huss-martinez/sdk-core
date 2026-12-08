@@ -66,6 +66,10 @@ export const dhavTags = {
     Uint8Array.of(0x83, channels, codec, rateIndex),
   /** `0x88`: eight bytes the reader skips. */
   skipped: () => Uint8Array.of(0x88, 0, 0, 0, 0, 0, 0, 0),
+  /** `0x96`: four bytes the reader skips, which a real recording's sound frames carry. */
+  skippedShort: () => Uint8Array.of(0x96, 0, 0, 0),
+  /** `0xB8`: a tag no reader names, eight bytes at the end of a real recording's picture frames. */
+  unnamed: () => Uint8Array.of(0xb8, 0, 0, 0, 0, 0, 0, 0),
 };
 
 export interface DhavFrameSpec {
@@ -90,8 +94,9 @@ export interface DhavFrameSpec {
 
 /**
  * One frame: the 24-byte header, the extension area, the payload, and the
- * trailer, `dhav` and the frame's length again. The header's checksum byte
- * is left at 0: no reader here checks it.
+ * trailer, `dhav` and the frame's length again. The header's last byte is
+ * the low byte of the sum of the 23 before it, as in a real recording
+ * (docs/adr/0011); no reader here checks it.
  */
 export function dhavFrame(spec: DhavFrameSpec): Uint8Array {
   const extension = spec.extension ?? new Uint8Array(0);
@@ -108,6 +113,7 @@ export function dhavFrame(spec: DhavFrameSpec): Uint8Array {
   view.setUint32(16, spec.date ?? dhavClock(0), true);
   view.setUint16(20, (spec.timestamp ?? 0) & 0xffff, true);
   header[22] = extension.length;
+  header[23] = header.subarray(0, 23).reduce((sum, byte) => sum + byte, 0) & 0xff;
   const trailer = new Uint8Array(8);
   trailer.set(ascii("dhav"), 0);
   new DataView(trailer.buffer).setUint32(4, length, true);

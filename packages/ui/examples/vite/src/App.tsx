@@ -1,6 +1,8 @@
 import {
   AnnouncerProvider,
+  ArrowRightIcon,
   Button,
+  ButtonLink,
   ColorField,
   Dialog,
   Field,
@@ -14,9 +16,13 @@ import {
   ProgressBar,
   ReorderableList,
   ReorderableListItem,
+  SearchField,
   SegmentedControl,
   Slider,
   Spinner,
+  Tabs,
+  Tag,
+  TagList,
   TextArea,
   TextField,
   ThemeProvider,
@@ -289,13 +295,32 @@ export function App() {
           <Heading id="status-title">Status</Heading>
           <Spinner label="Loading pages" />
           <ProgressBar value={40} label="Exporting" />
+          <TagList aria-label="Formats">
+            <Tag>PDF</Tag>
+            <Tag tone="success">Ready</Tag>
+          </TagList>
+          <ButtonLink href="#status-title" endIcon={<ArrowRightIcon />}>
+            Back to the status
+          </ButtonLink>
+          <ButtonLink variant="quiet" href="/" target="_blank">
+            This page again
+          </ButtonLink>
         </section>
+        <Tabs
+          label="Formats"
+          headingLevel={3}
+          tabs={[
+            { id: "pdf", label: "PDF", content: <p>Pages and annotations.</p> },
+            { id: "image", label: "Image", content: <p>Layers and filters.</p> },
+          ]}
+        />
         <Field label="Volume" description="For playback only">
           <Slider defaultValue={40} />
         </Field>
         <Field label="File name">
           <TextField defaultValue="report" />
         </Field>
+        <SearchField label="Search pages" defaultValue="invoice" />
         <Field label="Caption">
           <TextArea defaultValue="A page" />
         </Field>

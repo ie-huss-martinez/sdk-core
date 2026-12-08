@@ -647,12 +647,50 @@ export type ComponentTokenName =
   | "dialog-small-width"
   | "dialog-width"
   | "dialog-large-width"
+  | "card-bg"
+  | "card-fg"
+  | "card-border-color"
+  | "card-border-color-hover"
+  | "card-shadow-hover"
+  | "card-radius"
+  | "card-padding"
+  | "card-gap"
+  | "card-title-font-size"
   | "heading-font-size"
   | "spinner-size"
   | "spinner-thickness"
   | "spinner-color"
   | "spinner-track-color"
   | "spinner-duration"
+  | "tag-padding-y"
+  | "tag-padding-x"
+  | "tag-gap"
+  | "tag-radius"
+  | "tag-font-size"
+  | "tag-icon-size"
+  | "tag-bg"
+  | "tag-fg"
+  | "tag-border-color"
+  | "tag-accent-bg"
+  | "tag-accent-fg"
+  | "tag-success-bg"
+  | "tag-success-fg"
+  | "tag-warning-bg"
+  | "tag-warning-fg"
+  | "tag-danger-bg"
+  | "tag-danger-fg"
+  | "tag-list-gap"
+  | "tabs-gap"
+  | "tabs-list-gap"
+  | "tabs-list-border-color"
+  | "tabs-tab-height"
+  | "tabs-tab-padding-x"
+  | "tabs-tab-radius"
+  | "tabs-tab-fg"
+  | "tabs-tab-bg-hover"
+  | "tabs-tab-selected-fg"
+  | "tabs-indicator-color"
+  | "tabs-indicator-size"
   | "progress-height"
   | "progress-radius"
   | "progress-track-color"
@@ -702,6 +740,8 @@ export type ComponentTokenName =
   | "text-field-border-color"
   | "text-field-invalid-border-color"
   | "text-area-padding-y"
+  | "search-field-gap"
+  | "search-field-icon-fg"
   | "reorderable-list-gap"
   | "reorderable-list-row-height"
   | "reorderable-list-row-padding-x"
@@ -871,12 +911,50 @@ const component = {
   "dialog-small-width": { fallback: "surface-width-small" },
   "dialog-width": { fallback: "surface-width-medium" },
   "dialog-large-width": { fallback: "surface-width-large" },
+  "card-bg": { fallback: "color-surface" },
+  "card-fg": { fallback: "color-text" },
+  "card-border-color": { fallback: "color-border" },
+  "card-border-color-hover": { fallback: "color-border-strong" },
+  "card-shadow-hover": { fallback: "shadow-raised" },
+  "card-radius": { fallback: "radius-surface" },
+  "card-padding": { fallback: "inset-normal" },
+  "card-gap": { fallback: "gap-normal" },
+  "card-title-font-size": { fallback: "font-size-body" },
   "heading-font-size": { fallback: "font-size-title" },
   "spinner-size": { fallback: "icon-size" },
   "spinner-thickness": { fallback: "focus-ring-width" },
   "spinner-color": { fallback: "color-accent" },
   "spinner-track-color": { fallback: "color-border" },
   "spinner-duration": { fallback: "motion-duration-loop" },
+  "tag-padding-y": { fallback: "gap-tight" },
+  "tag-padding-x": { fallback: "inset-tight" },
+  "tag-gap": { fallback: "gap-tight" },
+  "tag-radius": { fallback: "radius-round" },
+  "tag-font-size": { fallback: "font-size-small" },
+  "tag-icon-size": { fallback: "font-size-body" },
+  "tag-bg": { fallback: "color-control" },
+  "tag-fg": { fallback: "color-text" },
+  "tag-border-color": { fallback: "color-border" },
+  "tag-accent-bg": { fallback: "color-accent-subtle" },
+  "tag-accent-fg": { fallback: "color-text" },
+  "tag-success-bg": { fallback: "color-success-subtle" },
+  "tag-success-fg": { fallback: "color-success-text" },
+  "tag-warning-bg": { fallback: "color-warning-subtle" },
+  "tag-warning-fg": { fallback: "color-warning-text" },
+  "tag-danger-bg": { fallback: "color-danger-subtle" },
+  "tag-danger-fg": { fallback: "color-danger-text" },
+  "tag-list-gap": { fallback: "gap-normal" },
+  "tabs-gap": { fallback: "gap-loose" },
+  "tabs-list-gap": { fallback: "gap-tight" },
+  "tabs-list-border-color": { fallback: "color-border" },
+  "tabs-tab-height": { fallback: "control-height" },
+  "tabs-tab-padding-x": { fallback: "control-padding-x" },
+  "tabs-tab-radius": { fallback: "radius-control" },
+  "tabs-tab-fg": { fallback: "color-text-muted" },
+  "tabs-tab-bg-hover": { fallback: "color-control-hover" },
+  "tabs-tab-selected-fg": { fallback: "color-text" },
+  "tabs-indicator-color": { fallback: "color-accent" },
+  "tabs-indicator-size": { fallback: "focus-ring-width" },
   "progress-height": { fallback: "track-size" },
   "progress-radius": { fallback: "radius-round" },
   "progress-track-color": { fallback: "color-surface-sunken" },
@@ -926,6 +1004,8 @@ const component = {
   "text-field-border-color": { fallback: "color-border-strong" },
   "text-field-invalid-border-color": { fallback: "color-danger-text" },
   "text-area-padding-y": { fallback: "inset-tight" },
+  "search-field-gap": { fallback: "control-gap" },
+  "search-field-icon-fg": { fallback: "color-text-muted" },
   "reorderable-list-gap": { fallback: "gap-tight" },
   "reorderable-list-row-height": { fallback: "control-height" },
   "reorderable-list-row-padding-x": { fallback: "control-padding-x" },
