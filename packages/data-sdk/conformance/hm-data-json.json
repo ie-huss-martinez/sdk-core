@@ -1,0 +1,527 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-data-json",
+  "description": "formatJson (docs in packages/data-sdk/README.md). input is the text and formatJson's options; expected is { value } with the text it returns, or { failure } with the error's code, its details' reason, and its position (offset in UTF-16 code units, line and column from 1, columns in code points), or a limit's actual and maximum.",
+  "cases": [
+    {
+      "name": "Indents two spaces by default, one member per line",
+      "input": {
+        "text": "{\"a\":1,\"b\":[true,false,null],\"c\":{}}"
+      },
+      "expected": {
+        "value": "{\n  \"a\": 1,\n  \"b\": [\n    true,\n    false,\n    null\n  ],\n  \"c\": {}\n}"
+      }
+    },
+    {
+      "name": "Keeps large integers, exponents and negative zero as written",
+      "input": {
+        "text": "[9007199254740993,1e400,-0.0,1E+2,0.5e-7]"
+      },
+      "expected": {
+        "value": "[\n  9007199254740993,\n  1e400,\n  -0.0,\n  1E+2,\n  0.5e-7\n]"
+      }
+    },
+    {
+      "name": "Minified, numbers are unchanged",
+      "input": {
+        "text": "[9007199254740993, 1e400, -0.0]",
+        "options": {
+          "indent": 0
+        }
+      },
+      "expected": {
+        "value": "[9007199254740993,1e400,-0.0]"
+      }
+    },
+    {
+      "name": "Keeps escapes as written and duplicate keys in order",
+      "input": {
+        "text": "{\"k\":\"\\u00e9\\n\\/\",\"k\":\"\\ud83d\\ude80\"}"
+      },
+      "expected": {
+        "value": "{\n  \"k\": \"\\u00e9\\n\\/\",\n  \"k\": \"\\ud83d\\ude80\"\n}"
+      }
+    },
+    {
+      "name": "Indents with a tab per level",
+      "input": {
+        "text": "[1,[2]]",
+        "options": {
+          "indent": "tab"
+        }
+      },
+      "expected": {
+        "value": "[\n\t1,\n\t[\n\t\t2\n\t]\n]"
+      }
+    },
+    {
+      "name": "Indents with four spaces",
+      "input": {
+        "text": "{\"a\":{\"b\":[]}}",
+        "options": {
+          "indent": 4
+        }
+      },
+      "expected": {
+        "value": "{\n    \"a\": {\n        \"b\": []\n    }\n}"
+      }
+    },
+    {
+      "name": "Minifies, removing all white space between tokens",
+      "input": {
+        "text": " { \"a\" : [ 1 , 2 ] }\r\n",
+        "options": {
+          "indent": 0
+        }
+      },
+      "expected": {
+        "value": "{\"a\":[1,2]}"
+      }
+    },
+    {
+      "name": "Keeps white space inside strings",
+      "input": {
+        "text": "{\"a b\" : \" c \"}",
+        "options": {
+          "indent": 0
+        }
+      },
+      "expected": {
+        "value": "{\"a b\":\" c \"}"
+      }
+    },
+    {
+      "name": "Formats a scalar at the top level",
+      "input": {
+        "text": "  \"x\"  "
+      },
+      "expected": {
+        "value": "\"x\""
+      }
+    },
+    {
+      "name": "Keeps empty containers on one line",
+      "input": {
+        "text": "[ [ ] , { } ]"
+      },
+      "expected": {
+        "value": "[\n  [],\n  {}\n]"
+      }
+    },
+    {
+      "name": "Keeps a lone surrogate in a string, as JSON.parse does",
+      "input": {
+        "utf16": [
+          34,
+          55296,
+          34
+        ]
+      },
+      "expected": {
+        "value": {
+          "utf16": [
+            34,
+            55296,
+            34
+          ]
+        }
+      }
+    },
+    {
+      "name": "Keeps a lone surrogate after an astral character",
+      "input": {
+        "utf16": [
+          34,
+          55357,
+          56960,
+          55296,
+          34
+        ]
+      },
+      "expected": {
+        "value": {
+          "utf16": [
+            34,
+            55357,
+            56960,
+            55296,
+            34
+          ]
+        }
+      }
+    },
+    {
+      "name": "Fails on an empty text",
+      "input": {
+        "text": ""
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "empty",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails on white space alone, at its end",
+      "input": {
+        "text": "\n\n"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "empty",
+          "offset": 2,
+          "line": 3,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at the bracket after a trailing comma in an array",
+      "input": {
+        "text": "[1, 2,]"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "trailing-comma",
+          "offset": 6,
+          "line": 1,
+          "column": 7
+        }
+      }
+    },
+    {
+      "name": "Fails at the brace after a trailing comma in an object",
+      "input": {
+        "text": "{\"a\": 1,\n}"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "trailing-comma",
+          "offset": 9,
+          "line": 2,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at a single quote",
+      "input": {
+        "text": "{'a': 1}"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-character",
+          "offset": 1,
+          "line": 1,
+          "column": 2
+        }
+      }
+    },
+    {
+      "name": "Fails at a second value",
+      "input": {
+        "text": "[1] [2]"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "trailing-content",
+          "offset": 4,
+          "line": 1,
+          "column": 5
+        }
+      }
+    },
+    {
+      "name": "Fails at a digit after a leading zero",
+      "input": {
+        "text": "[01]"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "invalid-number",
+          "offset": 2,
+          "line": 1,
+          "column": 3
+        }
+      }
+    },
+    {
+      "name": "Fails where a fraction's digit should be",
+      "input": {
+        "text": "[1.]"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "invalid-number",
+          "offset": 3,
+          "line": 1,
+          "column": 4
+        }
+      }
+    },
+    {
+      "name": "Fails where a minus sign's digit should be",
+      "input": {
+        "text": "[-]"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "invalid-number",
+          "offset": 2,
+          "line": 1,
+          "column": 3
+        }
+      }
+    },
+    {
+      "name": "Fails at a plus sign before a number",
+      "input": {
+        "text": "+1"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-character",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at an unknown escape",
+      "input": {
+        "text": "\"a\\qb\""
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "invalid-escape",
+          "offset": 3,
+          "line": 1,
+          "column": 4
+        }
+      }
+    },
+    {
+      "name": "Fails at a non-hexadecimal digit of a unicode escape",
+      "input": {
+        "text": "\"\\u00G0\""
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "invalid-escape",
+          "offset": 5,
+          "line": 1,
+          "column": 6
+        }
+      }
+    },
+    {
+      "name": "Fails at a tab inside a string",
+      "input": {
+        "text": "\"tab\there\""
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "control-character",
+          "offset": 4,
+          "line": 1,
+          "column": 5
+        }
+      }
+    },
+    {
+      "name": "Fails at a mismatched closing bracket",
+      "input": {
+        "text": "{\"a\": [1, 2}"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-character",
+          "offset": 11,
+          "line": 1,
+          "column": 12
+        }
+      }
+    },
+    {
+      "name": "Fails at the end of a text cut short in a literal",
+      "input": {
+        "text": "{\"a\": tru"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-end",
+          "offset": 9,
+          "line": 1,
+          "column": 10
+        }
+      }
+    },
+    {
+      "name": "Counts a CRLF as one line break",
+      "input": {
+        "text": "[1,\r\n2"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-end",
+          "offset": 6,
+          "line": 2,
+          "column": 2
+        }
+      }
+    },
+    {
+      "name": "Fails at a comment",
+      "input": {
+        "text": "// note\n1"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-character",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at a byte order mark, as JSON.parse does",
+      "input": {
+        "text": "\ufeff1"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-character",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Counts columns in code points",
+      "input": {
+        "text": "[\"😀😀\" x]"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "unexpected-character",
+          "offset": 8,
+          "line": 1,
+          "column": 7
+        }
+      }
+    },
+    {
+      "name": "Accepts nesting up to maxJsonDepth",
+      "input": {
+        "text": "[[]]",
+        "options": {
+          "limits": {
+            "maxJsonDepth": 2
+          }
+        }
+      },
+      "expected": {
+        "value": "[\n  []\n]"
+      }
+    },
+    {
+      "name": "Fails at the bracket that passes maxJsonDepth",
+      "input": {
+        "text": "[[[]]]",
+        "options": {
+          "limits": {
+            "maxJsonDepth": 2
+          }
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "JSON_TOO_DEEP",
+          "offset": 2,
+          "line": 1,
+          "column": 3,
+          "actual": 3,
+          "maximum": 2
+        }
+      }
+    },
+    {
+      "name": "Accepts a result exactly maxOutputLength long",
+      "input": {
+        "text": "[1,2]",
+        "options": {
+          "limits": {
+            "maxOutputLength": 12
+          }
+        }
+      },
+      "expected": {
+        "value": "[\n  1,\n  2\n]"
+      }
+    },
+    {
+      "name": "Fails with the whole length when the result passes maxOutputLength",
+      "input": {
+        "text": "[1,2]",
+        "options": {
+          "limits": {
+            "maxOutputLength": 11
+          }
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "OUTPUT_TOO_LARGE",
+          "actual": 12,
+          "maximum": 11
+        }
+      }
+    },
+    {
+      "name": "Reports a syntax error before the result's length",
+      "input": {
+        "text": "[1,2,]",
+        "options": {
+          "limits": {
+            "maxOutputLength": 1
+          }
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_JSON",
+          "reason": "trailing-comma",
+          "offset": 5,
+          "line": 1,
+          "column": 6
+        }
+      }
+    }
+  ]
+}
