@@ -1,6 +1,7 @@
 import type { Base64Reason } from "../errors/data-error.js";
 import { type DataLimitOverrides, resolveLimits } from "../errors/data-limits.js";
 import { type DataResult, fail, failAt, limitFailure, success } from "../result.js";
+import { isAsciiWhiteSpace } from "../text/ascii.js";
 import {
   decodeUtf8,
   encodeUtf8,
@@ -54,10 +55,6 @@ const ALPHABETS: Readonly<Record<Base64Alphabet, string>> = {
 };
 
 const PAD = 0x3d;
-
-/** ASCII white space, as `atob` and the HTML standard count it: tab, LF, FF, CR and space. */
-export const isAsciiWhiteSpace = (unit: number): boolean =>
-  unit === 0x20 || unit === 0x09 || unit === 0x0a || unit === 0x0c || unit === 0x0d;
 
 /** Which alphabet a character belongs to only, if either. */
 const STANDARD_ONLY = 1;

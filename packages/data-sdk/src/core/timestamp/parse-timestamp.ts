@@ -1,5 +1,6 @@
 import type { TimestampReason } from "../errors/data-error.js";
 import { type DataResult, fail, success } from "../result.js";
+import { isAsciiWhiteSpace, isDigit } from "../text/ascii.js";
 
 /**
  * A unit of a Unix timestamp: time since 1970-01-01T00:00:00Z, without leap
@@ -82,11 +83,6 @@ function trimTrailingZeros(digits: string): string {
 
 const invalid = (reason: TimestampReason) =>
   fail("INVALID_TIMESTAMP", `Not a timestamp: ${reason}.`, { reason });
-
-const isDigit = (unit: number): boolean => unit >= 0x30 && unit <= 0x39;
-
-const isAsciiWhiteSpace = (unit: number): boolean =>
-  unit === 0x20 || unit === 0x09 || unit === 0x0a || unit === 0x0c || unit === 0x0d;
 
 /**
  * Reads a Unix timestamp, in seconds, milliseconds, microseconds or

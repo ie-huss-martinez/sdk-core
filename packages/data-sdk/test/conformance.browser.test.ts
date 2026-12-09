@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import base64Vectors from "../conformance/hm-data-base64.json" with { type: "json" };
-import jsonVectors from "../conformance/hm-data-json.json" with { type: "json" };
-import timestampVectors from "../conformance/hm-data-timestamp.json" with { type: "json" };
-import urlVectors from "../conformance/hm-data-url.json" with { type: "json" };
+import base64Source from "../conformance/hm-data-base64.json?raw";
+import jsonSource from "../conformance/hm-data-json.json?raw";
+import timestampSource from "../conformance/hm-data-timestamp.json?raw";
+import urlSource from "../conformance/hm-data-url.json?raw";
 import {
   type Base64Input,
   type JsonInput,
@@ -20,7 +20,27 @@ import {
  * give exactly the same results. sdk-config's conformance runner reads files
  * with node:fs, so the vectors are imported here instead, and compared with
  * toEqual.
+ *
+ * They're imported as text and read with JSON.parse, because some cases
+ * hold lone surrogates as `\ud800`-style escapes, which RFC 8259 and
+ * JSON.parse accept but Vite's own JSON loader refuses.
  */
+
+interface Vectors {
+  readonly cases: ReadonlyArray<{
+    readonly name: string;
+    readonly input: unknown;
+    readonly expected: unknown;
+  }>;
+}
+
+const read = (source: string): Vectors => JSON.parse(source) as Vectors;
+const [jsonVectors, base64Vectors, urlVectors, timestampVectors] = [
+  jsonSource,
+  base64Source,
+  urlSource,
+  timestampSource,
+].map(read) as [Vectors, Vectors, Vectors, Vectors];
 
 const subjects = [
   ["hm-data-json", jsonVectors.cases, (input: unknown) => runJson(input as JsonInput)],

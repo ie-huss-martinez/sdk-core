@@ -171,7 +171,7 @@ Property tests check every function against an independent implementation, `JSON
 | `hm-data-url.json` | `encodeUrlComponent`, `decodeUrlComponent` | `{ operation, text, options? }` | `{ value }`, or `{ failure }` |
 | `hm-data-timestamp.json` | `parseTimestamp` | `{ text, options? }` | `{ value }`, or `{ failure }` |
 
-Bytes are lower-case hexadecimal. A `failure` holds the error's `code`, and those of its details that apply: `reason`, `offset`, `line`, `column`, `byteOffset`, `actual` and `maximum`. Expected values were worked out from the rules above, or taken from independent implementations (Python's `json`, `base64`, `urllib.parse` and `datetime`), not printed by this implementation. The package's tests run them in Node and in Chromium, Firefox and WebKit, and a port to another language runs the same files. They aren't published with the package.
+Bytes are lower-case hexadecimal. A `failure` holds the error's `code`, and those of its details that apply: `reason`, `offset`, `line`, `column`, `byteOffset`, `actual` and `maximum`. Expected values were worked out from the rules above, or taken from independent implementations (Python's `json`, `base64`, `urllib.parse` and `datetime`), not printed by this implementation. The package's tests run them in Node and in Chromium, Firefox and WebKit, and a port to another language runs the same files. Some cases hold lone surrogates as `\ud800`-style escapes, which RFC 8259 allows but some strict JSON parsers refuse: read the files with a parser that keeps them as UTF-16, as `JSON.parse` does. They aren't published with the package.
 
 ## Development
 

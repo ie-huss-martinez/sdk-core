@@ -1,6 +1,7 @@
 import type { JsonSyntaxReason } from "../errors/data-error.js";
 import { type DataLimitOverrides, resolveLimits } from "../errors/data-limits.js";
 import { type DataResult, failAt, limitFailure, success } from "../result.js";
+import { isDigit } from "../text/ascii.js";
 
 /**
  * How {@link formatJson} lays out JSON: a number of spaces per level, from 0
@@ -33,7 +34,6 @@ const COMMA = 0x2c;
 const MINUS = 0x2d;
 const DOT = 0x2e;
 const ZERO = 0x30;
-const NINE = 0x39;
 const COLON = 0x3a;
 const OPEN_ARRAY = 0x5b;
 const BACKSLASH = 0x5c;
@@ -42,8 +42,6 @@ const OPEN_OBJECT = 0x7b;
 const CLOSE_OBJECT = 0x7d;
 const UPPER_E = 0x45;
 const LOWER_E = 0x65;
-
-const isDigit = (unit: number): boolean => unit >= ZERO && unit <= NINE;
 
 const isHex = (unit: number): boolean =>
   isDigit(unit) || (unit >= 0x41 && unit <= 0x46) || (unit >= 0x61 && unit <= 0x66);
