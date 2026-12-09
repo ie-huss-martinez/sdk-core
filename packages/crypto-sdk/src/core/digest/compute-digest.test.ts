@@ -89,6 +89,26 @@ describe("computeDigest", () => {
     expect(await rejection(computeDigest(input as never))).toBeInstanceOf(TypeError);
   });
 
+  it("refuses a detached ArrayBuffer and a view of one with a TypeError", async () => {
+    const buffer = new ArrayBuffer(4);
+    structuredClone(buffer, { transfer: [buffer] });
+    expect(await rejection(computeDigest(buffer))).toBeInstanceOf(TypeError);
+
+    const backing = new ArrayBuffer(8);
+    const view = new Uint8Array(backing, 2, 4);
+    const dataView = new DataView(backing, 2, 4);
+    structuredClone(backing, { transfer: [backing] });
+    expect(await rejection(computeDigest(view))).toBeInstanceOf(TypeError);
+    expect(await rejection(computeDigest(dataView))).toBeInstanceOf(TypeError);
+  });
+
+  it.each([null, 42, "SHA-256", []])(
+    "refuses non-object options %j with a TypeError",
+    async (options) => {
+      expect(await rejection(computeDigest("abc", options as never))).toBeInstanceOf(TypeError);
+    },
+  );
+
   it.each(["MD5", "sha-256", "SHA256", "SHA-224", "SHA3-256", "__proto__", "toString"])(
     "refuses the algorithm %j with a RangeError",
     async (algorithm) => {

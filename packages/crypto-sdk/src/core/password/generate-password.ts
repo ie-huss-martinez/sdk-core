@@ -149,6 +149,9 @@ const MAX_CANDIDATES = 1000;
  * @public
  */
 export function generatePassword(options: GeneratePasswordOptions = {}): GeneratedPassword {
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new TypeError("options must be an object.");
+  }
   const length = options.length ?? 20;
   if (!Number.isInteger(length) || length < MIN_PASSWORD_LENGTH || length > MAX_PASSWORD_LENGTH) {
     throw new RangeError(
@@ -156,7 +159,13 @@ export function generatePassword(options: GeneratePasswordOptions = {}): Generat
     );
   }
   const chosen = chosenSets(options.characterSets ?? SET_ORDER);
-  const avoid = options.avoidLookAlikes === true;
+  if (options.avoidLookAlikes !== undefined && typeof options.avoidLookAlikes !== "boolean") {
+    throw new TypeError("avoidLookAlikes must be a boolean.");
+  }
+  if (options.requireEachSet !== undefined && typeof options.requireEachSet !== "boolean") {
+    throw new TypeError("requireEachSet must be a boolean.");
+  }
+  const avoid = options.avoidLookAlikes ?? false;
   const requireEach = options.requireEachSet ?? true;
   const groups = chosen.map((name) =>
     avoid

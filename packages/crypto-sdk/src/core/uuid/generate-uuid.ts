@@ -144,11 +144,14 @@ export function generateUuids(count: number, options: GenerateUuidOptions = {}):
   if (!Number.isInteger(count) || count < 1 || count > MAX_UUID_COUNT) {
     throw new RangeError(`count must be a whole number from 1 to ${MAX_UUID_COUNT}.`);
   }
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new TypeError("options must be an object.");
+  }
   const version = options.version ?? 4;
   if (version !== 4 && version !== 7) {
     throw new RangeError(`version must be 4 or 7, not ${shown(version)}.`);
   }
-  const clock = options.clock ?? { now: () => Date.now() };
+  const clock = version === 7 ? (options.clock ?? { now: () => Date.now() }) : undefined;
   if (version === 7 && typeof (clock as { now?: unknown } | null)?.now !== "function") {
     throw new TypeError("clock must be a Clock, with a now method.");
   }
@@ -165,7 +168,7 @@ export function generateUuids(count: number, options: GenerateUuidOptions = {}):
   }
   let last: Version7 | undefined;
   for (let index = 0; index < count; index++) {
-    last = nextVersion7(last, readClock(clock), random);
+    last = nextVersion7(last, readClock(clock as Clock), random);
     uuids.push(format(version7Bytes(last)));
   }
   return uuids;
@@ -173,11 +176,15 @@ export function generateUuids(count: number, options: GenerateUuidOptions = {}):
 
 /** The clock's time in whole milliseconds, checked against the 48-bit field. */
 function readClock(clock: Clock): number {
-  const now = Math.floor(clock.now());
-  if (!Number.isFinite(now) || now < 0 || now >= TWO_POW_48) {
+  const raw = clock.now();
+  if (typeof raw !== "number" || !Number.isFinite(raw)) {
     throw new RangeError("clock.now() must be a time from 0 to 2^48 - 1 milliseconds.");
   }
-  return now;
+  const now = Math.floor(raw);
+  if (now < 0 || now >= TWO_POW_48) {
+    throw new RangeError("clock.now() must be a time from 0 to 2^48 - 1 milliseconds.");
+  }
+  return now === 0 ? 0 : now;
 }
 
 /** The next version 7 UUID's fields, as {@link generateUuids} describes them. */

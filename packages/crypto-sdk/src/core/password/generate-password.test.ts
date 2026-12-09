@@ -240,6 +240,22 @@ describe("generatePassword", () => {
     ).toThrow(RangeError);
   });
 
+  it.each([null, 42, "20", []])("refuses non-object options %j with a TypeError", (options) => {
+    expect(() => generatePassword(options as never)).toThrow(TypeError);
+  });
+
+  it.each([0, 1, "", "true", "false", null, {}])(
+    "refuses non-boolean avoidLookAlikes or requireEachSet %j with a TypeError",
+    (value) => {
+      expect(() =>
+        generatePassword({ avoidLookAlikes: value as never, random: seededSource(0) }),
+      ).toThrow(TypeError);
+      expect(() =>
+        generatePassword({ requireEachSet: value as never, random: seededSource(0) }),
+      ).toThrow(TypeError);
+    },
+  );
+
   it("calls a source that never gives every set broken, instead of looping", () => {
     const onlyZeros = {
       getRandomValues(bytes: Uint8Array<ArrayBuffer>) {

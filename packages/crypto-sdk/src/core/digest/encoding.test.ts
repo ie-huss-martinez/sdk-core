@@ -53,7 +53,7 @@ describe("hex and Base64", () => {
     expect(fromHex(text)).toBeUndefined();
   });
 
-  it.each(["", "Q", "QR==", "QQ=", "Q===", "QQ==QQ==", "QQ=A", "QQ A", "Q.Q="])(
+  it.each(["", "Q", "QR==", "QQ=", "Q===", "QQ==QQ==", "QQ=A", "QQ A", "Q.Q=", "ab+_", "ab-/"])(
     "refuses %j as Base64",
     (text) => {
       expect(fromBase64(text)).toBeUndefined();

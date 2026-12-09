@@ -169,8 +169,19 @@ export function fromBase64(text: string): Uint8Array | undefined {
   let buffer = 0;
   let bits = 0;
   let at = 0;
+  let hasStandard = false;
+  let hasUrlSafe = false;
   for (let index = 0; index < end; index++) {
-    const value = base64Value(text.charCodeAt(index));
+    const unit = text.charCodeAt(index);
+    if (unit === 0x2b || unit === 0x2f) {
+      hasStandard = true;
+    } else if (unit === 0x2d || unit === 0x5f) {
+      hasUrlSafe = true;
+    }
+    if (hasStandard && hasUrlSafe) {
+      return undefined;
+    }
+    const value = base64Value(unit);
     if (value < 0) {
       return undefined;
     }

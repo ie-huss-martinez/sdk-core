@@ -39,8 +39,16 @@ function sourceFiles(directory: string): string[] {
 
 const RANDOM_FUNCTIONS = {
   generatePassword: () => generatePassword(),
+  "generatePassword, no set required": () => generatePassword({ requireEachSet: false }),
   generateUuid: () => generateUuid(),
   "generateUuid, version 7": () => generateUuid({ version: 7 }),
+  generateUuids: () => generateUuids(3),
+  "generateUuids, version 7": () => generateUuids(3, { version: 7 }),
+};
+
+const NON_CLOCK_FUNCTIONS = {
+  generatePassword: () => generatePassword(),
+  generateUuid: () => generateUuid(),
   generateUuids: () => generateUuids(3),
 };
 
@@ -54,13 +62,21 @@ describe("the package's source", () => {
       const text = readFileSync(file, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");
-      expect(text, file).not.toMatch(/Math\s*\.\s*random|Math\s*\[/);
+      // Every Math reference in src/ must be one of the pure numeric helpers
+      // below — blocking Math.random, Math["random"], destructuring or aliasing.
+      for (const match of text.matchAll(/\bMath\b(?:\.(\w+))?/g)) {
+        expect(match[1], `${file}: ${match[0]}`).toMatch(/^(?:floor|log2|min)$/);
+      }
       expect(text, file).not.toMatch(/randomUUID|randomBytes\s*\(\s*\)|node:crypto|require\(/);
+      expect(text, file).not.toMatch(/\bperformance\b/);
+      if (!file.endsWith("generate-uuid.ts")) {
+        expect(text, file).not.toMatch(/\bDate\b/);
+      }
     }
   });
 });
 
-describe("with Math.random made to throw", () => {
+describe("with Math.random, Date.now and performance.now blocked", () => {
   beforeEach(() => {
     vi.spyOn(Math, "random").mockImplementation(() => {
       throw new Error("Math.random was called");
@@ -71,10 +87,25 @@ describe("with Math.random made to throw", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(Object.entries(RANDOM_FUNCTIONS))("%s still works", (_, run) => {
+  it.each(Object.entries(RANDOM_FUNCTIONS))("%s still works without Math.random", (_, run) => {
     expect(run).not.toThrow();
     expect(Math.random).not.toHaveBeenCalled();
   });
+
+  it.each(Object.entries(NON_CLOCK_FUNCTIONS))(
+    "%s never reads Date.now or performance.now",
+    (_, run) => {
+      vi.spyOn(Date, "now").mockImplementation(() => {
+        throw new Error("Date.now was called");
+      });
+      vi.spyOn(performance, "now").mockImplementation(() => {
+        throw new Error("performance.now was called");
+      });
+      expect(run).not.toThrow();
+      expect(Date.now).not.toHaveBeenCalled();
+      expect(performance.now).not.toHaveBeenCalled();
+    },
+  );
 
   it("digests still work", async () => {
     const digest = await computeDigest("abc");

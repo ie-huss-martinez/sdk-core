@@ -309,6 +309,20 @@
       }
     },
     {
+      "name": "Base64 mixing standard and URL-safe alphabets is not read",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0="
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
       "name": "Non-ASCII white space is not removed",
       "input": {
         "digest": {

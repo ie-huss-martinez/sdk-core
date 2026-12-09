@@ -103,14 +103,32 @@ describe("generateUuid and generateUuids", () => {
     );
   });
 
-  it.each([-1, 2 ** 48, Number.NaN, Number.POSITIVE_INFINITY])(
-    "refuses a clock that reads %j",
-    (time) => {
-      expect(() =>
-        generateUuid({ version: 7, random: seededSource(0), clock: { now: () => time } }),
-      ).toThrow(RangeError);
-    },
-  );
+  it.each([
+    ["-1", -1],
+    ["2^48", 2 ** 48],
+    ["NaN", Number.NaN],
+    ["Infinity", Number.POSITIVE_INFINITY],
+    ["null", null],
+    ["undefined", undefined],
+    ["false", false],
+    ["true", true],
+    ["empty string", ""],
+    ["numeric string", "1000"],
+    ["empty array", []],
+    ["BigInt", 1000n],
+  ])("refuses a clock that reads %s", (_, time) => {
+    expect(() =>
+      generateUuid({
+        version: 7,
+        random: seededSource(0),
+        clock: { now: () => time as unknown as number },
+      }),
+    ).toThrow(RangeError);
+  });
+
+  it.each([null, 42, "7", []])("refuses non-object options %j with a TypeError", (options) => {
+    expect(() => generateUuid(options as never)).toThrow(TypeError);
+  });
 
   it("refuses a clock that isn't one", () => {
     expect(() => generateUuid({ version: 7, random: seededSource(0), clock: {} as never })).toThrow(

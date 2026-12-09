@@ -98,8 +98,8 @@ interface SubtleDigest {
  * @param options - The algorithm.
  * @returns The digest, as bytes, hex and Base64.
  * @throws `TypeError` for an input of another type, such as a
- *   `SharedArrayBuffer`, which Web Crypto refuses, and `RangeError` for an
- *   unknown algorithm.
+ *   `SharedArrayBuffer` or a detached `ArrayBuffer`, or non-object options,
+ *   and `RangeError` for an unknown algorithm.
  * @throws {@link CryptoError} `UNSUPPORTED_ENVIRONMENT` without
  *   `crypto.subtle.digest`, which a browser only has in a secure context, or
  *   when the platform refuses the algorithm; `UNKNOWN` when Web Crypto fails
@@ -110,6 +110,9 @@ export async function computeDigest(
   input: DigestInput,
   options: ComputeDigestOptions = {},
 ): Promise<DigestResult> {
+  if (typeof options !== "object" || options === null || Array.isArray(options)) {
+    throw new TypeError("options must be an object.");
+  }
   const algorithm = options.algorithm ?? "SHA-256";
   if (typeof algorithm !== "string" || !Object.hasOwn(DIGEST_LENGTHS, algorithm)) {
     throw new RangeError(
@@ -139,16 +142,28 @@ function tagOf(value: unknown): string {
   return Object.prototype.toString.call(value);
 }
 
+/** Whether an `ArrayBuffer` has been detached (ES2024 `ArrayBuffer.prototype.detached`). */
+function isDetached(buffer: ArrayBuffer): boolean {
+  return (buffer as { readonly detached?: unknown }).detached === true;
+}
+
 /**
  * The input, when it's an `ArrayBuffer` or a view of one, which Web Crypto
  * accepts. A `SharedArrayBuffer`, or a view of one, isn't: another thread
- * could change it while it's hashed.
+ * could change it while it's hashed. A detached `ArrayBuffer`, or a view of
+ * one, is refused rather than silently hashing zero bytes.
  */
 function checkedBytes(input: unknown): ArrayBuffer | ArrayBufferView<ArrayBuffer> {
   if (tagOf(input) === "[object ArrayBuffer]") {
+    if (isDetached(input as ArrayBuffer)) {
+      throw new TypeError("input must not be a detached ArrayBuffer.");
+    }
     return input as ArrayBuffer;
   }
   if (ArrayBuffer.isView(input) && tagOf(input.buffer) === "[object ArrayBuffer]") {
+    if (isDetached(input.buffer as ArrayBuffer)) {
+      throw new TypeError("input must not be a view of a detached ArrayBuffer.");
+    }
     return input as ArrayBufferView<ArrayBuffer>;
   }
   throw new TypeError(

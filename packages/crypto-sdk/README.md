@@ -39,7 +39,7 @@ compareDigest(digest, publishedChecksum);
 - **SHA-1 is broken.** Different files with the same SHA-1 digest have been made in practice since 2017. It's offered only to check a download against an old published SHA-1 checksum. Never rely on it where an attacker could choose the file.
 - **No MD5.** Web Crypto doesn't have it, and this package implements no algorithm of its own. Adding one would take its own decision record and an audited implementation.
 - **Text is hashed as UTF-8,** with each lone surrogate as U+FFFD, the replacement character, as `TextEncoder` does, so the same text hashes the same in every engine. To check a file, hash its bytes, not its text.
-- **Bytes** are an `ArrayBuffer` or any view of one, such as a `Uint8Array` or a `DataView`, and only the view's own bytes are hashed. They go to Web Crypto as they are, with no copy of this package's. A `SharedArrayBuffer`, or a view of one, is refused with a `TypeError`, as Web Crypto refuses it.
+- **Bytes** are an `ArrayBuffer` or any view of one, such as a `Uint8Array` or a `DataView`, and only the view's own bytes are hashed. They go to Web Crypto as they are, with no copy of this package's. A `SharedArrayBuffer`, a detached `ArrayBuffer`, or a view of either is refused with a `TypeError`.
 
 ### Large files
 

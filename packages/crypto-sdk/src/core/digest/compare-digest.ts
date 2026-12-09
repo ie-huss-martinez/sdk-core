@@ -67,10 +67,24 @@ export interface DigestComparison {
  *
  * @param digest - The digest, as {@link computeDigest} returns it.
  * @param expected - The expected digest, as hex or Base64.
+ * @throws `TypeError` when `digest` has no attached `Uint8Array` bytes or
+ *   `expected` isn't a string.
  * @public
  */
 export function compareDigest(digest: DigestResult, expected: string): DigestComparison {
-  const compact = removeAsciiWhiteSpace(String(expected));
+  if (
+    typeof digest !== "object" ||
+    digest === null ||
+    !ArrayBuffer.isView(digest.bytes) ||
+    Object.prototype.toString.call(digest.bytes) !== "[object Uint8Array]" ||
+    (digest.bytes.buffer as { readonly detached?: unknown }).detached === true
+  ) {
+    throw new TypeError("digest must be a DigestResult with Uint8Array bytes.");
+  }
+  if (typeof expected !== "string") {
+    throw new TypeError("expected must be a string.");
+  }
+  const compact = removeAsciiWhiteSpace(expected);
   const hex = fromHex(compact);
   const decoded = hex ?? fromBase64(compact);
   if (decoded === undefined) {

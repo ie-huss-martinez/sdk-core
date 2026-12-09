@@ -43,4 +43,18 @@ describe("compareDigest", () => {
       }),
     );
   });
+
+  it("refuses non-string expected values and malformed or detached digests with a TypeError", async () => {
+    const digest = await computeDigest("abc");
+    for (const bad of [null, undefined, 1234, {}, []]) {
+      expect(() => compareDigest(digest, bad as never)).toThrow(TypeError);
+    }
+    for (const badDigest of [null, undefined, {}, { bytes: "abc" }, { bytes: [1, 2] }]) {
+      expect(() => compareDigest(badDigest as never, digest.hex)).toThrow(TypeError);
+    }
+    const backing = new ArrayBuffer(32);
+    const detached = new Uint8Array(backing);
+    structuredClone(backing, { transfer: [backing] });
+    expect(() => compareDigest({ ...digest, bytes: detached }, digest.hex)).toThrow(TypeError);
+  });
 });

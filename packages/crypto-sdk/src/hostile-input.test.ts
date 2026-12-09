@@ -52,12 +52,28 @@ describe("any value", () => {
     );
   });
 
+  it("never makes compareDigest fail but as documented", async () => {
+    const valid = await computeDigest("abc");
+    await fc.assert(
+      fc.asyncProperty(fc.anything(), fc.anything(), async (digest, expected) => {
+        expect(
+          expectedFailure(await failure(() => compareDigest(digest as never, expected as never))),
+        ).toBe(true);
+        expect(expectedFailure(await failure(() => compareDigest(valid, expected as never)))).toBe(
+          true,
+        );
+      }),
+    );
+  });
+
   it("never makes the generators fail but as documented, or loop", async () => {
     await fc.assert(
       fc.asyncProperty(fc.anything(), fc.anything(), async (count, options) => {
         const random = { random: seededSource(1) };
         const withSource =
-          typeof options === "object" && options !== null ? { ...options, ...random } : random;
+          typeof options === "object" && options !== null && !Array.isArray(options)
+            ? { ...options, ...random }
+            : options;
         expect(expectedFailure(await failure(() => generatePassword(withSource as never)))).toBe(
           true,
         );
@@ -68,7 +84,7 @@ describe("any value", () => {
     );
   });
 
-  it("reads no option through a getter or a conversion it didn't ask for", () => {
+  it("reads no option or input through a getter or a conversion it didn't ask for", async () => {
     const trap = {
       toString() {
         throw new Error("converted");
@@ -77,14 +93,23 @@ describe("any value", () => {
         throw new Error("converted");
       },
     };
+    const valid = await computeDigest("abc");
+    expect(() => compareDigest(valid, trap as never)).toThrow(TypeError);
     expect(() => generatePassword({ length: trap as never, random: seededSource(0) })).toThrow(
       RangeError,
     );
     expect(() => generateUuids(trap as never, { random: seededSource(0) })).toThrow(RangeError);
     expect(() =>
+      generateUuids(1, {
+        version: 7,
+        random: seededSource(0),
+        clock: { now: () => trap as never },
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
       generatePassword({ characterSets: [trap] as never, random: seededSource(0) }),
     ).toThrow(RangeError);
-    return expect(computeDigest("a", { algorithm: trap as never })).rejects.toThrow(RangeError);
+    await expect(computeDigest("a", { algorithm: trap as never })).rejects.toThrow(RangeError);
   });
 });
 
