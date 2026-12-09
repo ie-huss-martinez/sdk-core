@@ -91,7 +91,10 @@
       "name": "Refuses a lone surrogate",
       "input": {
         "operation": "encode",
-        "text": "x\udc00"
+        "utf16": [
+          120,
+          56320
+        ]
       },
       "expected": {
         "failure": {
@@ -348,7 +351,12 @@
       "name": "Refuses a lone surrogate in the text",
       "input": {
         "operation": "decode",
-        "text": "\ud800%41"
+        "utf16": [
+          55296,
+          37,
+          52,
+          49
+        ]
       },
       "expected": {
         "failure": {

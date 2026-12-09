@@ -6,8 +6,10 @@ import {
   runJson,
   runTimestamp,
   runUrl,
+  runUuid,
   type TimestampInput,
   type UrlInput,
+  type UuidInput,
 } from "./subjects.js";
 
 /**
@@ -15,7 +17,7 @@ import {
  * port in another language runs, checked here against data-sdk. Their
  * expected values were worked out by hand from the rules the README and the
  * TSDoc state, or taken from independent implementations (Python's json,
- * base64, urllib.parse and datetime), not printed by this implementation.
+ * base64, urllib.parse, datetime and uuid), not printed by this implementation.
  */
 
 describeConformance<JsonInput>(
@@ -33,4 +35,8 @@ describeConformance<UrlInput>(
 describeConformance<TimestampInput>(
   new URL("../../conformance/hm-data-timestamp.json", import.meta.url),
   runTimestamp,
+);
+describeConformance<UuidInput>(
+  new URL("../../conformance/hm-data-uuid.json", import.meta.url),
+  runUuid,
 );

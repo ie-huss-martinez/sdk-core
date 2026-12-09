@@ -1,6 +1,6 @@
 # data-sdk
 
-Data tools for the `@hussmartinez` family: a JSON formatter and validator that keeps every token as written, Base64 and URL encoding, and Unix and ISO 8601 timestamps.
+Data tools for the `@hussmartinez` family: a JSON formatter and validator that keeps every token as written, Base64 and URL encoding, Unix and ISO 8601 timestamps, and a UUID reader.
 
 They're pure, synchronous functions that need nothing beyond ES2022: no DOM, no `TextEncoder`, no `atob`, no `Intl` and no request. They keep no state, so they run in browsers, on servers and in React Native alike, with the same results everywhere. Invalid input is returned as a result, never thrown. Every rule they follow is written down here and in their TSDoc, and checked by language-neutral [conformance vectors](#conformance-vectors).
 
@@ -15,6 +15,7 @@ pnpm add @hussmartinez/data-sdk
 - [Base64](#base64)
 - [URL encoding](#url-encoding)
 - [Timestamps](#timestamps)
+- [UUIDs](#uuids)
 - [Limits](#limits)
 - [Platforms and React Native](#platforms-and-react-native)
 - [Hostile input](#hostile-input)
@@ -40,7 +41,7 @@ if (result.ok) {
 }
 ```
 
-- **`error`** is a `DataError`, the family's `SdkError` with a stable `code` and `details` ([ADR 0019](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0019-message-catalogues.md)). Show `messages.error(error)` from `dataMessages`, never `error.message`, which is for developers. `details.reason` says why, where a code has reasons: `JsonSyntaxReason`, `Base64Reason` and `TimestampReason`.
+- **`error`** is a `DataError`, the family's `SdkError` with a stable `code` and `details` ([ADR 0019](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0019-message-catalogues.md)). Show `messages.error(error)` from `dataMessages`, never `error.message`, which is for developers. `details.reason` says why, where a code has reasons: `JsonSyntaxReason`, `Base64Reason`, `TimestampReason` and `UuidReason`.
 - **`position`** says where in the text the problem is, when it's at one place: `offset` in UTF-16 code units, as `slice` and `setSelectionRange` count, and `line` and `column` from 1 for people. Lines break at `\n`, `\r\n` and a lone `\r`; columns count code points, so an emoji is one. `details` holds the same three numbers, for the messages.
 - **Misusing an option is a programming error,** and throws a `TypeError` or `RangeError`, such as `indent: 11` or an unknown limit name. No input text ever throws.
 
@@ -53,6 +54,7 @@ if (result.ok) {
 | `LONE_SURROGATE` | `encodeBase64`, `encodeUrlComponent`, `decodeUrlComponent` | The text holds half of a UTF-16 surrogate pair, which no encoding of Unicode can carry |
 | `INVALID_PERCENT_ENCODING` | `decodeUrlComponent` | A `%` without two hexadecimal digits after it |
 | `INVALID_TIMESTAMP` | `parseTimestamp` | Not a timestamp, or out of range; `reason` says which |
+| `INVALID_UUID` | `parseUuid` | Not a UUID; `reason` says why, and `position` where for a bad character |
 | `OUTPUT_TOO_LARGE` | `formatJson`, `encodeBase64`, `encodeUrlComponent` | The result would pass `maxOutputLength` |
 
 ## JSON
@@ -131,6 +133,26 @@ parseTimestamp("86400000", { unit: "milliseconds" }); // 1970-01-02T00:00:00Z
 - **The range is 0000-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z,** the instants a four-digit year can write, in any form; anything outside is `out-of-range`.
 - **The result's Unix forms are exact decimal strings,** because nanoseconds since 1970 pass `Number.MAX_SAFE_INTEGER`: whole numbers have no point, and others only the digits they need, such as `"1700000000.5"`. `nanoseconds` is always whole. `iso` is in UTC with a `Z`, and a fraction of a second in groups of three digits only when it has one. Pass a form to `Number()`, `BigInt()` or `new Date()` as you need, and format it for people with `Intl.DateTimeFormat` in your own code.
 
+## UUIDs
+
+```ts
+import { parseUuid } from "@hussmartinez/data-sdk";
+
+parseUuid("017F22E2-79B0-7CC3-98C4-DC0C0C07398F");
+// { ok: true, value: {
+//   uuid: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f", version: 7, variant: "rfc9562",
+//   timestamp: { readAs: "milliseconds", milliseconds: "1645557742000", iso: "2022-02-22T19:22:22Z", … } } }
+```
+
+`parseUuid(text)` reads a UUID (RFC 9562), checks it, and says what it is. It only reads: making a UUID needs a secure random source, which is `@hussmartinez/crypto-sdk`'s ([ADR 0070](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0070-headless-tools-sdks.md)).
+
+- **What it reads:** 32 hexadecimal digits in either case, all together or as `8-4-4-4-12` with hyphens, optionally in braces (`{…}`, as Microsoft writes GUIDs) or after `urn:uuid:` in any case, with white space at either end ignored. Anything else is `INVALID_UUID`: `invalid-character` at the first character that can't be where it is, or `invalid-length`. A text longer than 64 characters, trimmed, is refused unread.
+- **`uuid`** is the canonical form: lower case, with hyphens.
+- **`variant`** comes from the top bits of the 17th digit: `"ncs"` (`0`–`7`), `"rfc9562"` (`8`–`b`), `"microsoft"` (`c`–`d`) or `"future"` (`e`–`f`).
+- **`version`** is the 13th digit, from 0 to 15. It says how the UUID was made only for the `"rfc9562"` variant: 1 and 6 from a time and a node, 3 and 5 from a name's hash, 4 at random, 7 from a Unix time and random bits, 8 custom. Every version and variant is accepted, since each is a valid UUID of its kind.
+- **`special`** is `"nil"` for `00000000-0000-0000-0000-000000000000` and `"max"` for `ffffffff-ffff-ffff-ffff-ffffffffffff`, and absent otherwise.
+- **`timestamp`**, for a version 7 UUID of the `"rfc9562"` variant, is the Unix time in milliseconds of its first 48 bits, in the same forms as [`parseTimestamp`](#timestamps) gives. It's absent for other UUIDs, and when the time is after 9999-12-31, which 48 bits of milliseconds can reach.
+
 ## Limits
 
 Two limits bound what the functions build ([ADR 0070](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0070-headless-tools-sdks.md)), with sdk-core's `defineLimits`. A call changes them with its `limits` option, such as `formatJson(text, { limits: { maxJsonDepth: 64 } })`; `Infinity` removes a protection against hostile input.
@@ -158,7 +180,7 @@ Every input is treated as hostile ([ADR 0012](https://github.com/ie-huss-martine
 - **Time is linear** in the input's length and the result's. No function uses recursion or a regular expression on its input: JSON nesting is tracked on a stack bounded by `maxJsonDepth`, and an ISO 8601 text longer than 64 characters is refused unread.
 - **Memory is linear** too, and every result is bounded by `maxOutputLength`.
 
-Property tests check every function against an independent implementation, `JSON.parse`, Node's `Buffer`, `TextDecoder`, `encodeURIComponent` and `Date`, and against arbitrary strings; tests with a quarter of a million characters of pathological input, such as unclosed brackets, lone surrogates, percent signs or padding, check the time.
+Property tests check every function against an independent implementation, `JSON.parse`, Node's `Buffer`, `TextDecoder`, `encodeURIComponent`, `Date` and fast-check's UUIDs, and against arbitrary strings; tests with a quarter of a million characters of pathological input, such as unclosed brackets, lone surrogates, percent signs or padding, check the time.
 
 ## Conformance vectors
 
@@ -170,8 +192,9 @@ Property tests check every function against an independent implementation, `JSON
 | `hm-data-base64.json` | `encodeBase64`, `decodeBase64`, `decodeBase64ToText` | `{ operation, text or bytes, options? }` | `{ value }`, or `{ failure }` |
 | `hm-data-url.json` | `encodeUrlComponent`, `decodeUrlComponent` | `{ operation, text, options? }` | `{ value }`, or `{ failure }` |
 | `hm-data-timestamp.json` | `parseTimestamp` | `{ text, options? }` | `{ value }`, or `{ failure }` |
+| `hm-data-uuid.json` | `parseUuid` | `{ text }` | `{ value }`, or `{ failure }` |
 
-Bytes are lower-case hexadecimal. A `failure` holds the error's `code`, and those of its details that apply: `reason`, `offset`, `line`, `column`, `byteOffset`, `actual` and `maximum`. Expected values were worked out from the rules above, or taken from independent implementations (Python's `json`, `base64`, `urllib.parse` and `datetime`), not printed by this implementation. The package's tests run them in Node and in Chromium, Firefox and WebKit, and a port to another language runs the same files. Some cases hold lone surrogates as `\ud800`-style escapes, which RFC 8259 allows but some strict JSON parsers refuse: read the files with a parser that keeps them as UTF-16, as `JSON.parse` does. They aren't published with the package.
+Bytes are lower-case hexadecimal. A `failure` holds the error's `code`, and those of its details that apply: `reason`, `offset`, `line`, `column`, `byteOffset`, `actual` and `maximum`. Expected values were worked out from the rules above, or taken from independent implementations (Python's `json`, `base64`, `urllib.parse`, `datetime` and `uuid`), not printed by this implementation. The package's tests run them in Node and in Chromium, Firefox and WebKit, and a port to another language runs the same files. A text that holds a lone surrogate, in an input or a value, is given as its UTF-16 code units, `{ "utf16": [97, 55296] }` (or `utf16` in place of an input's `text`), because RFC 8259 leaves `\ud800`-style escapes to each parser, and some refuse them. They aren't published with the package.
 
 ## Development
 

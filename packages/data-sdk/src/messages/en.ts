@@ -4,6 +4,7 @@ import type {
   DataErrorCode,
   JsonSyntaxReason,
   TimestampReason,
+  UuidReason,
 } from "../core/errors/data-error.js";
 
 /**
@@ -81,12 +82,18 @@ export const dataMessages = /* @__PURE__ */ (() =>
       "Add a time zone to this date and time: Z for UTC, or an offset such as +01:00.",
     "errors.INVALID_TIMESTAMP.too-precise": "This is more precise than a nanosecond.",
     "errors.INVALID_TIMESTAMP.out-of-range": "This is outside the years 0000 to 9999.",
+    "errors.INVALID_UUID": "This isn't a UUID.",
+    "errors.INVALID_UUID.invalid-character":
+      "This isn't a UUID: there's a character a UUID can't have at line {line}, column {column}.",
+    "errors.INVALID_UUID.invalid-length":
+      "This isn't a UUID: it needs 32 hexadecimal digits, with or without hyphens, such as 123e4567-e89b-12d3-a456-426614174000.",
     "errors.OUTPUT_TOO_LARGE":
       "The result would be {actual} characters long, which is over the limit of {maximum}.",
   }) satisfies Record<`errors.${DataErrorCode}`, MessageValue> &
     Record<`errors.INVALID_JSON.${JsonSyntaxReason}`, MessageValue> &
     Record<`errors.INVALID_BASE64.${Base64Reason}`, MessageValue> &
-    Record<`errors.INVALID_TIMESTAMP.${TimestampReason}`, MessageValue>)();
+    Record<`errors.INVALID_TIMESTAMP.${TimestampReason}`, MessageValue> &
+    Record<`errors.INVALID_UUID.${UuidReason}`, MessageValue>)();
 
 /**
  * The type of {@link dataMessages}, for typing a host's overrides with

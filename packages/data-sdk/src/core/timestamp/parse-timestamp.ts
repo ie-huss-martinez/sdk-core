@@ -224,7 +224,8 @@ function fromNumber(
   return fromNanoseconds(negative ? -magnitude : magnitude, unit);
 }
 
-function fromNanoseconds(
+/** The instant at a count of nanoseconds since 1970, in every form, if it's in range. */
+export function fromNanoseconds(
   nanoseconds: bigint,
   readAs: ParsedTimestamp["readAs"],
 ): DataResult<ParsedTimestamp, "INVALID_TIMESTAMP"> {

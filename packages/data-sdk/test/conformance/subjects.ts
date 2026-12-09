@@ -13,15 +13,52 @@ import {
   formatJson,
   type ParseTimestampOptions,
   parseTimestamp,
+  parseUuid,
 } from "../../src/index.js";
 
 /**
  * How each conformance subject runs against data-sdk, and how a result is
  * written in the vectors' language-neutral shape: `{ value }`, with bytes as
  * lower-case hexadecimal, or `{ failure }` with the error's code, its
- * details' reason, where it is, and a limit's actual and maximum. A port to
- * another language writes the same adapter.
+ * details' reason, where it is, and a limit's actual and maximum. A text
+ * holding a lone surrogate, in an input or a value, is written as
+ * `{ utf16: [code units] }` (or `utf16` in place of an input's `text`),
+ * because RFC 8259 leaves such escapes to each parser, and Vite's refuses
+ * them. A port to another language writes the same adapter.
  */
+
+/** Whether a string holds a lone surrogate. */
+function hasLoneSurrogate(text: string): boolean {
+  for (let index = 0; index < text.length; index++) {
+    const unit = text.charCodeAt(index);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        index++;
+        continue;
+      }
+      return true;
+    }
+    if (unit >= 0xdc00 && unit <= 0xdfff) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** An input's text: `text`, or its UTF-16 code units in `utf16`. */
+const textOf = (input: { readonly text?: string; readonly utf16?: readonly number[] }): string =>
+  input.utf16 === undefined ? (input.text ?? "") : String.fromCharCode(...input.utf16);
+
+const portableValue = (value: unknown): unknown => {
+  if (value instanceof Uint8Array) {
+    return hex(value);
+  }
+  if (typeof value === "string" && hasLoneSurrogate(value)) {
+    return { utf16: Array.from(value, (_, index) => value.charCodeAt(index)) };
+  }
+  return value;
+};
 
 const hex = (bytes: Uint8Array): string =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -34,7 +71,7 @@ const FAILURE_DETAILS = ["reason", "offset", "line", "column", "byteOffset", "ac
 /** A result in the vectors' shape. */
 export function portable(result: DataResult<unknown>): unknown {
   if (result.ok) {
-    return { value: result.value instanceof Uint8Array ? hex(result.value) : result.value };
+    return { value: portableValue(result.value) };
   }
   const failure: Record<string, unknown> = { code: result.error.code };
   for (const key of FAILURE_DETAILS) {
@@ -46,39 +83,46 @@ export function portable(result: DataResult<unknown>): unknown {
   return { failure };
 }
 
-export interface JsonInput {
-  readonly text: string;
+interface TextInput {
+  readonly text?: string;
+  readonly utf16?: readonly number[];
+}
+
+export interface JsonInput extends TextInput {
   readonly options?: FormatJsonOptions;
 }
 
-export const runJson = ({ text, options }: JsonInput): unknown =>
-  portable(formatJson(text, options));
+export const runJson = (input: JsonInput): unknown =>
+  portable(formatJson(textOf(input), input.options));
 
-export interface Base64Input {
+export interface Base64Input extends TextInput {
   readonly operation: "encode" | "decode" | "decodeToText";
-  readonly text?: string;
   readonly bytes?: string;
   readonly options?: EncodeBase64Options & DecodeBase64Options;
 }
 
-export function runBase64({ operation, text, bytes, options }: Base64Input): unknown {
+export function runBase64(input: Base64Input): unknown {
+  const { operation, bytes, options } = input;
   if (operation === "encode") {
-    return portable(encodeBase64(bytes === undefined ? (text ?? "") : fromHex(bytes), options));
+    return portable(encodeBase64(bytes === undefined ? textOf(input) : fromHex(bytes), options));
   }
   const decode = operation === "decode" ? decodeBase64 : decodeBase64ToText;
-  return portable(decode(text ?? "", options));
+  return portable(decode(textOf(input), options));
 }
 
-export interface UrlInput {
+export interface UrlInput extends TextInput {
   readonly operation: "encode" | "decode";
-  readonly text: string;
   readonly options?: EncodeUrlComponentOptions & DecodeUrlComponentOptions;
 }
 
-export const runUrl = ({ operation, text, options }: UrlInput): unknown =>
-  portable(
-    operation === "encode" ? encodeUrlComponent(text, options) : decodeUrlComponent(text, options),
+export function runUrl(input: UrlInput): unknown {
+  const text = textOf(input);
+  return portable(
+    input.operation === "encode"
+      ? encodeUrlComponent(text, input.options)
+      : decodeUrlComponent(text, input.options),
   );
+}
 
 export interface TimestampInput {
   readonly text: string;
@@ -87,3 +131,9 @@ export interface TimestampInput {
 
 export const runTimestamp = ({ text, options }: TimestampInput): unknown =>
   portable(parseTimestamp(text, options));
+
+export interface UuidInput {
+  readonly text: string;
+}
+
+export const runUuid = ({ text }: UuidInput): unknown => portable(parseUuid(text));

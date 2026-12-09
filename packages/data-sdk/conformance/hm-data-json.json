@@ -112,10 +112,20 @@
     {
       "name": "Keeps a lone surrogate in a string, as JSON.parse does",
       "input": {
-        "text": "\"\ud800\""
+        "utf16": [
+          34,
+          55296,
+          34
+        ]
       },
       "expected": {
-        "value": "\"\ud800\""
+        "value": {
+          "utf16": [
+            34,
+            55296,
+            34
+          ]
+        }
       }
     },
     {

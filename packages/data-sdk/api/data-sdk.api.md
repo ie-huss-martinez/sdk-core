@@ -21,7 +21,7 @@ export class DataError extends SdkError<DataErrorCode> {
 }
 
 // @public
-export type DataErrorCode = SdkCoreErrorCode | "INVALID_JSON" | "JSON_TOO_DEEP" | "INVALID_BASE64" | "INVALID_UTF8" | "LONE_SURROGATE" | "INVALID_PERCENT_ENCODING" | "INVALID_TIMESTAMP" | "OUTPUT_TOO_LARGE";
+export type DataErrorCode = SdkCoreErrorCode | "INVALID_JSON" | "JSON_TOO_DEEP" | "INVALID_BASE64" | "INVALID_UTF8" | "LONE_SURROGATE" | "INVALID_PERCENT_ENCODING" | "INVALID_TIMESTAMP" | "INVALID_UUID" | "OUTPUT_TOO_LARGE";
 
 // @public
 export interface DataFailure<Code extends DataErrorCode = DataErrorCode> {
@@ -89,6 +89,9 @@ export const dataMessages: {
     readonly "errors.INVALID_TIMESTAMP.missing-offset": "Add a time zone to this date and time: Z for UTC, or an offset such as +01:00.";
     readonly "errors.INVALID_TIMESTAMP.too-precise": "This is more precise than a nanosecond.";
     readonly "errors.INVALID_TIMESTAMP.out-of-range": "This is outside the years 0000 to 9999.";
+    readonly "errors.INVALID_UUID": "This isn't a UUID.";
+    readonly "errors.INVALID_UUID.invalid-character": "This isn't a UUID: there's a character a UUID can't have at line {line}, column {column}.";
+    readonly "errors.INVALID_UUID.invalid-length": "This isn't a UUID: it needs 32 hexadecimal digits, with or without hyphens, such as 123e4567-e89b-12d3-a456-426614174000.";
     readonly "errors.OUTPUT_TOO_LARGE": "The result would be {actual} characters long, which is over the limit of {maximum}.";
     readonly "errors.UNKNOWN": "Something went wrong. Please try again.";
     readonly "errors.ABORTED": "The operation was cancelled.";
@@ -215,12 +218,24 @@ export interface ParsedTimestamp {
 }
 
 // @public
+export interface ParsedUuid {
+    readonly special?: "nil" | "max";
+    readonly timestamp?: ParsedTimestamp;
+    readonly uuid: string;
+    readonly variant: UuidVariant;
+    readonly version: number;
+}
+
+// @public
 export function parseTimestamp(text: string, options?: ParseTimestampOptions): DataResult<ParsedTimestamp, "INVALID_TIMESTAMP">;
 
 // @public
 export interface ParseTimestampOptions {
     readonly unit?: "auto" | TimestampUnit;
 }
+
+// @public
+export function parseUuid(text: string): DataResult<ParsedUuid, "INVALID_UUID">;
 
 // @public
 export interface TextPosition {
@@ -234,5 +249,11 @@ export type TimestampReason = "empty" | "invalid-number" | "invalid-date-time" |
 
 // @public
 export type TimestampUnit = "seconds" | "milliseconds" | "microseconds" | "nanoseconds";
+
+// @public
+export type UuidReason = "invalid-character" | "invalid-length";
+
+// @public
+export type UuidVariant = "ncs" | "rfc9562" | "microsoft" | "future";
 
 ```

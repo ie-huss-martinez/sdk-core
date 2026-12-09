@@ -128,6 +128,7 @@ describe("importing on a server", () => {
       "formatJson",
       "isDataError",
       "parseTimestamp",
+      "parseUuid",
     ]);
     expect(module.formatJson("[1]", { indent: 0 })).toEqual({ ok: true, value: "[1]" });
     expect(module.encodeBase64("hi")).toEqual({ ok: true, value: "aGk=" });
@@ -157,6 +158,7 @@ describe("running on Hermes (sdk-core ADR 0069)", () => {
           url: shape(sdk.encodeUrlComponent("caf\u00e9 & co")),
           badUrl: shape(sdk.decodeUrlComponent("%C3")),
           time: shape(sdk.parseTimestamp("2023-11-14T23:13:20.5+01:00")),
+          uuid: shape(sdk.parseUuid("017F22E2-79B0-7CC3-98C4-DC0C0C07398F")),
         };
       }`,
     });
@@ -188,6 +190,21 @@ describe("running on Hermes (sdk-core ADR 0069)", () => {
           microseconds: "1700000000500000",
           nanoseconds: "1700000000500000000",
           iso: "2023-11-14T22:13:20.500Z",
+        },
+      },
+      uuid: {
+        value: {
+          uuid: "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+          version: 7,
+          variant: "rfc9562",
+          timestamp: {
+            readAs: "milliseconds",
+            seconds: "1645557742",
+            milliseconds: "1645557742000",
+            microseconds: "1645557742000000",
+            nanoseconds: "1645557742000000000",
+            iso: "2022-02-22T19:22:22Z",
+          },
         },
       },
     });

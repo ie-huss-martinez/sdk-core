@@ -158,7 +158,10 @@
       "name": "Refuses a lone surrogate in text to encode",
       "input": {
         "operation": "encode",
-        "text": "a\ud800"
+        "utf16": [
+          97,
+          55296
+        ]
       },
       "expected": {
         "failure": {

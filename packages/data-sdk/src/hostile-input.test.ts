@@ -10,6 +10,7 @@ import {
   formatJson,
   isDataError,
   parseTimestamp,
+  parseUuid,
 } from "./index.js";
 
 /**
@@ -82,6 +83,7 @@ describe("any string", () => {
           decodeUrlComponent(text, { plusAsSpace: true }),
           parseTimestamp(text),
           parseTimestamp(text, { unit: "nanoseconds" }),
+          parseUuid(text),
         ]) {
           wellFormed(result);
         }
@@ -98,6 +100,7 @@ describe("any string", () => {
           decodeBase64(text),
           decodeUrlComponent(text),
           encodeUrlComponent(text),
+          parseUuid(text),
         ]) {
           if (!result.ok && result.position !== undefined) {
             expect(result.position.offset).toBeLessThanOrEqual(text.length);
@@ -138,6 +141,10 @@ describe("long and pathological input", () => {
     ["a quarter of a million digits", "9".repeat(n)],
     ["a quarter of a million zeros and a one", `${"0".repeat(n)}1`],
     ["a long date-like text", `2023-11-14T22:13:20.${"0".repeat(n)}Z`],
+    [
+      "a UUID wrapped in a quarter of a million spaces",
+      `${" ".repeat(n)}{${"a".repeat(32)}}${" ".repeat(n)}`,
+    ],
   ])("handles %s", (_, text) => {
     within(LIMIT, () => formatJson(text, { limits: { maxJsonDepth: Number.POSITIVE_INFINITY } }));
     within(LIMIT, () => formatJson(text, { indent: 0 }));
@@ -146,6 +153,7 @@ describe("long and pathological input", () => {
     within(LIMIT, () => encodeUrlComponent(text));
     within(LIMIT, () => decodeUrlComponent(text));
     within(LIMIT, () => parseTimestamp(text));
+    within(LIMIT, () => parseUuid(text));
   });
 
   it("bounds a formatted deep text by maxOutputLength, rather than building it", () => {

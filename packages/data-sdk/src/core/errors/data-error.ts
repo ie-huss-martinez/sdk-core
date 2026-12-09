@@ -21,6 +21,8 @@ import { isSdkError, type SdkCoreErrorCode, SdkError } from "@hussmartinez/sdk-c
  *   digits, with where.
  * - `INVALID_TIMESTAMP`: the text isn't a timestamp this package reads, or
  *   is outside its range. `details.reason` says why ({@link TimestampReason}).
+ * - `INVALID_UUID`: the text isn't a UUID. `details.reason` says why
+ *   ({@link UuidReason}), with where for `invalid-character`.
  * - `OUTPUT_TOO_LARGE`: the result would be longer than `maxOutputLength`.
  *
  * `JSON_TOO_DEEP` and `OUTPUT_TOO_LARGE` are limits: their `details` name
@@ -37,6 +39,7 @@ export type DataErrorCode =
   | "LONE_SURROGATE"
   | "INVALID_PERCENT_ENCODING"
   | "INVALID_TIMESTAMP"
+  | "INVALID_UUID"
   | "OUTPUT_TOO_LARGE";
 
 /**
@@ -115,6 +118,17 @@ export type TimestampReason =
   | "missing-offset"
   | "too-precise"
   | "out-of-range";
+
+/**
+ * Why a text isn't a UUID, in an `INVALID_UUID` error's `details.reason`.
+ *
+ * - `invalid-character`: a character that can't be where it is, such as a
+ *   letter past `f`, or a hyphen out of place.
+ * - `invalid-length`: too many or too few digits, or nothing at all.
+ *
+ * @public
+ */
+export type UuidReason = "invalid-character" | "invalid-length";
 
 /**
  * The error in a failed {@link DataResult}, with a stable `code`, and

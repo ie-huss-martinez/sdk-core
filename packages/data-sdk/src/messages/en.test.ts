@@ -6,6 +6,7 @@ import type {
   DataErrorCode,
   JsonSyntaxReason,
   TimestampReason,
+  UuidReason,
 } from "../core/errors/data-error.js";
 import { formatJson } from "../core/json/format-json.js";
 import { parseTimestamp } from "../core/timestamp/parse-timestamp.js";
@@ -36,6 +37,7 @@ const ALL_CODES: Record<DataErrorCode, true> = {
   LONE_SURROGATE: true,
   INVALID_PERCENT_ENCODING: true,
   INVALID_TIMESTAMP: true,
+  INVALID_UUID: true,
   OUTPUT_TOO_LARGE: true,
 };
 const JSON_REASONS: Record<JsonSyntaxReason, true> = {
@@ -63,6 +65,10 @@ const TIMESTAMP_REASONS: Record<TimestampReason, true> = {
   "too-precise": true,
   "out-of-range": true,
 };
+const UUID_REASONS: Record<UuidReason, true> = {
+  "invalid-character": true,
+  "invalid-length": true,
+};
 
 describe("dataMessages", () => {
   it("has text for every code and every reason", () => {
@@ -73,6 +79,7 @@ describe("dataMessages", () => {
       ["INVALID_JSON", JSON_REASONS],
       ["INVALID_BASE64", BASE64_REASONS],
       ["INVALID_TIMESTAMP", TIMESTAMP_REASONS],
+      ["INVALID_UUID", UUID_REASONS],
     ] as const) {
       for (const reason of Object.keys(reasons)) {
         expect(dataMessages, reason).toHaveProperty([`errors.${code}.${reason}`]);
