@@ -142,7 +142,7 @@ export function parseTimestamp(
   text: string,
   options: ParseTimestampOptions = {},
 ): DataResult<ParsedTimestamp, "INVALID_TIMESTAMP"> {
-  const unit = options.unit ?? "auto";
+  const { unit = "auto" } = options;
   if (typeof unit !== "string") {
     throw new TypeError(`unit must be a string, not ${typeof unit}.`);
   }

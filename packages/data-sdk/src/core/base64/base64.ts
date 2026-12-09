@@ -104,17 +104,19 @@ function checkAlphabet(alphabet: unknown, optional: boolean): Base64Alphabet | u
  * @param input - Bytes, or a text to encode as UTF-8.
  * @param options - The alphabet, padding and limits.
  * @returns The Base64 text, or why there's none.
- * @throws `TypeError` if `input` is neither a string nor a `Uint8Array`, and
- * `RangeError` for an unknown `alphabet` or an invalid `limits`.
+ * @throws `TypeError` if `input` is neither a string nor a `Uint8Array`,
+ * `RangeError` for an unknown `alphabet`, and `TypeError` or `RangeError` for
+ * an invalid `limits`.
  * @public
  */
 export function encodeBase64(
   input: string | Uint8Array,
   options: EncodeBase64Options = {},
 ): DataResult<string, "LONE_SURROGATE" | "OUTPUT_TOO_LARGE"> {
-  const alphabet = ALPHABETS[checkAlphabet(options.alphabet ?? "base64", false) as Base64Alphabet];
-  const pad = options.omitPadding !== true;
-  const policy = resolveLimits(options.limits);
+  const { alphabet: name = "base64", omitPadding, limits } = options;
+  const alphabet = ALPHABETS[checkAlphabet(name, false) as Base64Alphabet];
+  const pad = omitPadding !== true;
+  const policy = resolveLimits(limits);
   let byteLength: number;
   if (typeof input === "string") {
     const lone = findLoneSurrogate(input);
@@ -169,8 +171,9 @@ export function encodeBase64(
  *
  * It's tolerant where texts commonly differ, and strict about the rest:
  *
- * - **White space** (tab, line feed, form feed, carriage return and space)
- *   is ignored anywhere, so wrapped Base64, as in PEM and MIME, decodes.
+ * - **ASCII white space** (tab, line feed, form feed, carriage return and
+ *   space) is ignored anywhere, and no other, so wrapped Base64, as in PEM
+ *   and MIME, decodes.
  * - **Padding** is optional, but when there is some it must be complete
  *   and at the end: `QQ`, `QQ==` and `Q Q = =` decode, `QQ=` and `QQ==QQ`
  *   don't.

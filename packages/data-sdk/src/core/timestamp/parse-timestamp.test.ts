@@ -43,6 +43,12 @@ describe("parseTimestamp", () => {
   it("tells the unit from the number of digits, or takes the caller's", () => {
     expect(parsed("99999999999").readAs).toBe("seconds");
     expect(parsed("100000000000").readAs).toBe("milliseconds");
+    expect(parsed("99999999999999").readAs).toBe("milliseconds");
+    expect(parsed("100000000000000").readAs).toBe("microseconds");
+    expect(parsed("99999999999999999").readAs).toBe("microseconds");
+    expect(parsed("100000000000000000").readAs).toBe("nanoseconds");
+    expect(parsed("-62167219200").readAs).toBe("seconds");
+    expect(parsed("-100000000000").readAs).toBe("milliseconds");
     expect(parsed("00000000000100").readAs).toBe("seconds");
     expect(parsed("1700000000123456").readAs).toBe("microseconds");
     expect(parsed("1700000000123456789").iso).toBe("2023-11-14T22:13:20.123456789Z");
@@ -117,6 +123,7 @@ describe("parseTimestamp", () => {
   it("throws for an unknown unit", () => {
     expect(() => parseTimestamp("1", { unit: "days" as never })).toThrow(RangeError);
     expect(() => parseTimestamp("1", { unit: ["seconds"] as never })).toThrow(TypeError);
+    expect(() => parseTimestamp("1", { unit: null as never })).toThrow(TypeError);
     expect(() => parseTimestamp("1", { unit: "toString" as never })).toThrow(RangeError);
   });
 });

@@ -73,6 +73,8 @@ describe("encodeBase64", () => {
 
   it("throws for a misused option or input", () => {
     expect(() => encodeBase64("", { alphabet: "url" as never })).toThrow(RangeError);
+    expect(() => encodeBase64("", { alphabet: null as never })).toThrow(RangeError);
+    expect(() => decodeBase64("", { alphabet: null as never })).toThrow(RangeError);
     expect(() => encodeBase64([1, 2] as never)).toThrow(TypeError);
   });
 });

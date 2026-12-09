@@ -53,7 +53,7 @@ export type DataErrorCode =
  * - `trailing-comma`: a closing bracket right after a comma.
  * - `trailing-content`: more text after the one value a JSON text holds.
  * - `invalid-number`: a number written in a way JSON doesn't allow, such as
- *   `01`, `1.` followed by a letter, or `+1`.
+ *   `01`, `1.` followed by a letter, or `1.2.3`.
  * - `invalid-escape`: a backslash in a string followed by something other
  *   than `"`, `\`, `/`, `b`, `f`, `n`, `r`, `t` or `u` and four hexadecimal
  *   digits.
