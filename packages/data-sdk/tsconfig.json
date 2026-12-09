@@ -1,0 +1,11 @@
+{
+  // The base preset, without DOM's lib: data-sdk runs wherever ES2022 does,
+  // in browsers, on servers and in React Native, so the library must not see
+  // a DOM type to lean on (sdk-core ADR 0070).
+  "extends": "@hussmartinez/sdk-config/tsconfig/base",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

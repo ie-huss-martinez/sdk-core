@@ -11,7 +11,7 @@ These rules apply to `sdk-core`, `ui`, `ai-core` and every `<kind>-sdk` reposito
 | `packages/ui` | `@hussmartinez/ui` | Design system: tokens, themes, base styles, shared React components |
 | `packages/ai-core` | `@hussmartinez/ai-core` | Headless AI provider layer: message model, provider adapters, errors, server handler and browser transport. Renders nothing, and is the only package with network code |
 | `packages/<kind>-sdk` | `@hussmartinez/<kind>-sdk` | One kind: media such as `pdf`, `image`, `video` and `audio`, or another product area such as `chat` |
-| `packages/text-sdk`, and later `data-sdk` and `crypto-sdk` | `@hussmartinez/<area>-sdk` | Headless tools: text, data formats and encodings, and crypto through the platform. Only the `.` entry until a host needs another, and no dependency a package doesn't need ([ADR 0070](docs/adr/0070-headless-tools-sdks.md)) |
+| `packages/text-sdk` and `packages/data-sdk`, and later `crypto-sdk` | `@hussmartinez/<area>-sdk` | Headless tools: text, data formats and encodings, and crypto through the platform. Only the `.` entry until a host needs another, and no dependency a package doesn't need ([ADR 0070](docs/adr/0070-headless-tools-sdks.md)) |
 
 Every package lives in one repository, `ie-huss-martinez/sdk-core`, in a folder of its own, and the npm scope is `@hussmartinez` ([ADR 0064](docs/adr/0064-one-repository-for-the-family.md)). Everything specific to one kind stays in that SDK's folder. `sdk-core` and `ui` stay small and stable. AI provider code lives in `ai-core`, never in `sdk-core`.
 

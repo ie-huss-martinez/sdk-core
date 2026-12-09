@@ -1,0 +1,682 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-data-timestamp",
+  "description": "parseTimestamp (docs in packages/data-sdk/README.md). input is the text and parseTimestamp's options; expected is { value } with the instant in every form, or { failure } with the code and the reason.",
+  "cases": [
+    {
+      "name": "Reads ten digits as seconds",
+      "input": {
+        "text": "1700000000"
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "1700000000",
+          "milliseconds": "1700000000000",
+          "microseconds": "1700000000000000",
+          "nanoseconds": "1700000000000000000",
+          "iso": "2023-11-14T22:13:20Z"
+        }
+      }
+    },
+    {
+      "name": "Reads thirteen digits as milliseconds",
+      "input": {
+        "text": "1700000000123"
+      },
+      "expected": {
+        "value": {
+          "readAs": "milliseconds",
+          "seconds": "1700000000.123",
+          "milliseconds": "1700000000123",
+          "microseconds": "1700000000123000",
+          "nanoseconds": "1700000000123000000",
+          "iso": "2023-11-14T22:13:20.123Z"
+        }
+      }
+    },
+    {
+      "name": "Reads sixteen digits as microseconds",
+      "input": {
+        "text": "1700000000123456"
+      },
+      "expected": {
+        "value": {
+          "readAs": "microseconds",
+          "seconds": "1700000000.123456",
+          "milliseconds": "1700000000123.456",
+          "microseconds": "1700000000123456",
+          "nanoseconds": "1700000000123456000",
+          "iso": "2023-11-14T22:13:20.123456Z"
+        }
+      }
+    },
+    {
+      "name": "Reads nineteen digits as nanoseconds",
+      "input": {
+        "text": "1700000000123456789"
+      },
+      "expected": {
+        "value": {
+          "readAs": "nanoseconds",
+          "seconds": "1700000000.123456789",
+          "milliseconds": "1700000000123.456789",
+          "microseconds": "1700000000123456.789",
+          "nanoseconds": "1700000000123456789",
+          "iso": "2023-11-14T22:13:20.123456789Z"
+        }
+      }
+    },
+    {
+      "name": "Reads eleven digits as seconds",
+      "input": {
+        "text": "99999999999"
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "99999999999",
+          "milliseconds": "99999999999000",
+          "microseconds": "99999999999000000",
+          "nanoseconds": "99999999999000000000",
+          "iso": "5138-11-16T09:46:39Z"
+        }
+      }
+    },
+    {
+      "name": "Reads twelve digits as milliseconds",
+      "input": {
+        "text": "100000000000"
+      },
+      "expected": {
+        "value": {
+          "readAs": "milliseconds",
+          "seconds": "100000000",
+          "milliseconds": "100000000000",
+          "microseconds": "100000000000000",
+          "nanoseconds": "100000000000000000",
+          "iso": "1973-03-03T09:46:40Z"
+        }
+      }
+    },
+    {
+      "name": "Ignores leading zeros when counting digits",
+      "input": {
+        "text": "00000000000100"
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "100",
+          "milliseconds": "100000",
+          "microseconds": "100000000",
+          "nanoseconds": "100000000000",
+          "iso": "1970-01-01T00:01:40Z"
+        }
+      }
+    },
+    {
+      "name": "Reads a negative fraction of seconds",
+      "input": {
+        "text": "-1.5"
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "-1.5",
+          "milliseconds": "-1500",
+          "microseconds": "-1500000",
+          "nanoseconds": "-1500000000",
+          "iso": "1969-12-31T23:59:58.500Z"
+        }
+      }
+    },
+    {
+      "name": "Reads zero",
+      "input": {
+        "text": "0"
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "0",
+          "milliseconds": "0",
+          "microseconds": "0",
+          "nanoseconds": "0",
+          "iso": "1970-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Ignores white space and a plus sign",
+      "input": {
+        "text": " +86400 \n"
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "86400",
+          "milliseconds": "86400000",
+          "microseconds": "86400000000",
+          "nanoseconds": "86400000000000",
+          "iso": "1970-01-02T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Takes the caller's unit",
+      "input": {
+        "text": "86400000",
+        "options": {
+          "unit": "milliseconds"
+        }
+      },
+      "expected": {
+        "value": {
+          "readAs": "milliseconds",
+          "seconds": "86400",
+          "milliseconds": "86400000",
+          "microseconds": "86400000000",
+          "nanoseconds": "86400000000000",
+          "iso": "1970-01-02T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Reads a fraction of milliseconds",
+      "input": {
+        "text": "1700000000123.456"
+      },
+      "expected": {
+        "value": {
+          "readAs": "milliseconds",
+          "seconds": "1700000000.123456",
+          "milliseconds": "1700000000123.456",
+          "microseconds": "1700000000123456",
+          "nanoseconds": "1700000000123456000",
+          "iso": "2023-11-14T22:13:20.123456Z"
+        }
+      }
+    },
+    {
+      "name": "Accepts zeros finer than a nanosecond",
+      "input": {
+        "text": "1.0000000000"
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "1",
+          "milliseconds": "1000",
+          "microseconds": "1000000",
+          "nanoseconds": "1000000000",
+          "iso": "1970-01-01T00:00:01Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2023-11-14T22:13:20Z",
+      "input": {
+        "text": "2023-11-14T22:13:20Z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1700000000",
+          "milliseconds": "1700000000000",
+          "microseconds": "1700000000000000",
+          "nanoseconds": "1700000000000000000",
+          "iso": "2023-11-14T22:13:20Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2023-11-14T23:13:20+01:00",
+      "input": {
+        "text": "2023-11-14T23:13:20+01:00"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1700000000",
+          "milliseconds": "1700000000000",
+          "microseconds": "1700000000000000",
+          "nanoseconds": "1700000000000000000",
+          "iso": "2023-11-14T22:13:20Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2023-11-14t17:43:20-0430",
+      "input": {
+        "text": "2023-11-14t17:43:20-0430"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1700000000",
+          "milliseconds": "1700000000000",
+          "microseconds": "1700000000000000",
+          "nanoseconds": "1700000000000000000",
+          "iso": "2023-11-14T22:13:20Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2023-11-14 22:13:20z",
+      "input": {
+        "text": "2023-11-14 22:13:20z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1700000000",
+          "milliseconds": "1700000000000",
+          "microseconds": "1700000000000000",
+          "nanoseconds": "1700000000000000000",
+          "iso": "2023-11-14T22:13:20Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2023-11-15T00:13:20,5+02",
+      "input": {
+        "text": "2023-11-15T00:13:20,5+02"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1700000000.5",
+          "milliseconds": "1700000000500",
+          "microseconds": "1700000000500000",
+          "nanoseconds": "1700000000500000000",
+          "iso": "2023-11-14T22:13:20.500Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2024-02-29",
+      "input": {
+        "text": "2024-02-29"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1709164800",
+          "milliseconds": "1709164800000",
+          "microseconds": "1709164800000000",
+          "nanoseconds": "1709164800000000000",
+          "iso": "2024-02-29T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2023-11-14T22:13Z",
+      "input": {
+        "text": "2023-11-14T22:13Z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1699999980",
+          "milliseconds": "1699999980000",
+          "microseconds": "1699999980000000",
+          "nanoseconds": "1699999980000000000",
+          "iso": "2023-11-14T22:13:00Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2023-11-14T22:13:20.000000001Z",
+      "input": {
+        "text": "2023-11-14T22:13:20.000000001Z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1700000000.000000001",
+          "milliseconds": "1700000000000.000001",
+          "microseconds": "1700000000000000.001",
+          "nanoseconds": "1700000000000000001",
+          "iso": "2023-11-14T22:13:20.000000001Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 1969-12-31T23:59:59.999Z",
+      "input": {
+        "text": "1969-12-31T23:59:59.999Z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "-0.001",
+          "milliseconds": "-1",
+          "microseconds": "-1000",
+          "nanoseconds": "-1000000",
+          "iso": "1969-12-31T23:59:59.999Z"
+        }
+      }
+    },
+    {
+      "name": "Reads ISO 8601 2000-02-29T12:00:00.123456-00:00",
+      "input": {
+        "text": "2000-02-29T12:00:00.123456-00:00"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "951825600.123456",
+          "milliseconds": "951825600123.456",
+          "microseconds": "951825600123456",
+          "nanoseconds": "951825600123456000",
+          "iso": "2000-02-29T12:00:00.123456Z"
+        }
+      }
+    },
+    {
+      "name": "Reads the first instant in range",
+      "input": {
+        "text": "0000-01-01T00:00:00Z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "-62167219200",
+          "milliseconds": "-62167219200000",
+          "microseconds": "-62167219200000000",
+          "nanoseconds": "-62167219200000000000",
+          "iso": "0000-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Reads the last instant in range",
+      "input": {
+        "text": "9999-12-31T23:59:59.999999999Z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "253402300799.999999999",
+          "milliseconds": "253402300799999.999999",
+          "microseconds": "253402300799999999.999",
+          "nanoseconds": "253402300799999999999",
+          "iso": "9999-12-31T23:59:59.999999999Z"
+        }
+      }
+    },
+    {
+      "name": "Reads the first second in range as a number",
+      "input": {
+        "text": "-62167219200",
+        "options": {
+          "unit": "seconds"
+        }
+      },
+      "expected": {
+        "value": {
+          "readAs": "seconds",
+          "seconds": "-62167219200",
+          "milliseconds": "-62167219200000",
+          "microseconds": "-62167219200000000",
+          "nanoseconds": "-62167219200000000000",
+          "iso": "0000-01-01T00:00:00Z"
+        }
+      }
+    },
+    {
+      "name": "Fails on an empty text",
+      "input": {
+        "text": ""
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "empty"
+        }
+      }
+    },
+    {
+      "name": "Fails on white space alone",
+      "input": {
+        "text": " \t"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "empty"
+        }
+      }
+    },
+    {
+      "name": "Fails on a point with no digits after it",
+      "input": {
+        "text": "1."
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-number"
+        }
+      }
+    },
+    {
+      "name": "Fails on a sign alone",
+      "input": {
+        "text": "+"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-number"
+        }
+      }
+    },
+    {
+      "name": "Fails on two points",
+      "input": {
+        "text": "1.2.3"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-number"
+        }
+      }
+    },
+    {
+      "name": "Fails on a date when a unit is asked for",
+      "input": {
+        "text": "2023-11-14",
+        "options": {
+          "unit": "seconds"
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-number"
+        }
+      }
+    },
+    {
+      "name": "Fails on a digit finer than a nanosecond",
+      "input": {
+        "text": "1.0000000001"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "too-precise"
+        }
+      }
+    },
+    {
+      "name": "Fails on a fraction of a nanosecond",
+      "input": {
+        "text": "1.5",
+        "options": {
+          "unit": "nanoseconds"
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "too-precise"
+        }
+      }
+    },
+    {
+      "name": "Fails on ten digits of a second in ISO 8601",
+      "input": {
+        "text": "2023-11-14T22:13:20.1234567891Z"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "too-precise"
+        }
+      }
+    },
+    {
+      "name": "Fails on a date-time without an offset",
+      "input": {
+        "text": "2023-11-14T22:13:20"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "missing-offset"
+        }
+      }
+    },
+    {
+      "name": "Fails on 29 February in a common year",
+      "input": {
+        "text": "2023-02-29"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-date-time"
+        }
+      }
+    },
+    {
+      "name": "Fails on 24:00",
+      "input": {
+        "text": "2023-11-14T24:00Z"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-date-time"
+        }
+      }
+    },
+    {
+      "name": "Fails on a leap second",
+      "input": {
+        "text": "2016-12-31T23:59:60Z"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-date-time"
+        }
+      }
+    },
+    {
+      "name": "Fails on an exponent",
+      "input": {
+        "text": "1e9"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-date-time"
+        }
+      }
+    },
+    {
+      "name": "Fails on a date with an offset",
+      "input": {
+        "text": "2023-11-14Z"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-date-time"
+        }
+      }
+    },
+    {
+      "name": "Fails on an expanded year",
+      "input": {
+        "text": "+002023-11-14T00:00Z"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-date-time"
+        }
+      }
+    },
+    {
+      "name": "Fails on an offset of one digit",
+      "input": {
+        "text": "2023-11-14T22:13:20+1"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "invalid-date-time"
+        }
+      }
+    },
+    {
+      "name": "Fails before the first instant",
+      "input": {
+        "text": "-62167219200.000000001",
+        "options": {
+          "unit": "seconds"
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "out-of-range"
+        }
+      }
+    },
+    {
+      "name": "Fails after the last instant",
+      "input": {
+        "text": "253402300800",
+        "options": {
+          "unit": "seconds"
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "out-of-range"
+        }
+      }
+    },
+    {
+      "name": "Fails when an offset moves the instant out of range",
+      "input": {
+        "text": "0000-01-01T00:00:00+00:01"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_TIMESTAMP",
+          "reason": "out-of-range"
+        }
+      }
+    }
+  ]
+}

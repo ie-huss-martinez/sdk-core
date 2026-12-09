@@ -1,0 +1,490 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-data-base64",
+  "description": "encodeBase64, decodeBase64 and decodeBase64ToText (docs in packages/data-sdk/README.md). input is the operation (encode, decode or decodeToText), the text or the bytes as lower-case hexadecimal, and the options; expected is { value }, with bytes as lower-case hexadecimal, or { failure } with the code, the reason, and the position or the details that locate it.",
+  "cases": [
+    {
+      "name": "Encodes RFC 4648's test vector \"\"",
+      "input": {
+        "operation": "encode",
+        "text": ""
+      },
+      "expected": {
+        "value": ""
+      }
+    },
+    {
+      "name": "Encodes RFC 4648's test vector \"f\"",
+      "input": {
+        "operation": "encode",
+        "text": "f"
+      },
+      "expected": {
+        "value": "Zg=="
+      }
+    },
+    {
+      "name": "Encodes RFC 4648's test vector \"fo\"",
+      "input": {
+        "operation": "encode",
+        "text": "fo"
+      },
+      "expected": {
+        "value": "Zm8="
+      }
+    },
+    {
+      "name": "Encodes RFC 4648's test vector \"foo\"",
+      "input": {
+        "operation": "encode",
+        "text": "foo"
+      },
+      "expected": {
+        "value": "Zm9v"
+      }
+    },
+    {
+      "name": "Encodes RFC 4648's test vector \"foob\"",
+      "input": {
+        "operation": "encode",
+        "text": "foob"
+      },
+      "expected": {
+        "value": "Zm9vYg=="
+      }
+    },
+    {
+      "name": "Encodes RFC 4648's test vector \"fooba\"",
+      "input": {
+        "operation": "encode",
+        "text": "fooba"
+      },
+      "expected": {
+        "value": "Zm9vYmE="
+      }
+    },
+    {
+      "name": "Encodes RFC 4648's test vector \"foobar\"",
+      "input": {
+        "operation": "encode",
+        "text": "foobar"
+      },
+      "expected": {
+        "value": "Zm9vYmFy"
+      }
+    },
+    {
+      "name": "Encodes without padding",
+      "input": {
+        "operation": "encode",
+        "text": "fo",
+        "options": {
+          "omitPadding": true
+        }
+      },
+      "expected": {
+        "value": "Zm8"
+      }
+    },
+    {
+      "name": "Encodes bytes in the standard alphabet",
+      "input": {
+        "operation": "encode",
+        "bytes": "fbffbf"
+      },
+      "expected": {
+        "value": "+/+/"
+      }
+    },
+    {
+      "name": "Encodes bytes in the URL-safe alphabet",
+      "input": {
+        "operation": "encode",
+        "bytes": "fbffbf",
+        "options": {
+          "alphabet": "base64url"
+        }
+      },
+      "expected": {
+        "value": "-_-_"
+      }
+    },
+    {
+      "name": "Encodes bytes URL-safe without padding",
+      "input": {
+        "operation": "encode",
+        "bytes": "fbff",
+        "options": {
+          "alphabet": "base64url",
+          "omitPadding": true
+        }
+      },
+      "expected": {
+        "value": "-_8"
+      }
+    },
+    {
+      "name": "Encodes text as UTF-8: \"h\\u00e9llo\"",
+      "input": {
+        "operation": "encode",
+        "text": "héllo"
+      },
+      "expected": {
+        "value": "aMOpbGxv"
+      }
+    },
+    {
+      "name": "Encodes text as UTF-8: \"\\ud83d\\ude80\"",
+      "input": {
+        "operation": "encode",
+        "text": "🚀"
+      },
+      "expected": {
+        "value": "8J+agA=="
+      }
+    },
+    {
+      "name": "Encodes text as UTF-8: \"\\ufeffa\"",
+      "input": {
+        "operation": "encode",
+        "text": "\ufeffa"
+      },
+      "expected": {
+        "value": "77u/YQ=="
+      }
+    },
+    {
+      "name": "Refuses a lone surrogate in text to encode",
+      "input": {
+        "operation": "encode",
+        "text": "a\ud800"
+      },
+      "expected": {
+        "failure": {
+          "code": "LONE_SURROGATE",
+          "offset": 1,
+          "line": 1,
+          "column": 2
+        }
+      }
+    },
+    {
+      "name": "Refuses a result over maxOutputLength",
+      "input": {
+        "operation": "encode",
+        "text": "abcd",
+        "options": {
+          "limits": {
+            "maxOutputLength": 7
+          }
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "OUTPUT_TOO_LARGE",
+          "actual": 8,
+          "maximum": 7
+        }
+      }
+    },
+    {
+      "name": "Decodes padded Base64",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9vYmFy"
+      },
+      "expected": {
+        "value": "666f6f626172"
+      }
+    },
+    {
+      "name": "Decodes Base64 without its padding",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9vYg"
+      },
+      "expected": {
+        "value": "666f6f62"
+      }
+    },
+    {
+      "name": "Ignores white space anywhere",
+      "input": {
+        "operation": "decode",
+        "text": " Zm9v\r\nYg=\t=\n"
+      },
+      "expected": {
+        "value": "666f6f62"
+      }
+    },
+    {
+      "name": "Decodes the URL-safe alphabet",
+      "input": {
+        "operation": "decode",
+        "text": "-_8"
+      },
+      "expected": {
+        "value": "fbff"
+      }
+    },
+    {
+      "name": "Decodes the standard alphabet",
+      "input": {
+        "operation": "decode",
+        "text": "+/8="
+      },
+      "expected": {
+        "value": "fbff"
+      }
+    },
+    {
+      "name": "Decodes nothing to no bytes",
+      "input": {
+        "operation": "decode",
+        "text": ""
+      },
+      "expected": {
+        "value": ""
+      }
+    },
+    {
+      "name": "Fails at the end of padding cut short",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9vYg="
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-padding",
+          "offset": 7,
+          "line": 1,
+          "column": 8
+        }
+      }
+    },
+    {
+      "name": "Fails at a third padding character",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9vYg==="
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-padding",
+          "offset": 8,
+          "line": 1,
+          "column": 9
+        }
+      }
+    },
+    {
+      "name": "Fails at data after padding",
+      "input": {
+        "operation": "decode",
+        "text": "Zg==Zg=="
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-padding",
+          "offset": 4,
+          "line": 1,
+          "column": 5
+        }
+      }
+    },
+    {
+      "name": "Fails at padding after a whole group",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9v="
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-padding",
+          "offset": 4,
+          "line": 1,
+          "column": 5
+        }
+      }
+    },
+    {
+      "name": "Fails at the end of a final group of one character",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9vY"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-length",
+          "offset": 5,
+          "line": 1,
+          "column": 6
+        }
+      }
+    },
+    {
+      "name": "Fails at a last character with unused bits set",
+      "input": {
+        "operation": "decode",
+        "text": "Zh=="
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "trailing-bits",
+          "offset": 1,
+          "line": 1,
+          "column": 2
+        }
+      }
+    },
+    {
+      "name": "Fails at a character of neither alphabet",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9v!"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-character",
+          "offset": 4,
+          "line": 1,
+          "column": 5
+        }
+      }
+    },
+    {
+      "name": "Fails at the first character of the other alphabet",
+      "input": {
+        "operation": "decode",
+        "text": "+/-_"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "mixed-alphabet",
+          "offset": 2,
+          "line": 1,
+          "column": 3
+        }
+      }
+    },
+    {
+      "name": "Fails at a character of the alphabet not chosen",
+      "input": {
+        "operation": "decode",
+        "text": "+/8=",
+        "options": {
+          "alphabet": "base64url"
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-character",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Says which line a bad character is on",
+      "input": {
+        "operation": "decode",
+        "text": "Zm9v\nY*"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-character",
+          "offset": 6,
+          "line": 2,
+          "column": 2
+        }
+      }
+    },
+    {
+      "name": "Decodes UTF-8 text",
+      "input": {
+        "operation": "decodeToText",
+        "text": "aMOpbGxv"
+      },
+      "expected": {
+        "value": "héllo"
+      }
+    },
+    {
+      "name": "Keeps a byte order mark",
+      "input": {
+        "operation": "decodeToText",
+        "text": "77u/YQ=="
+      },
+      "expected": {
+        "value": "\ufeffa"
+      }
+    },
+    {
+      "name": "Fails on a byte that never starts UTF-8",
+      "input": {
+        "operation": "decodeToText",
+        "text": "/w=="
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "byteOffset": 0
+        }
+      }
+    },
+    {
+      "name": "Fails on an encoded surrogate",
+      "input": {
+        "operation": "decodeToText",
+        "text": "7aCA"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "byteOffset": 0
+        }
+      }
+    },
+    {
+      "name": "Fails on a sequence cut short, where it starts",
+      "input": {
+        "operation": "decodeToText",
+        "text": "YWLjgg=="
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "byteOffset": 2
+        }
+      }
+    },
+    {
+      "name": "Fails on Base64 before UTF-8",
+      "input": {
+        "operation": "decodeToText",
+        "text": "YW*"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_BASE64",
+          "reason": "invalid-character",
+          "offset": 2,
+          "line": 1,
+          "column": 3
+        }
+      }
+    }
+  ]
+}
