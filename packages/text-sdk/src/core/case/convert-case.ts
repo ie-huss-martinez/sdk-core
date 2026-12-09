@@ -155,7 +155,9 @@ export function identifierWords(line: string): string[] {
       continue;
     }
     if (isMark(char)) {
-      word += char;
+      if (word !== "") {
+        word += char;
+      }
       continue;
     }
     if (!isLetterOrNumber(char)) {
@@ -239,7 +241,8 @@ function identifier(line: string, to: TextCase, locale: TextLocale | undefined):
  *
  * The identifier cases work line by line: each line becomes one identifier,
  * and line breaks are kept as they are, code unit by code unit; a line with
- * no word becomes empty. Words are runs of letters, numbers and marks,
+ * no word becomes empty. Words are runs of letters and numbers (with their
+ * combining marks),
  * split at spaces, punctuation, symbols and existing separators such as `_`
  * and `-`, at an upper-case letter after a lower-case letter or after a
  * number that follows a letter (`"html5Parser"`), and before the last capital of an acronym followed by a lower-case

@@ -16,6 +16,7 @@ describe("identifierWords", () => {
     ],
     ["snake_case-and kebab.case/path", ["snake", "case", "and", "kebab", "case", "path"]],
     ["  --__  ", []],
+    ["\u0301 foo \u0301 \u0301bar", ["foo", "bar"]],
     ["l'été don’t", ["lété", "dont"]],
   ])("splits %j", (text, words) => {
     expect(identifierWords(text)).toEqual(words);
@@ -47,6 +48,12 @@ describe("convertCase", () => {
 
   it("keeps blank lines and line breaks in identifier cases", () => {
     expect(convertCase("a b\n\n\r\nc d", "kebab")).toBe("a-b\n\n\r\nc-d");
+  });
+
+  it("drops stray combining marks without a base letter in identifier cases", () => {
+    expect(convertCase("\u0301", "snake")).toBe("");
+    expect(convertCase("foo \u0301 bar", "snake")).toBe("foo_bar");
+    expect(convertCase("foo \u0301bar", "camel")).toBe("fooBar");
   });
 
   it("rejects an unknown case and an invalid locale", () => {

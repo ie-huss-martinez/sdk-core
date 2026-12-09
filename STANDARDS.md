@@ -179,7 +179,7 @@ Programmatic control goes through a ref handle, such as `open(file)`, `export()`
   - trusted publishing with provenance;
   - `SECURITY.md` in every repository.
 
-## Platform ([ADR 0013](docs/adr/0013-browser-and-react-support.md), [ADR 0069](docs/adr/0069-react-native-entry-points.md))
+## Platform ([ADR 0013](docs/adr/0013-browser-and-react-support.md), [ADR 0069](docs/adr/0069-react-native-entry-points.md), [ADR 0070](docs/adr/0070-headless-tools-sdks.md))
 
 - **Browsers:** the last two major versions of Chrome, Edge, Firefox and Safari, on desktop and mobile. Builds target ES2022 and ship no polyfills.
 - **Feature detection:** missing platform features fail with `UNSUPPORTED_ENVIRONMENT`, naming the feature.

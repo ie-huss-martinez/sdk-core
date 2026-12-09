@@ -27,7 +27,9 @@ export interface TransformLinesOptions {
   /**
    * Sorts the lines in natural order, so `"item 2"` comes before `"item 10"`,
    * with the locale's collation: `"ascending"` or `"descending"`. The sort is
-   * stable: lines that compare equal keep their order. Unsorted by default.
+   * stable: lines that compare equal keep their order. Where the platform has
+   * no `Intl.Collator`, lines sort by UTF-16 code units, folded when
+   * `caseSensitive` is `false`. Unsorted by default.
    */
   readonly sort?: "ascending" | "descending";
   /**

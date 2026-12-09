@@ -82,7 +82,13 @@ describe("any text", () => {
       fc.property(fc.oneof(anyText, anyUnits), fc.constantFrom(...CASES), (text, to) => {
         const result = convertCase(text, to);
         expect(typeof result).toBe("string");
-        if (to === "snake" || to === "kebab" || to === "camel") {
+        if (
+          to === "camel" ||
+          to === "pascal" ||
+          to === "snake" ||
+          to === "kebab" ||
+          to === "constant"
+        ) {
           expect(breaks(result)).toBe(breaks(text));
         }
       }),
@@ -99,7 +105,13 @@ describe("any text", () => {
     fc.assert(
       fc.property(anyUnits, fc.constantFrom(...CASES), (text, to) => {
         const once = convertCase(text, to);
-        if (to === "upper" || to === "lower" || to === "snake" || to === "kebab") {
+        if (
+          to === "upper" ||
+          to === "lower" ||
+          to === "snake" ||
+          to === "kebab" ||
+          to === "constant"
+        ) {
           expect(convertCase(once, to)).toBe(once);
         }
       }),
@@ -127,6 +139,8 @@ describe("long and pathological text", () => {
     ["a quarter of a million terminators and spaces", ". ".repeat(n / 2)],
     ["a quarter of a million lone surrogates", "\ud800".repeat(n)],
     ["a quarter of a million combining marks on one letter", `a${"\u0301".repeat(n)}`],
+    ["a quarter of a million combining marks inside an acronym", `AA${"\u0301".repeat(n)}b`],
+    ["repeating capitals and apostrophes", "A'".repeat(n / 2)],
     ["sixty thousand zero-width joiners between emoji", "🚀\u200D".repeat(n / 4)],
     ["a quarter of a million capitals", "A".repeat(n)],
     ["alternating case", "aB".repeat(n / 2)],
