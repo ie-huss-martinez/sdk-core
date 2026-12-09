@@ -89,6 +89,7 @@ describe("readPackages", () => {
     expect([...real.keys()].sort()).toEqual([
       "ai-core",
       "audio-sdk",
+      "crypto-sdk",
       "image-sdk",
       "learn-sdk",
       "notes-sdk",
