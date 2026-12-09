@@ -529,6 +529,22 @@
       }
     },
     {
+      "name": "Reads zeros past the ninth digit of a second in ISO 8601",
+      "input": {
+        "text": "2023-11-14T22:13:20.1234567890Z"
+      },
+      "expected": {
+        "value": {
+          "readAs": "iso-8601",
+          "seconds": "1700000000.123456789",
+          "milliseconds": "1700000000123.456789",
+          "microseconds": "1700000000123456.789",
+          "nanoseconds": "1700000000123456789",
+          "iso": "2023-11-14T22:13:20.123456789Z"
+        }
+      }
+    },
+    {
       "name": "Fails on ten digits of a second in ISO 8601",
       "input": {
         "text": "2023-11-14T22:13:20.1234567891Z"

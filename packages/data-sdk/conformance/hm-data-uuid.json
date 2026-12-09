@@ -2,7 +2,7 @@
   "format": "hm-conformance",
   "version": 1,
   "subject": "hm-data-uuid",
-  "description": "parseUuid (docs in packages/data-sdk/README.md). input is the text; expected is { value } with the canonical UUID, its version, variant, special name and version 7 timestamp, or { failure } with the code, the reason and, for invalid-character, the position. Versions and variants were checked with Python's uuid module.",
+  "description": "parseUuid (docs in packages/data-sdk/README.md). input is the text; expected is { value } with the canonical UUID, its version, variant, special name and version 7 timestamp, or { failure } with the code, the reason and, for invalid-character and unclosed-brace, the position. Versions and variants were checked with Python's uuid module.",
   "cases": [
     {
       "name": "Reads RFC 9562's example of version 1",
@@ -309,10 +309,25 @@
       "expected": {
         "failure": {
           "code": "INVALID_UUID",
-          "reason": "invalid-character",
-          "offset": 36,
+          "reason": "unclosed-brace",
+          "offset": 37,
           "line": 1,
-          "column": 37
+          "column": 38
+        }
+      }
+    },
+    {
+      "name": "Fails at a bad digit before an unclosed brace",
+      "input": {
+        "text": "{g19108f7-52d1-4320-9bac-f847db4148a8"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UUID",
+          "reason": "invalid-character",
+          "offset": 1,
+          "line": 1,
+          "column": 2
         }
       }
     },

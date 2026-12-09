@@ -129,6 +129,29 @@
       }
     },
     {
+      "name": "Keeps a lone surrogate after an astral character",
+      "input": {
+        "utf16": [
+          34,
+          55357,
+          56960,
+          55296,
+          34
+        ]
+      },
+      "expected": {
+        "value": {
+          "utf16": [
+            34,
+            55357,
+            56960,
+            55296,
+            34
+          ]
+        }
+      }
+    },
+    {
       "name": "Fails on an empty text",
       "input": {
         "text": ""

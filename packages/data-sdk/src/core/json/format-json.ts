@@ -336,7 +336,7 @@ export function formatJson(
       }
       const unit = text.charCodeAt(index);
       if (unit === OPEN_ARRAY || unit === OPEN_OBJECT) {
-        if (stack.length >= maxDepth) {
+        if (stack.length + 1 > maxDepth) {
           return limitFailure(policy, "maxJsonDepth", stack.length + 1, { text, offset: index });
         }
         const isObject = unit === OPEN_OBJECT;

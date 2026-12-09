@@ -116,6 +116,12 @@ describe("formatJson", () => {
       maximum: 1000,
       actual: 1001,
     });
+    // A fractional maximum allows the levels up to it, and not the next.
+    expect(formatted("[]", { limits: { maxJsonDepth: 1.5 } })).toBe("[]");
+    expect(failure("[[]]", { limits: { maxJsonDepth: 1.5 } })).toMatchObject({
+      code: "JSON_TOO_DEEP",
+      offset: 1,
+    });
   });
 
   it("stops at maxOutputLength, reporting the whole length, but reports a syntax error first", () => {

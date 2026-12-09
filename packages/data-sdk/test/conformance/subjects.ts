@@ -55,7 +55,7 @@ const portableValue = (value: unknown): unknown => {
     return hex(value);
   }
   if (typeof value === "string" && hasLoneSurrogate(value)) {
-    return { utf16: Array.from(value, (_, index) => value.charCodeAt(index)) };
+    return { utf16: Array.from({ length: value.length }, (_, index) => value.charCodeAt(index)) };
   }
   return value;
 };

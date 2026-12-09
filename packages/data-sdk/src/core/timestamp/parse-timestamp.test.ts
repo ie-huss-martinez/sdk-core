@@ -116,5 +116,7 @@ describe("parseTimestamp", () => {
 
   it("throws for an unknown unit", () => {
     expect(() => parseTimestamp("1", { unit: "days" as never })).toThrow(RangeError);
+    expect(() => parseTimestamp("1", { unit: ["seconds"] as never })).toThrow(TypeError);
+    expect(() => parseTimestamp("1", { unit: "toString" as never })).toThrow(RangeError);
   });
 });

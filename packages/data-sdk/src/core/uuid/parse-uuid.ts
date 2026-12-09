@@ -91,8 +91,9 @@ const VARIANTS: readonly UuidVariant[] = [
  * may be wrapped in braces, `{…}`, as Microsoft writes GUIDs, or follow
  * `urn:uuid:`, in any case, as RFC 9562's URN does. Anything else fails with
  * `INVALID_UUID`: `invalid-character` at the first character that can't be
- * where it is, or `invalid-length` when there are too many or too few,
- * including none. Any version and variant is accepted, since each is a
+ * where it is, `invalid-length` when there are too many or too few,
+ * including none, or `unclosed-brace`, at the end, when a valid UUID opens
+ * a brace it doesn't close. Any version and variant is accepted, since each is a
  * valid UUID of its kind.
  *
  * Bounded work: a text longer than 64 characters, trimmed, is refused
@@ -121,16 +122,18 @@ export function parseUuid(text: string): DataResult<ParsedUuid, "INVALID_UUID"> 
   if (end - start > MAX_LENGTH) {
     return invalidLength();
   }
+  // An unclosed brace is reported only once the UUID in it is found valid,
+  // so that a bad digit is reported where it is.
+  let unclosedAt = -1;
   if (text.slice(start, start + PREFIX.length).toLowerCase() === PREFIX) {
     start += PREFIX.length;
   } else if (text.charCodeAt(start) === 0x7b) {
-    if (end - start < 2 || text.charCodeAt(end - 1) !== 0x7d) {
-      return end - start < 2
-        ? invalidLength()
-        : failAt("INVALID_UUID", "invalid-character" satisfies UuidReason, text, end - 1);
-    }
     start++;
-    end--;
+    if (end > start && text.charCodeAt(end - 1) === 0x7d) {
+      end--;
+    } else {
+      unclosedAt = end;
+    }
   }
   const length = end - start;
   if (length !== 32 && length !== 36) {
@@ -153,6 +156,9 @@ export function parseUuid(text: string): DataResult<ParsedUuid, "INVALID_UUID"> 
     if (!hyphen) {
       digits += String.fromCharCode(unit);
     }
+  }
+  if (unclosedAt >= 0) {
+    return failAt("INVALID_UUID", "unclosed-brace" satisfies UuidReason, text, unclosedAt);
   }
   digits = digits.toLowerCase();
   const uuid = `${digits.slice(0, 8)}-${digits.slice(8, 12)}-${digits.slice(12, 16)}-${digits.slice(16, 20)}-${digits.slice(20)}`;

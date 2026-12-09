@@ -98,14 +98,15 @@ const invalid = (reason: TimestampReason) =>
  *   from the number of digits before the point, leading zeros aside: up to
  *   11 is seconds, 12 to 14 milliseconds, 15 to 17 microseconds, and 18 or
  *   more nanoseconds. So a timestamp of any instant from
- *   1973-03-03T09:46:40Z to 5138-11-16T09:46:40Z, or from
+ *   1973-03-03T09:46:40Z up to, but not including, 5138-11-16T09:46:40Z, or from
  *   1966-10-31T14:13:20Z back to year 0, is read in its own unit; outside
  *   that, a time in milliseconds before 1973-03-03, say, reads as seconds:
  *   pass `unit` when the unit is known. Digits finer than a nanosecond must
  *   be zeros.
  * - **Anything else** is read as an ISO 8601 date-time in extended form:
  *   `YYYY-MM-DD`, then `T` (or `t` or a space), `hh:mm`, optionally `:ss`
- *   and a fraction of up to nine digits after `.` or `,`, and then `Z` or an
+ *   and a fraction after `.` or `,` whose digits past the ninth (finer than
+ *   a nanosecond) are zeros, and then `Z` or an
  *   offset from UTC, `±hh:mm`, `±hhmm` or `±hh`. A date alone means
  *   midnight UTC. A date and time without `Z` or an offset is refused with
  *   `missing-offset`, rather than read in the machine's time zone as
@@ -132,7 +133,8 @@ const invalid = (reason: TimestampReason) =>
  * @param text - A Unix timestamp or an ISO 8601 date-time.
  * @param options - The unit, when it mustn't be guessed.
  * @returns The instant in each form, or why the text isn't one.
- * @throws `RangeError` for an unknown `unit`.
+ * @throws `TypeError` for a `unit` that isn't a string, and `RangeError` for
+ * an unknown one.
  * @public
  */
 export function parseTimestamp(
@@ -140,6 +142,9 @@ export function parseTimestamp(
   options: ParseTimestampOptions = {},
 ): DataResult<ParsedTimestamp, "INVALID_TIMESTAMP"> {
   const unit = options.unit ?? "auto";
+  if (typeof unit !== "string") {
+    throw new TypeError(`unit must be a string, not ${typeof unit}.`);
+  }
   if (unit !== "auto" && !Object.hasOwn(EXPONENTS, unit)) {
     throw new RangeError(`Unknown unit ${JSON.stringify(unit)}.`);
   }

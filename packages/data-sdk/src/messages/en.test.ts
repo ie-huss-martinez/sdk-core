@@ -68,6 +68,7 @@ const TIMESTAMP_REASONS: Record<TimestampReason, true> = {
 const UUID_REASONS: Record<UuidReason, true> = {
   "invalid-character": true,
   "invalid-length": true,
+  "unclosed-brace": true,
 };
 
 describe("dataMessages", () => {

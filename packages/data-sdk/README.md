@@ -54,7 +54,7 @@ if (result.ok) {
 | `LONE_SURROGATE` | `encodeBase64`, `encodeUrlComponent`, `decodeUrlComponent` | The text holds half of a UTF-16 surrogate pair, which no encoding of Unicode can carry |
 | `INVALID_PERCENT_ENCODING` | `decodeUrlComponent` | A `%` without two hexadecimal digits after it |
 | `INVALID_TIMESTAMP` | `parseTimestamp` | Not a timestamp, or out of range; `reason` says which |
-| `INVALID_UUID` | `parseUuid` | Not a UUID; `reason` says why, and `position` where for a bad character |
+| `INVALID_UUID` | `parseUuid` | Not a UUID; `reason` says why, and `position` where for a bad character or an unclosed brace |
 | `OUTPUT_TOO_LARGE` | `formatJson`, `encodeBase64`, `encodeUrlComponent` | The result would pass `maxOutputLength` |
 
 ## JSON
@@ -127,8 +127,8 @@ parseTimestamp("86400000", { unit: "milliseconds" }); // 1970-01-02T00:00:00Z
 
 `parseTimestamp(text, options?)` reads a Unix timestamp or an ISO 8601 date-time, and returns the instant in every form. Nothing depends on the machine's time zone, locale or clock. White space at either end is ignored.
 
-- **A number** is a text that, after an optional `+` or `-`, has only digits and a decimal point, such as `1700000000` or `-1.5`. Exponents and digit separators aren't read. The unit is told from the number of digits before the point, leading zeros aside: up to 11 is seconds, 12 to 14 milliseconds, 15 to 17 microseconds, and 18 or more nanoseconds. So a timestamp of any instant from 1973-03-03T09:46:40Z to 5138-11-16T09:46:40Z, or from 1966-10-31T14:13:20Z back to year 0, is read in its own unit, whichever that is. Outside that span, a time in milliseconds before 1973-03-03, say, reads as seconds: pass `unit` (`"seconds"`, `"milliseconds"`, `"microseconds"` or `"nanoseconds"`) when the unit is known. `readAs` in the result says which was used. Digits finer than a nanosecond must be zeros.
-- **Anything else** is read as an ISO 8601 date-time in extended form: `YYYY-MM-DD`, then `T` (or `t` or a space), `hh:mm`, optionally `:ss` and a fraction of up to nine digits after `.` or `,`, and then `Z` or an offset from UTC, `±hh:mm`, `±hhmm` or `±hh`. A date alone means midnight UTC.
+- **A number** is a text that, after an optional `+` or `-`, has only digits and a decimal point, such as `1700000000` or `-1.5`. Exponents and digit separators aren't read. The unit is told from the number of digits before the point, leading zeros aside: up to 11 is seconds, 12 to 14 milliseconds, 15 to 17 microseconds, and 18 or more nanoseconds. So a timestamp of any instant from 1973-03-03T09:46:40Z up to, but not including, 5138-11-16T09:46:40Z, or from 1966-10-31T14:13:20Z back to year 0, is read in its own unit, whichever that is. Outside that span, a time in milliseconds before 1973-03-03, say, reads as seconds: pass `unit` (`"seconds"`, `"milliseconds"`, `"microseconds"` or `"nanoseconds"`) when the unit is known. `readAs` in the result says which was used. Digits finer than a nanosecond must be zeros.
+- **Anything else** is read as an ISO 8601 date-time in extended form: `YYYY-MM-DD`, then `T` (or `t` or a space), `hh:mm`, optionally `:ss` and a fraction after `.` or `,` whose digits past the ninth (finer than a nanosecond) must be zeros, and then `Z` or an offset from UTC, `±hh:mm`, `±hhmm` or `±hh`. A date alone means midnight UTC.
 - **A date and time without `Z` or an offset is refused,** with `missing-offset`, rather than read in the machine's time zone as `Date.parse` would. Leap seconds (`:60`), `24:00`, week and ordinal dates and years beyond four digits aren't read.
 - **The range is 0000-01-01T00:00:00Z to 9999-12-31T23:59:59.999999999Z,** the instants a four-digit year can write, in any form; anything outside is `out-of-range`.
 - **The result's Unix forms are exact decimal strings,** because nanoseconds since 1970 pass `Number.MAX_SAFE_INTEGER`: whole numbers have no point, and others only the digits they need, such as `"1700000000.5"`. `nanoseconds` is always whole. `iso` is in UTC with a `Z`, and a fraction of a second in groups of three digits only when it has one. Pass a form to `Number()`, `BigInt()` or `new Date()` as you need, and format it for people with `Intl.DateTimeFormat` in your own code.
@@ -146,7 +146,7 @@ parseUuid("017F22E2-79B0-7CC3-98C4-DC0C0C07398F");
 
 `parseUuid(text)` reads a UUID (RFC 9562), checks it, and says what it is. It only reads: making a UUID needs a secure random source, which is `@hussmartinez/crypto-sdk`'s ([ADR 0070](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0070-headless-tools-sdks.md)).
 
-- **What it reads:** 32 hexadecimal digits in either case, all together or as `8-4-4-4-12` with hyphens, optionally in braces (`{…}`, as Microsoft writes GUIDs) or after `urn:uuid:` in any case, with white space at either end ignored. Anything else is `INVALID_UUID`: `invalid-character` at the first character that can't be where it is, or `invalid-length`. A text longer than 64 characters, trimmed, is refused unread.
+- **What it reads:** 32 hexadecimal digits in either case, all together or as `8-4-4-4-12` with hyphens, optionally in braces (`{…}`, as Microsoft writes GUIDs) or after `urn:uuid:` in any case, with white space at either end ignored. Anything else is `INVALID_UUID`: `invalid-character` at the first character that can't be where it is, `invalid-length`, or `unclosed-brace`, at the end, when a valid UUID opens a brace it doesn't close. A text longer than 64 characters, trimmed, is refused unread.
 - **`uuid`** is the canonical form: lower case, with hyphens.
 - **`variant`** comes from the top bits of the 17th digit: `"ncs"` (`0`–`7`), `"rfc9562"` (`8`–`b`), `"microsoft"` (`c`–`d`) or `"future"` (`e`–`f`).
 - **`version`** is the 13th digit, from 0 to 15. It says how the UUID was made only for the `"rfc9562"` variant: 1 and 6 from a time and a node, 3 and 5 from a name's hash, 4 at random, 7 from a Unix time and random bits, 8 custom. Every version and variant is accepted, since each is a valid UUID of its kind.
@@ -178,7 +178,7 @@ Every input is treated as hostile ([ADR 0012](https://github.com/ie-huss-martine
 
 - **Nothing throws for any input text,** lone surrogates, controls and separators included. Invalid input is a failed result.
 - **Time is linear** in the input's length and the result's. No function uses recursion or a regular expression on its input: JSON nesting is tracked on a stack bounded by `maxJsonDepth`, and an ISO 8601 text longer than 64 characters is refused unread.
-- **Memory is linear** too, and every result is bounded by `maxOutputLength`.
+- **Memory is linear** too. The results of `formatJson`, `encodeBase64` and `encodeUrlComponent` are bounded by `maxOutputLength`; the decoders return nothing longer than their input, and `parseTimestamp` and `parseUuid` a fixed size.
 
 Property tests check every function against an independent implementation, `JSON.parse`, Node's `Buffer`, `TextDecoder`, `encodeURIComponent`, `Date` and fast-check's UUIDs, and against arbitrary strings; tests with a quarter of a million characters of pathological input, such as unclosed brackets, lone surrogates, percent signs or padding, check the time.
 

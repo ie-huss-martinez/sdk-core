@@ -99,8 +99,16 @@ describe("parseUuid", () => {
       offset: 8,
     });
     expect(reason("{919108f7-52d1-4320-9bac-f847db4148a8")).toEqual({
+      reason: "unclosed-brace",
+      offset: 37,
+    });
+    expect(reason("{g19108f7-52d1-4320-9bac-f847db4148a8")).toEqual({
       reason: "invalid-character",
-      offset: 36,
+      offset: 1,
+    });
+    expect(reason("{919108f7-52d1-4320-9bac-f847db4148a8 ")).toEqual({
+      reason: "unclosed-brace",
+      offset: 37,
     });
     expect(reason("919108f7-52d1-4320-9bac-f847db4148a8}")).toMatchObject({
       reason: "invalid-character",

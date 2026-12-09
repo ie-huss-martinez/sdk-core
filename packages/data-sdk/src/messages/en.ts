@@ -87,6 +87,8 @@ export const dataMessages = /* @__PURE__ */ (() =>
       "This isn't a UUID: there's a character a UUID can't have at line {line}, column {column}.",
     "errors.INVALID_UUID.invalid-length":
       "This isn't a UUID: it needs 32 hexadecimal digits, with or without hyphens, such as 123e4567-e89b-12d3-a456-426614174000.",
+    "errors.INVALID_UUID.unclosed-brace":
+      "This UUID opens a brace that it doesn't close: add a closing brace at line {line}, column {column}.",
     "errors.OUTPUT_TOO_LARGE":
       "The result would be {actual} characters long, which is over the limit of {maximum}.",
   }) satisfies Record<`errors.${DataErrorCode}`, MessageValue> &
