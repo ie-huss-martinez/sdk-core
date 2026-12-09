@@ -2,7 +2,7 @@
   "format": "hm-conformance",
   "version": 1,
   "subject": "hm-crypto-digest",
-  "description": "computeDigest (docs in packages/crypto-sdk/README.md). input is the message, as text (hashed as UTF-8), as bytes in hex, or as text repeated count times, and the algorithm, SHA-256 when it's left out; expected is the digest's algorithm, lower-case hex and padded Base64. The SHA-1 and SHA-2 cases are the known answers of FIPS 180-4's example values and RFC 6234 section 8.5; the others were computed with an independent implementation (OpenSSL).",
+  "description": "computeDigest (docs in packages/crypto-sdk/README.md). input is the message, as text (hashed as UTF-8), as UTF-16 code units (for text with lone surrogates, which JSON parsers may refuse, RFC 8259 section 8.2), as bytes in hex, or as text repeated count times, and the algorithm, SHA-256 when it's left out; expected is the digest's algorithm, lower-case hex and padded Base64. The SHA-1 and SHA-2 cases are the known answers of FIPS 180-4's example values and RFC 6234 section 8.5; the others were computed with an independent implementation (OpenSSL).",
   "cases": [
     {
       "name": "SHA-1: \"abc\" (FIPS 180-4 example values (NIST CSRC) and RFC 6234 section 8.5 TEST1)",
@@ -294,7 +294,11 @@
     {
       "name": "Text: a lone high surrogate is hashed as U+FFFD, EF BF BD",
       "input": {
-        "text": "a\ud800b",
+        "utf16": [
+          97,
+          55296,
+          98
+        ],
         "algorithm": "SHA-256"
       },
       "expected": {
@@ -306,7 +310,9 @@
     {
       "name": "Text: a lone low surrogate is hashed as U+FFFD, EF BF BD",
       "input": {
-        "text": "\udc00",
+        "utf16": [
+          56320
+        ],
         "algorithm": "SHA-256"
       },
       "expected": {
@@ -318,7 +324,10 @@
     {
       "name": "Text: a low surrogate before a high one is two U+FFFD",
       "input": {
-        "text": "\udc00\ud800",
+        "utf16": [
+          56320,
+          55296
+        ],
         "algorithm": "SHA-1"
       },
       "expected": {

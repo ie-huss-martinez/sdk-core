@@ -3,7 +3,9 @@ import type { CryptoErrorCode } from "../core/errors/crypto-error.js";
 
 /**
  * The crypto SDK's English message catalogue: sdk-core's messages, with
- * text for `UNSUPPORTED_ENVIRONMENT` that says what usually causes it here.
+ * text for `UNSUPPORTED_ENVIRONMENT` that fits every platform the package
+ * runs on, and says what usually causes it in a browser: a page that isn't
+ * served over HTTPS.
  * Pass it to `createMessages` from `@hussmartinez/sdk-core`, with the host's
  * locale and overrides, and show `messages.error(error)` for a
  * {@link CryptoError}, never its `message` (sdk-core ADR 0019).
@@ -12,7 +14,7 @@ import type { CryptoErrorCode } from "../core/errors/crypto-error.js";
  * ```ts
  * const messages = createMessages(cryptoMessages, { locale: "en" });
  * messages.error(error);
- * // "This browser can't make secure random values or hashes here. …"
+ * // "This device can't make secure random values or hashes here. …"
  * ```
  *
  * @public
@@ -29,6 +31,6 @@ function cryptoCatalogue() {
   return defineMessages({
     ...sdkCoreMessages,
     "errors.UNSUPPORTED_ENVIRONMENT":
-      "This browser can't make secure random values or hashes here. Open the page over HTTPS, or update your browser.",
+      "This device can't make secure random values or hashes here. In a browser, open the page over HTTPS, or update the browser.",
   }) satisfies Record<`errors.${CryptoErrorCode}`, MessageValue>;
 }

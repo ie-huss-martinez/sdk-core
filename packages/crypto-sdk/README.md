@@ -104,7 +104,7 @@ generatePassword({ length: 16, avoidLookAlikes: true });
 |---|---|---|
 | `length` | `20` | From `MIN_PASSWORD_LENGTH`, 4, to `MAX_PASSWORD_LENGTH`, 1,024 |
 | `characterSets` | All four | Any of `"lowercase"` (`a` to `z`), `"uppercase"` (`A` to `Z`), `"digits"` (`0` to `9`) and `"symbols"` (the 32 printable ASCII characters that are neither letters nor digits, without the space), each at most once |
-| `avoidLookAlikes` | `false` | Leave out `I`, `l`, `1`, `|`, `O`, `0`, `o`, the grave accent and the apostrophe |
+| `avoidLookAlikes` | `false` | Leave out `I`, `l`, `1`, `\|`, `O`, `0`, `o`, the grave accent and the apostrophe |
 | `requireEachSet` | `true` | At least one character of each chosen set |
 | `random` | The platform's | A [random source](#random-sources-and-clocks) |
 
@@ -187,7 +187,7 @@ Property tests with arbitrary values and tests with hundreds of thousands of cha
 
 | File | Subject | Input | Expected |
 |---|---|---|---|
-| `hm-crypto-digest.json` | `computeDigest` | `{ text }`, `{ hex }` or `{ repeat: { text, count } }`, and `algorithm` | `{ algorithm, hex, base64 }` |
+| `hm-crypto-digest.json` | `computeDigest` | `{ text }`, `{ utf16 }` (code units, for text with lone surrogates, which JSON parsers may refuse), `{ hex }` or `{ repeat: { text, count } }`, and `algorithm` | `{ algorithm, hex, base64 }` |
 | `hm-crypto-compare.json` | `compareDigest` | `{ digest: { algorithm, hex }, expected }` | The comparison |
 | `hm-crypto-uuid.json` | `generateUuids` | `{ count, options, random, clock? }`, the random bytes in hex and the clock's readings | The UUIDs |
 | `hm-crypto-password.json` | `generatePassword` | `{ options, random }`, the random bytes in hex | `{ password, entropyBits }` |

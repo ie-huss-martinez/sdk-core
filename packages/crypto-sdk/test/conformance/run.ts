@@ -20,6 +20,11 @@ import { byteSource, listClock } from "../sources.js";
 
 export interface DigestInput {
   readonly text?: string;
+  /**
+   * Text as UTF-16 code units, for text with lone surrogates: JSON parsers
+   * may refuse them as escapes (RFC 8259 section 8.2), and Vite's does.
+   */
+  readonly utf16?: readonly number[];
   readonly hex?: string;
   readonly repeat?: { readonly text: string; readonly count: number };
   readonly algorithm?: DigestAlgorithm;
@@ -27,11 +32,13 @@ export interface DigestInput {
 
 export async function runDigest(input: DigestInput): Promise<unknown> {
   const message =
-    input.hex === undefined
-      ? input.repeat === undefined
-        ? (input.text as string)
-        : input.repeat.text.repeat(input.repeat.count)
-      : fromHex(input.hex);
+    input.hex !== undefined
+      ? fromHex(input.hex)
+      : input.utf16 !== undefined
+        ? String.fromCharCode(...input.utf16)
+        : input.repeat !== undefined
+          ? input.repeat.text.repeat(input.repeat.count)
+          : (input.text as string);
   const options = input.algorithm === undefined ? {} : { algorithm: input.algorithm };
   const { algorithm, hex, base64 } = await computeDigest(message, options);
   return { algorithm, hex, base64 };

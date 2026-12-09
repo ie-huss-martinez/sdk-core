@@ -11,7 +11,7 @@ describe("cryptoMessages", () => {
   it("says what usually causes UNSUPPORTED_ENVIRONMENT here", () => {
     const messages = createMessages(cryptoMessages, { locale: "en" });
     expect(messages.error(unsupported("crypto.subtle.digest", "No Web Crypto."))).toBe(
-      "This browser can't make secure random values or hashes here. Open the page over HTTPS, or update your browser.",
+      "This device can't make secure random values or hashes here. In a browser, open the page over HTTPS, or update the browser.",
     );
   });
 });

@@ -33,7 +33,7 @@ export type CryptoErrorCode = SdkCoreErrorCode;
 
 // @public
 export const cryptoMessages: {
-    readonly "errors.UNSUPPORTED_ENVIRONMENT": "This browser can't make secure random values or hashes here. Open the page over HTTPS, or update your browser.";
+    readonly "errors.UNSUPPORTED_ENVIRONMENT": "This device can't make secure random values or hashes here. In a browser, open the page over HTTPS, or update the browser.";
     readonly "errors.UNKNOWN": "Something went wrong. Please try again.";
     readonly "errors.ABORTED": "The operation was cancelled.";
     readonly "errors.TIMEOUT": "The operation took too long and was stopped.";
