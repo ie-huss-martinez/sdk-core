@@ -2,6 +2,17 @@
 
 [ADR 0005](../adr/0005-accessible-exercise-types.md) asks for a manual pass with screen readers before the first release that ships the player's components, and again for each new exercise type. No automated test can hear an announcement, so this is a script for a person to follow. Record the result in the release's pull request: the screen reader, browser and operating system with their versions, and anything that didn't match.
 
+## What the automated runs cover
+
+The [Screen readers workflow](../../../../.github/workflows/screen-readers.yml) plays part of this pass weekly, with NVDA in real Chrome and Firefox and VoiceOver in real Safari, and saves what's said ([sdk-core ADR 0066](../../../../docs/adr/0066-real-screen-readers-on-a-schedule.md)):
+
+- **`learn`:** the multiple-choice table as far as the check, with the shortcut.
+- **`learn-check`:** the same exercise checked from the toolbar: the toolbar, Check with its shortcut, and the result.
+
+NVDA's steps fail the run when a name, role, state or announcement isn't said. VoiceOver's are reported. Two differences are known and marked: NVDA doesn't say a question's prompt ([#217](https://github.com/ie-huss-martinez/sdk-core/issues/217)), and VoiceOver doesn't say a check's result ([#269](https://github.com/ie-huss-martinez/sdk-core/issues/269)).
+
+The rest of this pass is still a person's: gap fill, word order, what follows a check, the Next.js example, and above all the voice. The runs read the screen reader's text, so they can't tell whether Thai is said in a Thai voice.
+
 ## Setting up
 
 Build the package and the examples, then serve the Vite example:
@@ -41,7 +52,7 @@ Wording varies between screen readers: "pressed", "selected" or "toggle button, 
 | Press → and ←, then Home and End | Each choice in turn, and focus stays inside the group. One Tab leaves the group. |
 | Press Enter on "to eat" | "pressed" or "selected". |
 | Tab to the second question, choose "rice" with Space | "Choices for question 2", น้ำ in Thai, then "rice, pressed". |
-| Press Control+Enter (⌘Enter on a Mac) | Without moving focus: "1 of 2 right". Focus stays on "rice". |
+| Press Control+Enter (⌘Enter on a Mac) | Without moving focus: "1 of 2 right". Focus stays on "rice". With VoiceOver, note whether it's said at all ([#269](https://github.com/ie-huss-martinez/sdk-core/issues/269)): the automated runs hear nothing. |
 | Read on through the questions | "Correct", with the explanation; "Not quite. Right answer: water". The choices are now dimmed or unavailable, and still focusable. |
 | Tab to Next and press Enter | Focus moves to the heading "At the market", which is read. |
 

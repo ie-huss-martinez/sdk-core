@@ -18,6 +18,9 @@
  *   component, keeps the step from being judged on a pairing, with the
  *   runner's issue: the step is reported there and never fails the run. A
  *   component's bug is a known failure instead, which must keep failing.
+ * @property {Convention[]} [conventions] Where a screen reader, by its own
+ *   convention, leaves a fragment unsaid that the others say, such as
+ *   VoiceOver, which names a toggle's state only when it's pressed.
  * @property {string[]} [only] The pairings the step runs on, for a key one
  *   screen reader needs and another doesn't, such as NVDA's first Tab
  *   going past the page's first control. Without it, the step runs on all.
@@ -35,6 +38,43 @@
  *   from being said, as the step's `expect` writes them. Any other fragment
  *   missing still fails the step. Without it, the bug covers the whole step.
  */
+
+/**
+ * A screen reader's own way of saying, or not saying, something: not a bug
+ * in a component, and not expected to change. Each one is recorded in ADR
+ * 0066 with the run that showed it.
+ *
+ * @typedef {object} Convention
+ * @property {string[]} on Pairings, such as "voiceover-safari".
+ * @property {string[]} unsaid The step's fragments this reader doesn't say,
+ *   as the step's `expect` writes them. For alternatives, any one of them.
+ * @property {string[]} [never] What it must then not say either, so the
+ *   step still tells the state from its opposite: for an unpressed toggle,
+ *   "pressed" and "selected".
+ * @property {string[]} [item] What the item under the reader's cursor must
+ *   say instead, where the reader keeps a change to itself: VoiceOver's item
+ *   text, which follows focus.
+ * @property {string} why The convention, in a sentence.
+ */
+
+/**
+ * What a step expects on a pairing, by that screen reader's conventions.
+ *
+ * @param {Step} step
+ * @param {string} pairing Such as "voiceover-safari".
+ * @returns {{ expect: Array<string | string[]>, never: string[], item: string[] }}
+ */
+export function expectedOn(step, pairing) {
+  const conventions = (step.conventions ?? []).filter((entry) => entry.on.includes(pairing));
+  const unsaid = new Set(conventions.flatMap((entry) => entry.unsaid));
+  return {
+    expect: step.expect.filter(
+      (fragment) => !(Array.isArray(fragment) ? fragment : [fragment]).some((f) => unsaid.has(f)),
+    ),
+    never: conventions.flatMap((entry) => entry.never ?? []),
+    item: conventions.flatMap((entry) => entry.item ?? []),
+  };
+}
 
 /**
  * What a step's result means for a pairing.
@@ -125,6 +165,56 @@ export function missingFragments(said, fragments) {
     .map((fragment) => (Array.isArray(fragment) ? fragment : [fragment]))
     .filter((options) => !options.some((option) => wasSaid(heard, option)))
     .map((options) => options.join(" or "));
+}
+
+/**
+ * The fragments that were said and mustn't be, each reported as `not "…"`.
+ *
+ * @param {string[]} said The phrases spoken during the step.
+ * @param {string[]} never
+ * @returns {string[]}
+ */
+export function saidAnyway(said, never) {
+  const heard = normalize(said.join(" "));
+  return never
+    .filter((fragment) => wasSaid(heard, fragment))
+    .map((fragment) => `not "${fragment}"`);
+}
+
+/**
+ * What's new in one of VoiceOver's captured entries.
+ *
+ * Guidepup reads VoiceOver's last phrase for about two seconds after a
+ * command, and logs one entry for it: the phrases it saw, joined with ". ".
+ * When VoiceOver says nothing new, the last phrase is still the one before,
+ * and guidepup logs that again. So an entry that only repeats the end of the
+ * entry before it is silence, not speech, and an entry that starts with it
+ * holds something new after it. A screen reader that really says the same
+ * phrase twice running can't be told from one that's silent; no step here
+ * depends on that.
+ *
+ * @param {string} entry A captured entry.
+ * @param {string | undefined} previous The entry captured before it.
+ * @returns {string} What VoiceOver said that it hadn't just said, or "".
+ */
+export function newSpeech(entry, previous) {
+  if (!previous) {
+    return entry;
+  }
+  // The phrase before may be the whole entry, or its last phrase or phrases.
+  const tails = [previous];
+  for (let at = previous.indexOf(". "); at !== -1; at = previous.indexOf(". ", at + 2)) {
+    tails.push(previous.slice(at + 2));
+  }
+  for (const tail of tails) {
+    if (entry === tail) {
+      return "";
+    }
+    if (entry.startsWith(`${tail}. `)) {
+      return entry.slice(tail.length + 2);
+    }
+  }
+  return entry;
 }
 
 /**

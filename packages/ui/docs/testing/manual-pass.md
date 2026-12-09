@@ -1,70 +1,79 @@
 # Manual pass: ReorderableList and Timeline
 
-[ADR 0009](../adr/0009-reorderable-list.md) (`ReorderableList`) and [ADR 0011](../adr/0011-timeline.md) (`Timeline`) stay Proposed until two checks that no automated test can make:
+Most of this pass is now run by machines. What's left here is what they can't judge, and it takes a person about ten minutes.
 
-- **Alt with an arrow key in real browsers.** Chrome and Firefox on Windows and Linux use Alt+← and Alt+→ for Back and Forward. The automated browsers have no Back button, so the tests can only show that the key's default is prevented, not that a real browser stays on the page.
-- **A screen-reader pass.** Nobody has heard these components yet. The design assumes a screen reader passes the arrow keys through to a `grid` and a `listbox` without being told to, and that a timeline with lanes makes sense spoken.
+[ADR 0009](../adr/0009-reorderable-list.md) (`ReorderableList`) and [ADR 0011](../adr/0011-timeline.md) (`Timeline`) were accepted on 2026-11-29 on the automated runs' evidence. This pass no longer decides their status. Do it before a release that changes either component's keys, roles, names or announcements, and whenever a run's transcript reads oddly.
 
-**Some of it is automated.** The catalogue's `screen-reader` tests play part 1's moves and part 2's list and lanes tables with a virtual screen reader, and check what it says after each step ([sdk-core ADR 0065](../../../../docs/adr/0065-screen-reader-tests-with-a-virtual-screen-reader.md)). They hear what focus lands on and what's announced. They can't hear what only a real screen reader does: the containers focus enters, a control's changing state, and whether NVDA switches to focus mode. Those are what this pass is still for. The tests also confirm the question in the lanes table: a clip's place is said twice.
+## What the automated runs cover
 
-This is a script for a person. It takes about 20 minutes: 5 for the keys, 5 for each NVDA browser and 5 for VoiceOver. Each step has a pass condition. Record what you find as described at the end, and the records are then amended and accepted in one pull request.
+Two sets of tests play the steps this pass used to script, and check what's said after each:
 
-## Setting up
+- **A virtual screen reader, on every pull request** ([sdk-core ADR 0065](../../../../docs/adr/0065-screen-reader-tests-with-a-virtual-screen-reader.md)): the catalogue's `screen-reader` tests, on Chromium, Firefox and WebKit.
+- **Real screen readers, weekly and on request** ([sdk-core ADR 0066](../../../../docs/adr/0066-real-screen-readers-on-a-schedule.md)): the [Screen readers workflow](../../../../.github/workflows/screen-readers.yml), with NVDA in real Chrome and Firefox on Windows, and VoiceOver in real Safari on macOS. Every run saves a transcript per script, with what was said at each step. Its scripts are in [`.github/screen-readers/scripts`](../../../../.github/screen-readers/scripts).
 
-On the machine you test on, with Node 24 or later:
-
-```sh
-pnpm install
-pnpm build
-pnpm --filter @hussmartinez/ui-catalogue dev
-```
-
-To test from another machine, add `--host 0.0.0.0` to the last command and use this machine's address instead of `localhost`.
-
-**Open the stories on their own, not inside Storybook.** Storybook's interface uses Alt with the arrow keys to switch stories, and it would hide what the component does. Use these addresses:
-
-| Story | Address |
+| What this pass used to ask | Where it's checked now |
 |---|---|
-| List | <http://localhost:6006/iframe.html?id=components-reorderablelist--default&viewMode=story> |
-| Moving clips | <http://localhost:6006/iframe.html?id=components-timeline--moving-clips&viewMode=story> |
-| Lanes | <http://localhost:6006/iframe.html?id=components-timeline--lanes&viewMode=story> |
+| The list: Tab into the grid, the arrow keys, Ctrl with an arrow, a row's control and its state, Alt+↑ and Alt+↓ with their announcements, Delete, and the buttons naming their keys | `list` and `list-controls`: asserted with NVDA in Chrome and Firefox, reported with VoiceOver |
+| The lanes: the region, the playhead and its value, a lane's toolbar, Mute's state, the gain, the clips with their place, ↑ and ↓ between lanes with the lane's name and state, and Space on a selected clip | `lanes`: asserted with NVDA in Chrome and Firefox, reported with VoiceOver |
+| Moving clips: Alt+←, Alt+→, Alt+↓ and Alt+↑ move the clip, and focus stays on it | `moving-clips`: asserted with NVDA in Chrome, reported with VoiceOver. With NVDA in Firefox it's reported and not judged, until [#213](https://github.com/ie-huss-martinez/sdk-core/issues/213) |
+| Alt+← and Alt+→ don't go Back or Forward | `moving-clips` in Chrome: the story has a page on each side in its history, and a step fails if the tab leaves the story. Firefox is below |
+| NVDA switches to focus mode by itself in the grid, the toolbar and the clips | Every NVDA step above: the keys reach the component with NVDA's default settings, or the step fails |
 
-Reload the page before each part so the story starts in its first state. Use the keyboard only.
+Known differences are marked in the scripts with their issues, and fail the run if they stop failing: a row focused without selecting it isn't read as unselected ([#208](https://github.com/ie-huss-martinez/sdk-core/issues/208)), and VoiceOver says no row's selection at all, which is the same issue.
 
-## Part 1: Alt and the arrow keys (Chrome, then Firefox, on Windows or Linux)
+## What still needs a person
 
-No screen reader for this part. Give each story some history in both directions first, so Back and Forward would leave the page if the component didn't stop them. In one tab:
+The runs compare words. They can't tell whether the words are clear, in what voice they're said, or what a page is like to read.
 
-1. open any other page, such as <http://localhost:6006/>;
-2. open the story's address;
-3. open another page;
-4. press Back once, to return to the story.
+### 1. Read a transcript (2 minutes)
 
-Then zoom the page to 400% with Ctrl and +, so it can scroll.
+Open the latest run of the Screen readers workflow, and read the `list` and `lanes` tables on its summary page for each reader, as sentences.
 
-**Moving clips.** The first state has two lanes, voice and music. voice-2 is selected.
+| Ask yourself | Note |
+|---|---|
+| Would someone who can't see the page know where they are after each step, and what just happened? | Anything said twice, in a confusing order, or missing a word that would help. |
+| Is anything long enough to be tiring on the tenth hearing? | NVDA names the region, the group, the toolbar and the control on each move between lanes. |
+| With VoiceOver, pressing a row's control or a choice says nothing: the new state is only there when the item is read again. Is that enough? | It's VoiceOver's own way with every toggle on the web ([sdk-core ADR 0066](../../../../docs/adr/0066-real-screen-readers-on-a-schedule.md)). Say if a component should announce the change itself. |
+
+### 2. Reading the timeline as a page, with NVDA (3 minutes)
+
+The runs stay in focus mode. Browse mode, where NVDA reads the structure like a document, is a person's to judge.
+
+Serve the catalogue (`pnpm install`, `pnpm build`, then `pnpm --filter @hussmartinez/ui-catalogue dev`), and open the Lanes story on its own, not inside Storybook: <http://localhost:6006/iframe.html?id=components-timeline--lanes&viewMode=story>. Start NVDA, then Firefox or Chrome.
 
 | Do | Pass if |
 |---|---|
-| Press Tab until voice-2 has focus. Press Alt+← three times. | voice-2 moves earlier each time. The address and the page stay the same. |
-| Press Alt+→ three times. | voice-2 moves later each time. The address and the page stay the same. |
+| Tab into the clips. Press Insert+Space, then ↓ and ↑ a few times. | The lanes, their headers and their clips read as a page whose structure makes sense. Note anything read twice or out of order. Insert+Space again goes back to focus mode. |
+
+### 3. Alt and the arrow keys in Firefox, and scrolling (5 minutes)
+
+Chrome's Back and Forward are checked by the runs. Firefox's aren't: the runs open it through the system, with no history to go back to. Scrolling at high zoom isn't checked in any browser.
+
+No screen reader for this part. In Firefox on Windows or Linux, give the story history in both directions: open any other page, then <http://localhost:6006/iframe.html?id=components-timeline--moving-clips&viewMode=story>, then another page, and press Back once to return to the story.
+
+| Do | Pass if |
+|---|---|
+| Press Tab until voice-2 has focus. Press Alt+← three times, then Alt+→ three times. | voice-2 moves each time. The address and the page stay the same. |
 | Press ← to focus voice-1. Hold Alt and press ← until it stops moving, then twice more. | voice-1 stops at the start of the track. The page stays, including on the presses that move nothing. |
-| Focus voice-2. Press Alt+↓. | voice-2 moves to the music lane and keeps focus. The page doesn't scroll. |
-| Press Alt+↓ again. | voice-2 stays, because there's no lane below. The page doesn't scroll. |
-| Press Alt+↑ twice. | voice-2 moves back to the voice lane, then stays. The page doesn't scroll. |
 
-**List.** Photo is selected.
+Then, in Firefox and in Chrome, zoom the page to 400% with Ctrl and +, so it can scroll:
 
 | Do | Pass if |
 |---|---|
-| Tab into the list. Press Alt+↑ until Photo is first, then twice more. | Photo moves up, then stays. The page doesn't scroll, and the address doesn't change. |
-| Press Alt+↓ until Photo is last, then twice more. | Photo moves down, then stays. The page doesn't scroll. |
+| In the Moving clips story, focus voice-2 and press Alt+↓ twice, then Alt+↑ twice. | The clip changes lane, then stays. The page doesn't scroll. |
+| In the List story (`components-reorderablelist--default`), Tab into the list. Press Alt+↑ until Photo is first, then twice more, and the same with Alt+↓. | Photo moves, then stays. The page doesn't scroll. |
 
-Fail if anything goes back or forward, the page scrolls, or a key does nothing on the component. Note which browser, story and key.
+In Safari on macOS, with the page at 400% (⌘+): Option+↑ and Option+↓ on a clip or a row must not scroll the page.
 
-## Part 2: NVDA, with Firefox and then with Chrome (Windows)
+### 4. The voice
 
-Start NVDA, then the browser. Don't switch modes yourself unless a step says to: whether NVDA switches to focus mode by itself is part of the check. Wording varies between screen readers, so "selected", "checked" and "pressed" all count. What matters is the meaning in the middle column.
+The runs read text, not sound. Where a component speaks another language, such as learn-sdk's Thai prompts, only a person can tell whether it's said in that language's voice. That's in [learn-sdk's pass](../../../learn-sdk/docs/testing/screen-reader-pass.md).
+
+## The steps the runs play
+
+For reference, and for doing a step by hand when a run reads oddly. These are this pass's tables as a person once followed them, and they're what the scripts and the catalogue's `screen-reader` tests mean by "the manual pass's list table", "lanes table" and "moving-clips table". The scripts are the current word: a step that changes, changes there.
+
+Open the stories on their own, as in part 2, at `components-reorderablelist--default`, `components-timeline--lanes` and `components-timeline--moving-clips`. With NVDA, don't switch modes yourself: whether it goes to focus mode by itself is part of each step. With VoiceOver in Safari, turn on Safari › Settings › Advanced › "Press Tab to highlight each item on a webpage", keep Quick Nav off, and use Tab and the arrow keys, not the VoiceOver cursor; Alt is Option, Ctrl is ⌘, and Delete is the key other keyboards call Backspace. Wording varies between screen readers, so "selected", "checked" and "pressed" all count, and VoiceOver's own ways are in [sdk-core ADR 0066](../../../../docs/adr/0066-real-screen-readers-on-a-schedule.md).
 
 **List.**
 
@@ -103,26 +112,12 @@ Start NVDA, then the browser. Don't switch modes yourself unless a step says to:
 | Press Alt+←. | Possibly "voice-2, from 3.83 seconds". | The clip moves, and focus stays on it. **This story doesn't announce moves itself,** so silence isn't a failure, but note it, because the SDKs announce in their own words. |
 | Press Alt+↓. | Possibly the music lane's name. | The clip moves to the music lane, and focus stays on it. |
 
-Then do the three tables again with Chrome.
-
-## Part 3: VoiceOver with Safari (macOS)
-
-Turn on Safari › Settings › Advanced › "Press Tab to highlight each item on a webpage", or Tab skips the buttons. Turn VoiceOver on with ⌘F5. Use Tab and the arrow keys as below, not the VoiceOver cursor (Control+Option with the arrow keys). Quick Nav must be off, or VoiceOver keeps the arrow keys for itself; press ← and → together to turn it off. Alt is Option, Ctrl is ⌘, and Delete is the Delete key, which other keyboards call Backspace.
-
-Do the **List** and **Lanes** tables from Part 2, without the browse-mode step, which is NVDA's. VoiceOver has no browse mode, so the keys should reach the components without any switching.
-
-Then check what's Safari's own. With the page zoomed to 400% (⌘+), Option+↑ and Option+↓ on a clip or a row must not scroll the page.
-
-## Doing learn-sdk's pass in the same session
-
-learn-sdk's player needs its own pass, which is due because 0.2.1 has shipped it ([its script](https://github.com/ie-huss-martinez/learn-sdk/blob/main/docs/testing/screen-reader-pass.md)). It fits the same session: it uses the same readers and browsers, VoiceOver with Safari and NVDA with Firefox or Chrome. Its example runs on port 4340, and the catalogue runs on 6006, so both can be served together. Do this pass first, then learn-sdk's for each reader while it's running. Its pass needs a Thai voice installed, and its results go in learn-sdk's release pull request, not here.
-
 ## Recording the result
 
-For each part, write down:
+Open an issue in this repository for anything that fails or confuses, with:
 
 - the operating system, browser and screen reader, with versions;
-- for each table, "as expected", or the step and what happened instead;
-- anything confusing, even where it passed.
+- the story, the step and what happened instead;
+- for part 1, the run's address and the step's row.
 
-Send it to whoever writes the pull request that accepts the records. That pull request amends ADR 0009 and ADR 0011 with what was found and changes their status to Accepted, or opens an issue for each failure and leaves them Proposed.
+If the fix changes what's said, the scripts' expected fragments change in the same pull request, and the workflow runs on it.

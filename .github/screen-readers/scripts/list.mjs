@@ -1,4 +1,6 @@
 // ui's manual pass, the List story: part 2's list table.
+import { changeIsSilent, VOICEOVER } from "../conventions.mjs";
+
 /** NVDA in both browsers: where its default browse mode diverges (see the issues). */
 const NVDA = ["nvda-chrome", "nvda-firefox"];
 const known = (issue, on = NVDA) => [
@@ -20,18 +22,33 @@ export default {
     { does: "Press ↑.", keys: ["ArrowUp"], expect: ["Photo"] },
     { does: "Press ↑ again.", keys: ["ArrowUp"], expect: ["Title"] },
     {
-      does: "Press Ctrl+↓.",
-      keys: ["Control+ArrowDown"],
+      // ⌘↓ on a Mac, as the manual pass says: there Control+↓ is the
+      // system's own, for an application's windows, and took focus out of
+      // the page in one run of three.
+      does: "Press Ctrl+↓, ⌘↓ on a Mac.",
+      keys: ["Mod+ArrowDown"],
       expect: ["Photo", "not selected"],
-      knownFailures: known(208),
+      // VoiceOver says no row's selection, selected or not, nor has its
+      // item any: the same bug, heard another way.
+      knownFailures: known(208, [...NVDA, ...VOICEOVER]),
     },
     {
       does: "Press →.",
       keys: ["ArrowRight"],
       expect: ["Show Photo", ["pressed", "selected"]],
     },
-    { does: "Press Space.", keys: ["Space"], expect: ["not pressed"] },
-    { does: "Press Space again.", keys: ["Space"], expect: [["pressed", "selected"]] },
+    {
+      does: "Press Space.",
+      keys: ["Space"],
+      expect: ["not pressed"],
+      conventions: [changeIsSilent(["not pressed"], "not pressed")],
+    },
+    {
+      does: "Press Space again.",
+      keys: ["Space"],
+      expect: [["pressed", "selected"]],
+      conventions: [changeIsSilent(["pressed", "selected"], "pressed")],
+    },
     { does: "Press ←.", keys: ["ArrowLeft"], expect: ["Photo"] },
     {
       does: "Press ↓ to Shape.",
