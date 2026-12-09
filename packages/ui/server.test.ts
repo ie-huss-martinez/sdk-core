@@ -108,6 +108,23 @@ describe("the built package on a server", () => {
       TextField: { label: "File name", defaultValue: "report" },
       TextArea: { label: "Caption", defaultValue: "One\nTwo" },
       SearchField: { label: "Search guides", defaultValue: "cors", end: "3 results" },
+      Select: {
+        label: "Page size",
+        size: "small",
+        defaultValue: "a4",
+        children: [
+          createElement("option", { key: "a4", value: "a4" }, "A4"),
+          createElement("option", { key: "letter", value: "letter" }, "Letter"),
+        ],
+      },
+      Switch: { label: "Snap to grid", description: "Moves to the grid", defaultChecked: true },
+      Checkbox: { label: "Select all", description: "Every page", indeterminate: true },
+      CheckboxGroup: {
+        label: "Notify me by",
+        description: "Choose at least one",
+        error: "Choose a channel",
+        children: createElement(component("Checkbox"), { label: "Email" }),
+      },
       ReorderableList: {
         label: "Layers",
         selectedId: "title",
