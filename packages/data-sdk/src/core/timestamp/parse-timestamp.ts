@@ -90,7 +90,8 @@ const invalid = (reason: TimestampReason) =>
  * those forms. The result never depends on the machine's time zone, locale
  * or clock.
  *
- * White space at either end is ignored. Then:
+ * ASCII white space at either end is ignored (no other, such as U+00A0).
+ * Then:
  *
  * - **A number** is a text that, after an optional `+` or `-`, has only
  *   digits and a decimal point, such as `1700000000` or `-1.5`; exponents

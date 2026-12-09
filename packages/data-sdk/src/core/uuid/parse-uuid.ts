@@ -86,7 +86,8 @@ const VARIANTS: readonly UuidVariant[] = [
  * reads; making a UUID takes a secure random source, which is
  * `@hussmartinez/crypto-sdk`'s (sdk-core ADR 0070).
  *
- * White space at either end is ignored. The UUID is 32 hexadecimal digits,
+ * ASCII white space at either end is ignored (no other, such as U+00A0).
+ * The UUID is 32 hexadecimal digits,
  * in either case, either all together or as `8-4-4-4-12` with hyphens, and
  * may be wrapped in braces, `{…}`, as Microsoft writes GUIDs, or follow
  * `urn:uuid:`, in any case, as RFC 9562's URN does. Anything else fails with

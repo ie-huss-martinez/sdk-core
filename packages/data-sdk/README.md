@@ -90,7 +90,7 @@ The alphabets are RFC 4648's, named as `Uint8Array.prototype.toBase64` names the
 
 - **`encodeBase64(input, options?)`** takes bytes, or a text, which it encodes as UTF-8 without a byte order mark. It pads with `=` in either alphabet unless `omitPadding` is set.
 - **`decodeBase64(text, options?)`** is tolerant where texts commonly differ, and strict about the rest:
-  - white space (tab, line feed, form feed, carriage return and space) is ignored anywhere, so wrapped Base64, as in PEM and MIME, decodes;
+  - ASCII white space (tab, line feed, form feed, carriage return and space) is ignored anywhere, and no other, so wrapped Base64, as in PEM and MIME, decodes;
   - padding is optional, but when there is some it must be complete and at the end: `QQ`, `QQ==` and `Q Q = =` decode, `QQ=` and `QQ==QQ` don't;
   - either alphabet is accepted, unless `alphabet` names one, but not both in one text;
   - anything else fails, with a `reason`: `invalid-character`, `mixed-alphabet`, `invalid-padding`, `invalid-length` (a final group of one character) or `trailing-bits` (a last character with bits set that no byte uses, which no encoder writes). So every text that decodes has one canonical form.
@@ -125,7 +125,7 @@ parseTimestamp("2023-11-14T23:13:20+01:00"); // the same instant, to the second,
 parseTimestamp("86400000", { unit: "milliseconds" }); // 1970-01-02T00:00:00Z
 ```
 
-`parseTimestamp(text, options?)` reads a Unix timestamp or an ISO 8601 date-time, and returns the instant in every form. Nothing depends on the machine's time zone, locale or clock. White space at either end is ignored.
+`parseTimestamp(text, options?)` reads a Unix timestamp or an ISO 8601 date-time, and returns the instant in every form. Nothing depends on the machine's time zone, locale or clock. ASCII white space (tab, line feed, form feed, carriage return and space) at either end is ignored, and no other.
 
 - **A number** is a text that, after an optional `+` or `-`, has only digits and a decimal point, such as `1700000000` or `-1.5`. Exponents and digit separators aren't read. The unit is told from the number of digits before the point, leading zeros aside: up to 11 is seconds, 12 to 14 milliseconds, 15 to 17 microseconds, and 18 or more nanoseconds. So a timestamp of any instant from 1973-03-03T09:46:40Z up to, but not including, 5138-11-16T09:46:40Z, or from 1966-10-31T14:13:20Z back to year 0, is read in its own unit, whichever that is. Outside that span, a time in milliseconds before 1973-03-03, say, reads as seconds: pass `unit` (`"seconds"`, `"milliseconds"`, `"microseconds"` or `"nanoseconds"`) when the unit is known. `readAs` in the result says which was used. Digits finer than a nanosecond must be zeros.
 - **Anything else** is read as an ISO 8601 date-time in extended form: `YYYY-MM-DD`, then `T` (or `t` or a space), `hh:mm`, optionally `:ss` and a fraction after `.` or `,` whose digits past the ninth (finer than a nanosecond) must be zeros, and then `Z` or an offset from UTC, `±hh:mm`, `±hhmm` or `±hh`. A date alone means midnight UTC.
@@ -146,7 +146,7 @@ parseUuid("017F22E2-79B0-7CC3-98C4-DC0C0C07398F");
 
 `parseUuid(text)` reads a UUID (RFC 9562), checks it, and says what it is. It only reads: making a UUID needs a secure random source, which is `@hussmartinez/crypto-sdk`'s ([ADR 0070](https://github.com/ie-huss-martinez/sdk-core/blob/main/docs/adr/0070-headless-tools-sdks.md)).
 
-- **What it reads:** 32 hexadecimal digits in either case, all together or as `8-4-4-4-12` with hyphens, optionally in braces (`{…}`, as Microsoft writes GUIDs) or after `urn:uuid:` in any case, with white space at either end ignored. Anything else is `INVALID_UUID`: `invalid-character` at the first character that can't be where it is, `invalid-length`, or `unclosed-brace`, at the end, when a valid UUID opens a brace it doesn't close. A text longer than 64 characters, trimmed, is refused unread.
+- **What it reads:** 32 hexadecimal digits in either case, all together or as `8-4-4-4-12` with hyphens, optionally in braces (`{…}`, as Microsoft writes GUIDs) or after `urn:uuid:` in any case, with ASCII white space (tab, line feed, form feed, carriage return and space) at either end ignored, and no other, such as U+00A0. Anything else is `INVALID_UUID`: `invalid-character` at the first character that can't be where it is, `invalid-length`, or `unclosed-brace`, at the end, when a valid UUID opens a brace it doesn't close. A text longer than 64 characters, trimmed, is refused unread.
 - **`uuid`** is the canonical form: lower case, with hyphens.
 - **`variant`** comes from the top bits of the 17th digit: `"ncs"` (`0`–`7`), `"rfc9562"` (`8`–`b`), `"microsoft"` (`c`–`d`) or `"future"` (`e`–`f`).
 - **`version`** is the 13th digit, from 0 to 15. It says how the UUID was made only for the `"rfc9562"` variant: 1 and 6 from a time and a node, 3 and 5 from a name's hash, 4 at random, 7 from a Unix time and random bits, 8 custom. Every version and variant is accepted, since each is a valid UUID of its kind.
