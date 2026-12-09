@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-26
 - **Amends:** [ADR 0004](0004-entry-points-and-module-format.md), which gains a `./native` entry, and [ADR 0013](0013-browser-and-react-support.md), which gains React Native as a platform and a rule for the engine it runs on
-- **Amended:** 2026-11-26, to mark a native entry as experimental until it's checked on a device, and to record that sdk-core's gaps are closed; 2026-11-27, when the bare-realm test moved to sdk-config and learn-sdk's gaps closed
+- **Amended:** 2026-11-26, to mark a native entry as experimental until it's checked on a device, and to record that sdk-core's gaps are closed; 2026-11-27, when the bare-realm test moved to sdk-config and learn-sdk's gaps closed; 2026-12-09, by [ADR 0070](0070-headless-tools-sdks.md): headless tools SDKs may use documented deterministic fallbacks on Hermes where an honest approximation exists
 
 ## Context
 

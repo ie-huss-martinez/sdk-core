@@ -2,7 +2,7 @@
 
 [![npm version of @hussmartinez/sdk-core](https://img.shields.io/npm/v/@hussmartinez/sdk-core)](https://www.npmjs.com/package/@hussmartinez/sdk-core) [![npm version of @hussmartinez/sdk-config](https://img.shields.io/npm/v/@hussmartinez/sdk-config)](https://www.npmjs.com/package/@hussmartinez/sdk-config) [![Verify workflow status on main](https://github.com/ie-huss-martinez/sdk-core/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/ie-huss-martinez/sdk-core/actions/workflows/verify.yml?query=branch%3Amain) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
-The `@hussmartinez` SDK family: client-side SDKs for working with PDFs, images, video, audio and learning content, where files never leave the user's device.
+The `@hussmartinez` SDK family: client-side SDKs for working with PDFs, images, video, audio, learning content and text, where files never leave the user's device.
 
 This repository is one pnpm workspace that holds every package of the family ([ADR 0064](docs/adr/0064-one-repository-for-the-family.md)). Each is versioned and published on its own:
 
@@ -18,6 +18,7 @@ This repository is one pnpm workspace that holds every package of the family ([A
 | [`@hussmartinez/audio-sdk`](packages/audio-sdk) | Audio |
 | [`@hussmartinez/learn-sdk`](packages/learn-sdk) | Learning content |
 | [`@hussmartinez/notes-sdk`](packages/notes-sdk) | Handwritten notes |
+| [`@hussmartinez/text-sdk`](packages/text-sdk) | Text tools: counting, line operations and case conversion, with no UI |
 
 The standards every package follows live in [`STANDARDS.md`](STANDARDS.md). The reasoning behind them is recorded as architecture decision records in [`docs/adr`](docs/adr); a package's own records are in its `docs/adr`.
 
