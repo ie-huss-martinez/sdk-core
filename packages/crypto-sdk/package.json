@@ -1,6 +1,6 @@
 {
   "name": "@hussmartinez/crypto-sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless crypto tools for the @hussmartinez family: SHA-256, SHA-384, SHA-512 and SHA-1 digests, version 4 and 7 UUIDs, and random passwords with their entropy. A thin layer over the platform's Web Crypto and secure random source, with no primitive of its own, for browsers, servers and React Native.",
   "license": "Apache-2.0",
   "repository": {
