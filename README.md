@@ -19,6 +19,7 @@ This repository is one pnpm workspace that holds every package of the family ([A
 | [`@hussmartinez/learn-sdk`](packages/learn-sdk) | Learning content |
 | [`@hussmartinez/notes-sdk`](packages/notes-sdk) | Handwritten notes |
 | [`@hussmartinez/text-sdk`](packages/text-sdk) | Text tools: counting, line operations and case conversion, with no UI |
+| [`@hussmartinez/crypto-sdk`](packages/crypto-sdk) | Crypto tools through the platform: digests, UUIDs and passwords, with no UI |
 
 The standards every package follows live in [`STANDARDS.md`](STANDARDS.md). The reasoning behind them is recorded as architecture decision records in [`docs/adr`](docs/adr); a package's own records are in its `docs/adr`.
 

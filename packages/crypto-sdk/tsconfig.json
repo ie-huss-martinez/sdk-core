@@ -1,0 +1,12 @@
+{
+  // The base preset, without DOM's lib: crypto-sdk runs wherever ES2022 runs,
+  // in browsers, on servers and in React Native, so the library must not see
+  // a DOM type to lean on (sdk-core ADR 0070). It declares the little of Web
+  // Crypto it uses itself, and looks for it when it's called.
+  "extends": "@hussmartinez/sdk-config/tsconfig/base",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/test"]
+}
