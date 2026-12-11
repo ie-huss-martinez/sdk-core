@@ -6,4 +6,4 @@
 # line (ADR 0049). Dependabot proposes digest and tag updates. playwright and
 # @playwright/test are pinned exactly to the tag's version and move with it in
 # the same pull request; hm-check-playwright-image checks that (ADR 0025).
-FROM mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+FROM mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
