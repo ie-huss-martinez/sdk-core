@@ -1,0 +1,340 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-crypto-compare",
+  "description": "compareDigest (docs in packages/crypto-sdk/README.md). input is the digest, as its algorithm and its bytes in hex, and the expected text; expected is the comparison. The digests are SHA-256 and SHA-1 of \"abc\" (FIPS 180-4 example values).",
+  "cases": [
+    {
+      "name": "Hex in lower case",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "matches": true,
+        "encoding": "hex",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "Hex in upper case",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"
+      },
+      "expected": {
+        "matches": true,
+        "encoding": "hex",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "Hex split into groups and lines, with tabs",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": " ba7816bf 8f01cfea\n414140de5dae2223b00361a3\t96177a9cb410ff61f20015ad\r\n"
+      },
+      "expected": {
+        "matches": true,
+        "encoding": "hex",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "Base64 with padding",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="
+      },
+      "expected": {
+        "matches": true,
+        "encoding": "base64",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "Base64 without padding",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0"
+      },
+      "expected": {
+        "matches": true,
+        "encoding": "base64",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "URL-safe Base64",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"
+      },
+      "expected": {
+        "matches": true,
+        "encoding": "base64",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "One bit different in the last byte",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ac"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "hex",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "One bit different in the first byte",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "3a7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "hex",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "A SHA-1 checksum against a SHA-256 digest names SHA-1",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "a9993e364706816aba3e25717850c26c9cd0d89d"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "hex",
+        "algorithm": "SHA-1"
+      }
+    },
+    {
+      "name": "A SHA-256 checksum against a SHA-1 digest names SHA-256",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-1",
+          "hex": "a9993e364706816aba3e25717850c26c9cd0d89d"
+        },
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "base64",
+        "algorithm": "SHA-256"
+      }
+    },
+    {
+      "name": "A prefix of the digest matches nothing",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "hex"
+      }
+    },
+    {
+      "name": "The digest with more after it matches nothing",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad00"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "hex"
+      }
+    },
+    {
+      "name": "An odd number of hex digits isn't hex, and here isn't canonical Base64 either",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015a"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "An odd number of hex digits that is canonical Base64 is read as Base64",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "abc"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "base64"
+      }
+    },
+    {
+      "name": "Not hex and not Base64",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "not a checksum!"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "Empty",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": ""
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "Only white space",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": " \n\t "
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "A file name after the digest is not read",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  file.iso"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "An SRI prefix is not read",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "sha256-ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0="
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "Base64 with unused bits set is not read",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa1="
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "Base64 with wrong padding is not read",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=="
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "Base64 mixing standard and URL-safe alphabets is not read",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0="
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    },
+    {
+      "name": "Non-ASCII white space is not removed",
+      "input": {
+        "digest": {
+          "algorithm": "SHA-256",
+          "hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        },
+        "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\u00a0"
+      },
+      "expected": {
+        "matches": false,
+        "encoding": "unreadable"
+      }
+    }
+  ]
+}

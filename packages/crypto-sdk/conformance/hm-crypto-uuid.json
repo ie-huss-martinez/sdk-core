@@ -1,0 +1,289 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-crypto-uuid",
+  "description": "generateUuids (docs in packages/crypto-sdk/README.md). input is the count, the options without the ports, the random source's bytes in hex, which must all be used, and for version 7 the times the clock reads, in order; expected is the UUIDs. The examples of RFC 9562 appendices A.4 and A.6 are reproduced from their random bits; the other cases were worked out from the documented layout and monotonic method.",
+  "cases": [
+    {
+      "name": "Version 4: RFC 9562 appendix A.4's example",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 4
+        },
+        "random": "919108f752d143209bacf847db4148a8"
+      },
+      "expected": [
+        "919108f7-52d1-4320-9bac-f847db4148a8"
+      ]
+    },
+    {
+      "name": "Version 4: the version and variant bits are set over random ones",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 4
+        },
+        "random": "ffffffffffffffffffffffffffffffff"
+      },
+      "expected": [
+        "ffffffff-ffff-4fff-bfff-ffffffffffff"
+      ]
+    },
+    {
+      "name": "Version 4: the version and variant bits are set over random zeros",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 4
+        },
+        "random": "00000000000000000000000000000000"
+      },
+      "expected": [
+        "00000000-0000-4000-8000-000000000000"
+      ]
+    },
+    {
+      "name": "Version 4: each UUID takes the next 16 bytes",
+      "input": {
+        "count": 2,
+        "options": {
+          "version": 4
+        },
+        "random": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+      },
+      "expected": [
+        "00112233-4455-4677-8899-aabbccddeeff",
+        "0f1e2d3c-4b5a-4978-8796-a5b4c3d2e1f0"
+      ]
+    },
+    {
+      "name": "Version 7: RFC 9562 appendix A.6's example",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc398c4dc0c0c07398f",
+        "clock": [
+          1645557742000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-98c4-dc0c0c07398f"
+      ]
+    },
+    {
+      "name": "Version 7: fractions of a millisecond are dropped",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc398c4dc0c0c07398f",
+        "clock": [
+          1645557742000.75
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-98c4-dc0c0c07398f"
+      ]
+    },
+    {
+      "name": "Version 7: the earliest timestamp",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 7
+        },
+        "random": "00000000000000000000",
+        "clock": [
+          0
+        ]
+      },
+      "expected": [
+        "00000000-0000-7000-8000-000000000000"
+      ]
+    },
+    {
+      "name": "Version 7: the latest timestamp",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 7
+        },
+        "random": "ffffffffffffffffffff",
+        "clock": [
+          281474976710655
+        ]
+      },
+      "expected": [
+        "ffffffff-ffff-7fff-bfff-ffffffffffff"
+      ]
+    },
+    {
+      "name": "Version 7: a later millisecond takes fresh random bytes",
+      "input": {
+        "count": 2,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc398c4dc0c0c07398f00112233445566778899",
+        "clock": [
+          1645557742000,
+          1645557742001
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+        "017f22e2-79b1-7011-a233-445566778899"
+      ]
+    },
+    {
+      "name": "Version 7: the same millisecond adds 4 random bytes plus one to the random bits",
+      "input": {
+        "count": 2,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc398c4dc0c0c07398f00000000",
+        "clock": [
+          1645557742000,
+          1645557742000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+        "017f22e2-79b0-7cc3-98c4-dc0c0c073990"
+      ]
+    },
+    {
+      "name": "Version 7: the step is a big-endian number from 1 to 2^32",
+      "input": {
+        "count": 3,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc398c4dc0c0c07398f00000100ffffffff",
+        "clock": [
+          1645557742000,
+          1645557742000,
+          1645557742000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+        "017f22e2-79b0-7cc3-98c4-dc0c0c073a90",
+        "017f22e2-79b0-7cc3-98c4-dc0d0c073a90"
+      ]
+    },
+    {
+      "name": "Version 7: a step carries from the low 32 bits into the rest",
+      "input": {
+        "count": 2,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc398c4dc0cffffffff00000000",
+        "clock": [
+          1645557742000,
+          1645557742000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-98c4-dc0cffffffff",
+        "017f22e2-79b0-7cc3-98c4-dc0d00000000"
+      ]
+    },
+    {
+      "name": "Version 7: a step carries across the variant bits into rand_a",
+      "input": {
+        "count": 2,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc3bfffffffffffffff00000000",
+        "clock": [
+          1645557742000,
+          1645557742000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-bfff-ffffffffffff",
+        "017f22e2-79b0-7cc4-8000-000000000000"
+      ]
+    },
+    {
+      "name": "Version 7: a clock that goes back keeps the last timestamp and counts on",
+      "input": {
+        "count": 2,
+        "options": {
+          "version": 7
+        },
+        "random": "7cc398c4dc0c0c07398f00000009",
+        "clock": [
+          1645557742000,
+          1645557737000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7cc3-98c4-dc0c0c07398f",
+        "017f22e2-79b0-7cc3-98c4-dc0c0c073999"
+      ]
+    },
+    {
+      "name": "Version 7: past 2^74 - 1, the timestamp moves one millisecond ahead with fresh bytes",
+      "input": {
+        "count": 2,
+        "options": {
+          "version": 7
+        },
+        "random": "ffffffffffffffffffff0000000000000000000000000000",
+        "clock": [
+          1645557742000,
+          1645557742000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7fff-bfff-ffffffffffff",
+        "017f22e2-79b1-7000-8000-000000000000"
+      ]
+    },
+    {
+      "name": "Version 7: after moving ahead, the clock's same millisecond counts on from there",
+      "input": {
+        "count": 3,
+        "options": {
+          "version": 7
+        },
+        "random": "ffffffffffffffffffff000000000000000000000000000000000001",
+        "clock": [
+          1645557742000,
+          1645557742000,
+          1645557742001
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-7fff-bfff-ffffffffffff",
+        "017f22e2-79b1-7000-8000-000000000000",
+        "017f22e2-79b1-7000-8000-000000000002"
+      ]
+    },
+    {
+      "name": "Version 7: rand_a takes the low four bits of the first random byte",
+      "input": {
+        "count": 1,
+        "options": {
+          "version": 7
+        },
+        "random": "a5a5a5a5a5a5a5a5a5a5",
+        "clock": [
+          1645557742000
+        ]
+      },
+      "expected": [
+        "017f22e2-79b0-75a5-a5a5-a5a5a5a5a5a5"
+      ]
+    }
+  ]
+}
