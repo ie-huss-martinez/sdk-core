@@ -8,6 +8,7 @@
       "!packages/sdk-config/src/size/*.d.ts",
       "!packages/audio-sdk/conformance",
       "!packages/crypto-sdk/conformance",
+      "!packages/data-sdk/conformance",
       "!packages/image-sdk/conformance",
       "!packages/learn-sdk/conformance",
       "!packages/notes-sdk/conformance",

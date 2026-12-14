@@ -1,0 +1,371 @@
+{
+  "format": "hm-conformance",
+  "version": 1,
+  "subject": "hm-data-url",
+  "description": "encodeUrlComponent and decodeUrlComponent (docs in packages/data-sdk/README.md). input is the operation (encode or decode), the text and the options; expected is { value } with the text returned, or { failure } with the code and the position, or a limit's actual and maximum.",
+  "cases": [
+    {
+      "name": "Keeps RFC 3986's unreserved characters",
+      "input": {
+        "operation": "encode",
+        "text": "AZaz09-._~"
+      },
+      "expected": {
+        "value": "AZaz09-._~"
+      }
+    },
+    {
+      "name": "Escapes reserved characters",
+      "input": {
+        "operation": "encode",
+        "text": "a b&c=d/e?f#g"
+      },
+      "expected": {
+        "value": "a%20b%26c%3Dd%2Fe%3Ff%23g"
+      }
+    },
+    {
+      "name": "Escapes the characters encodeURIComponent keeps",
+      "input": {
+        "operation": "encode",
+        "text": "!'()*"
+      },
+      "expected": {
+        "value": "%21%27%28%29%2A"
+      }
+    },
+    {
+      "name": "Escapes a percent sign",
+      "input": {
+        "operation": "encode",
+        "text": "%"
+      },
+      "expected": {
+        "value": "%25"
+      }
+    },
+    {
+      "name": "Escapes controls",
+      "input": {
+        "operation": "encode",
+        "text": "\u0000\n"
+      },
+      "expected": {
+        "value": "%00%0A"
+      }
+    },
+    {
+      "name": "Escapes text as UTF-8",
+      "input": {
+        "operation": "encode",
+        "text": "café"
+      },
+      "expected": {
+        "value": "caf%C3%A9"
+      }
+    },
+    {
+      "name": "Escapes a character outside the BMP as four bytes",
+      "input": {
+        "operation": "encode",
+        "text": "🚀"
+      },
+      "expected": {
+        "value": "%F0%9F%9A%80"
+      }
+    },
+    {
+      "name": "Writes a space as plus when asked",
+      "input": {
+        "operation": "encode",
+        "text": "a b+c",
+        "options": {
+          "spaceAsPlus": true
+        }
+      },
+      "expected": {
+        "value": "a+b%2Bc"
+      }
+    },
+    {
+      "name": "Refuses a lone surrogate",
+      "input": {
+        "operation": "encode",
+        "utf16": [
+          120,
+          56320
+        ]
+      },
+      "expected": {
+        "failure": {
+          "code": "LONE_SURROGATE",
+          "offset": 1,
+          "line": 1,
+          "column": 2
+        }
+      }
+    },
+    {
+      "name": "Refuses a result over maxOutputLength",
+      "input": {
+        "operation": "encode",
+        "text": "é",
+        "options": {
+          "limits": {
+            "maxOutputLength": 5
+          }
+        }
+      },
+      "expected": {
+        "failure": {
+          "code": "OUTPUT_TOO_LARGE",
+          "actual": 6,
+          "maximum": 5
+        }
+      }
+    },
+    {
+      "name": "Decodes upper-case escapes",
+      "input": {
+        "operation": "decode",
+        "text": "caf%C3%A9"
+      },
+      "expected": {
+        "value": "café"
+      }
+    },
+    {
+      "name": "Decodes lower-case escapes",
+      "input": {
+        "operation": "decode",
+        "text": "caf%c3%a9"
+      },
+      "expected": {
+        "value": "café"
+      }
+    },
+    {
+      "name": "Keeps characters that aren't escapes",
+      "input": {
+        "operation": "decode",
+        "text": "d%C3%A9j%C3%A0 vu"
+      },
+      "expected": {
+        "value": "déjà vu"
+      }
+    },
+    {
+      "name": "Decodes text that was never encoded to itself",
+      "input": {
+        "operation": "decode",
+        "text": "déjà vu"
+      },
+      "expected": {
+        "value": "déjà vu"
+      }
+    },
+    {
+      "name": "Decodes four bytes to one character",
+      "input": {
+        "operation": "decode",
+        "text": "%F0%9F%9A%80"
+      },
+      "expected": {
+        "value": "🚀"
+      }
+    },
+    {
+      "name": "Keeps plus by default",
+      "input": {
+        "operation": "decode",
+        "text": "a+b%2Bc"
+      },
+      "expected": {
+        "value": "a+b+c"
+      }
+    },
+    {
+      "name": "Reads plus as a space when asked",
+      "input": {
+        "operation": "decode",
+        "text": "a+b%2Bc",
+        "options": {
+          "plusAsSpace": true
+        }
+      },
+      "expected": {
+        "value": "a b+c"
+      }
+    },
+    {
+      "name": "Fails at a percent sign at the end",
+      "input": {
+        "operation": "decode",
+        "text": "100%"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_PERCENT_ENCODING",
+          "offset": 3,
+          "line": 1,
+          "column": 4
+        }
+      }
+    },
+    {
+      "name": "Fails at a percent sign before a non-hexadecimal digit",
+      "input": {
+        "operation": "decode",
+        "text": "%G0"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_PERCENT_ENCODING",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at a percent sign with one digit",
+      "input": {
+        "operation": "decode",
+        "text": "%4"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_PERCENT_ENCODING",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at a doubled percent sign",
+      "input": {
+        "operation": "decode",
+        "text": "a%%41"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_PERCENT_ENCODING",
+          "offset": 1,
+          "line": 1,
+          "column": 2
+        }
+      }
+    },
+    {
+      "name": "Fails at a byte that never starts UTF-8",
+      "input": {
+        "operation": "decode",
+        "text": "%FF"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at a sequence cut short by the end",
+      "input": {
+        "operation": "decode",
+        "text": "%C3"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails at a sequence cut short by a character",
+      "input": {
+        "operation": "decode",
+        "text": "ok%C3x"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "offset": 2,
+          "line": 1,
+          "column": 3
+        }
+      }
+    },
+    {
+      "name": "Fails at the escape that starts the bad sequence",
+      "input": {
+        "operation": "decode",
+        "text": "%C3%A9%C3"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "offset": 6,
+          "line": 1,
+          "column": 7
+        }
+      }
+    },
+    {
+      "name": "Fails on an encoded surrogate",
+      "input": {
+        "operation": "decode",
+        "text": "%ED%A0%80"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Fails on an overlong form",
+      "input": {
+        "operation": "decode",
+        "text": "%C0%80"
+      },
+      "expected": {
+        "failure": {
+          "code": "INVALID_UTF8",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    },
+    {
+      "name": "Refuses a lone surrogate in the text",
+      "input": {
+        "operation": "decode",
+        "utf16": [
+          55296,
+          37,
+          52,
+          49
+        ]
+      },
+      "expected": {
+        "failure": {
+          "code": "LONE_SURROGATE",
+          "offset": 0,
+          "line": 1,
+          "column": 1
+        }
+      }
+    }
+  ]
+}
