@@ -1,6 +1,6 @@
 {
   "name": "@hussmartinez/data-sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless data tools for the @hussmartinez family: a token-preserving JSON formatter and validator, Base64 and URL encoding, Unix and ISO 8601 timestamps, and a UUID reader. Pure functions with no DOM and no network, for browsers, servers and React Native.",
   "license": "Apache-2.0",
   "repository": {

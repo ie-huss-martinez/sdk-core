@@ -1,5 +1,11 @@
 # @hussmartinez/video-sdk
 
+## 0.11.2
+
+### Patch Changes
+
+- [#267](https://github.com/ie-huss-martinez/sdk-core/pull/267) [`12792dd`](https://github.com/ie-huss-martinez/sdk-core/commit/12792dd2dd403cd4a3d325749a10be3666af7ef2) Thanks [@hussmartinez](https://github.com/hussmartinez)! - A DAV recording's sound no longer stutters. Recorders stamp sound late and unevenly, which made playback and exports repeat or drop a few hundredths of a second of sound several times a second on real recordings. Sound is now placed by its samples, end to end, and the picture follows the sound's clock, so the two stay together over a long recording. Nothing changes in the API; a recording's `duration` is now the length of its sound and picture as played, which can differ from before by a fraction of a second.
+
 ## 0.11.1
 
 ### Patch Changes
