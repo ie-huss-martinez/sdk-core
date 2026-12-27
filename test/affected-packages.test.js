@@ -90,6 +90,7 @@ describe("readPackages", () => {
       "ai-core",
       "audio-sdk",
       "crypto-sdk",
+      "data-sdk",
       "image-sdk",
       "learn-sdk",
       "notes-sdk",
