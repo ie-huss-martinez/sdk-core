@@ -1,6 +1,6 @@
 {
   "name": "@hussmartinez/text-sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Headless text tools for the @hussmartinez family: counting characters, words, sentences and reading time, line operations such as natural sort and removing duplicates, and case conversion. Pure functions with no dependencies, for browsers, servers and React Native.",
   "license": "Apache-2.0",
   "repository": {
