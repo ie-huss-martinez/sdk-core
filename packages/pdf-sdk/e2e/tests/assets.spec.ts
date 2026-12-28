@@ -82,7 +82,7 @@ for (const mode of modes) {
       // An edit, so the processing worker builds the download (docs/adr/0009).
       await page.getByRole("button", { name: "Rotate right" }).click();
       const download = page.waitForEvent("download");
-      await page.getByRole("button", { name: "Download" }).click();
+      await page.getByRole("button", { name: "Download", exact: true }).click();
       const saved = await download;
       expect(saved.suggestedFilename()).toBe("quarterly-report.pdf");
       const stream = await saved.createReadStream();
@@ -111,7 +111,7 @@ for (const mode of modes) {
       await expectAnnounced(page, "Inserted 1 page after page 1.");
 
       const download = page.waitForEvent("download");
-      await page.getByRole("button", { name: "Download" }).click();
+      await page.getByRole("button", { name: "Download", exact: true }).click();
       const stream = await (await download).createReadStream();
       const chunks: Buffer[] = [];
       for await (const chunk of stream) chunks.push(chunk as Buffer);

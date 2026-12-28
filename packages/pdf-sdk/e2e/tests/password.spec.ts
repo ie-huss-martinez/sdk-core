@@ -94,11 +94,11 @@ test.describe("a password-protected PDF", () => {
 
     // An edit, then the download, which asks about the password first.
     await page.getByRole("button", { name: "Rotate right" }).click();
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     const choice = page.getByRole("dialog", { name: "This PDF has a password" });
     await expect(choice).toBeVisible();
     await expect(choice.getByRole("radio", { name: "Keep the password" })).toBeChecked();
-    await expect(choice.getByRole("button", { name: "Download" })).toBeFocused();
+    await expect(choice.getByRole("button", { name: "Download", exact: true })).toBeFocused();
     expect(await violations(page)).toEqual([]);
 
     const download = page.waitForEvent("download");
@@ -134,12 +134,12 @@ test.describe("a password-protected PDF", () => {
     await drawn(page);
 
     // Unchanged, so only the choice makes the editor build a new file.
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     const choice = page.getByRole("dialog", { name: "This PDF has a password" });
     await choice.getByRole("radio", { name: "Remove the password" }).click();
     await expect(choice.getByText("Anyone will be able to open the copy.")).toBeVisible();
     const download = page.waitForEvent("download");
-    await choice.getByRole("button", { name: "Download" }).click();
+    await choice.getByRole("button", { name: "Download", exact: true }).click();
     const saved = await bytesOf(await download);
 
     expect(encryptionOf(saved)).toBe("none");
@@ -159,14 +159,14 @@ test.describe("a password-protected PDF", () => {
 
     await page.getByRole("button", { name: "Rotate right" }).click();
     // No password to keep, so nothing to ask: only that the copy differs.
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     const notice = page.getByRole("dialog", { name: "This PDF has restrictions" });
     await expect(notice).toHaveAccessibleDescription(
       "The original's restrictions, such as on printing or copying, aren't kept in this copy.",
     );
     expect(await violations(page)).toEqual([]);
     const download = page.waitForEvent("download");
-    await notice.getByRole("button", { name: "Download" }).click();
+    await notice.getByRole("button", { name: "Download", exact: true }).click();
     const saved = await bytesOf(await download);
 
     expect(encryptionOf(saved)).toBe("none");

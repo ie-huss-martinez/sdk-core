@@ -264,7 +264,7 @@ describe("the password dialog", () => {
     expect(editor(container).dataset["hmStatus"]).toBe("error");
     expect(alerts(container)).toEqual(["This PDF is protected with a password."]);
     expect(document.activeElement).toBe(startButton(container));
-    expect(startButton(container).textContent).toBe("Choose another PDF");
+    expect(startButton(container).textContent).toBe("Select another PDF file");
     expect(field(container).value).toBe("");
     expect(changes).toEqual([]);
   });
@@ -592,7 +592,7 @@ describe("the password dialog, as a screen reader says it (sdk-core ADR 0065)", 
         });
       }),
     ).toEqual([
-      "button, Choose a PDF, Or drop one here. Your file stays on this device and is never uploaded.",
+      "button, Select PDF file, or drop a PDF here Files never leave this device.",
       "dialog, This PDF needs a password, The password stays on this device.",
       "button, Close",
       "Password",

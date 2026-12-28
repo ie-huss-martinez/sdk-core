@@ -157,8 +157,8 @@ describe("the editor's modes (sdk-core ADR 0067)", () => {
     expect(onPreferencesChange).toHaveBeenLastCalledWith(expect.objectContaining({ mode: "easy" }));
     expect(rows(container)).not.toContain("Move earlier");
     await waitFor(() => expect(toasts(container)).toContain("Easy mode"));
-    // The editor has no properties panel, so its settings don't offer one.
-    expect(container.querySelector("dialog[open]")?.textContent).not.toContain("Properties panel");
+    // The settings offer the properties panel the open document has (docs/adr/0014).
+    expect(container.querySelector("dialog[open]")?.textContent).toContain("Properties panel");
     await act(() => userEvent.keyboard("{Escape}"));
 
     // Controlled: the host's preferences win until it passes new ones.

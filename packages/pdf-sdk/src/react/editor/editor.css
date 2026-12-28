@@ -104,6 +104,14 @@
     }
   }
 
+  /* The start fills the stage, all of which takes a dropped file: its
+     space is padding, never an outer margin that a drop would miss. */
+  .hm-pdf-editor-start {
+    box-sizing: border-box;
+    margin: 0;
+    min-block-size: 0;
+  }
+
   .hm-pdf-editor-start,
   .hm-pdf-editor-loading {
     display: flex;
@@ -111,9 +119,12 @@
     align-items: center;
     justify-content: center;
     gap: var(--hm-pdf-editor-start-gap, var(--hm-gap-normal));
-    margin: var(--hm-pdf-editor-inset, var(--hm-inset-loose));
     padding: var(--hm-pdf-editor-inset, var(--hm-inset-loose));
     text-align: center;
+  }
+
+  .hm-pdf-editor-loading {
+    margin: var(--hm-pdf-editor-inset, var(--hm-inset-loose));
   }
 
   .hm-pdf-editor-start p,
@@ -121,10 +132,10 @@
     margin: 0;
   }
 
+  /* The outline is there at rest, clear, so the area doesn't shift when a file is dragged over. */
   .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start {
-    border: var(--hm-border-width-2) dashed
-      var(--hm-pdf-editor-drop-border, var(--hm-color-text-muted));
-    border-radius: var(--hm-pdf-editor-drop-radius, var(--hm-radius-control));
+    border: var(--hm-border-width-2) dashed transparent;
+    border-radius: var(--hm-pdf-editor-drop-radius, var(--hm-radius-surface));
   }
 
   .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start[data-hm-dragging] {
@@ -133,11 +144,16 @@
   }
 
   .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start-title {
+    font-size: var(--hm-font-size-title);
     font-weight: var(--hm-font-weight-strong);
   }
 
-  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start-hint {
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start-hint,
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start-privacy {
     color: var(--hm-pdf-editor-muted, var(--hm-color-text-muted));
+  }
+
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start-privacy {
     font-size: var(--hm-font-size-small);
   }
 
@@ -159,6 +175,13 @@
   .hm-pdf-editor-button:focus-visible {
     outline: var(--hm-focus-ring);
     outline-offset: var(--hm-focus-ring-offset);
+  }
+
+  /* The one thing to do here: a large primary button, not a link in a box. */
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-start .hm-pdf-editor-button {
+    min-height: calc(var(--hm-target-size) * 1.5);
+    padding-inline: var(--hm-inset-loose);
+    font-size: var(--hm-font-size-title);
   }
 
   .hm-pdf-editor-alert {
@@ -351,5 +374,81 @@
     .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-start-card:hover {
       border-color: var(--hm-color-accent);
     }
+  }
+
+  /*
+   * The properties column's content (docs/adr/0014): the document's facts,
+   * then the one big action. It is as tall as its content, never the whole
+   * column: the frame measures that to decide whether the host's footer
+   * fits under it.
+   */
+  .hm-pdf-editor-panel {
+    display: grid;
+    gap: var(--hm-gap-loose);
+  }
+
+  .hm-pdf-editor-panel-body {
+    display: grid;
+    align-content: start;
+    gap: var(--hm-gap-normal);
+  }
+
+  .hm-pdf-editor-panel p,
+  .hm-pdf-editor-panel dl,
+  .hm-pdf-editor-panel dd {
+    margin: 0;
+  }
+
+  .hm-pdf-editor-panel-facts {
+    display: grid;
+    gap: var(--hm-gap-tight);
+  }
+
+  .hm-pdf-editor-panel-facts dd {
+    display: grid;
+    gap: var(--hm-gap-tight);
+  }
+
+  .hm-pdf-editor-panel-file {
+    overflow-wrap: anywhere;
+  }
+
+  .hm-pdf-editor-panel-foot {
+    display: grid;
+    gap: var(--hm-gap-tight);
+  }
+
+  .hm-pdf-editor-panel-foot > .hm-button {
+    inline-size: 100%;
+    justify-content: center;
+  }
+
+  .hm-pdf-editor-panel-foot > .hm-pdf-editor-panel-download {
+    min-block-size: calc(var(--hm-target-size) * 1.5);
+  }
+
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-panel-title {
+    font-weight: var(--hm-font-weight-strong);
+  }
+
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-panel-facts dt,
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-panel-selected,
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-panel-status {
+    color: var(--hm-pdf-editor-muted, var(--hm-color-text-muted));
+    font-size: var(--hm-font-size-small);
+  }
+
+  .hm-pdf-editor:not([data-hm-unstyled]) .hm-pdf-editor-panel-foot > .hm-pdf-editor-panel-download {
+    font-size: var(--hm-font-size-title);
+  }
+
+  .hm-pdf-editor:not([data-hm-unstyled])
+    .hm-pdf-editor-panel[data-hm-save="downloaded"]
+    .hm-pdf-editor-panel-status,
+  .hm-pdf-editor:not([data-hm-unstyled])
+    .hm-pdf-editor-panel[data-hm-save="exported"]
+    .hm-pdf-editor-panel-status {
+    color: var(--hm-color-success-text, var(--hm-color-text));
+    font-weight: var(--hm-font-weight-strong);
   }
 }

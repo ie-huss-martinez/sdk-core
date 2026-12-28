@@ -21,10 +21,12 @@ interface StartProps {
 const hasFiles = (event: DragEvent) => event.dataTransfer.types.includes("Files");
 
 /**
- * What the editor shows with no document open: a button that opens the
- * system's file picker, a drop zone around it, and the reason the last open
- * failed, if it did. The button is the keyboard and screen reader path; the
- * drop zone is a shortcut for pointer users, so it isn't focusable itself.
+ * What the editor shows with no document open (docs/adr/0014): one large
+ * button that opens the system's file picker, "or drop a PDF here", and a
+ * line saying the file stays on the device, centred in the whole stage,
+ * which is the drop zone. The reason the last open failed shows above them,
+ * if it did. The button is the keyboard and screen reader path; the zone is
+ * a shortcut for pointer users, so it isn't focusable itself.
  */
 export function PdfEditorStart(props: StartProps): ReactNode {
   const { error, onFile, button, className, alertClassName } = props;
@@ -33,6 +35,7 @@ export function PdfEditorStart(props: StartProps): ReactNode {
   const [dragging, setDragging] = useState(false);
   const titleId = useId();
   const hintId = useId();
+  const privacyId = useId();
 
   const choose = (event: ChangeEvent<HTMLInputElement>) => {
     const [file] = event.target.files ?? [];
@@ -85,13 +88,16 @@ export function PdfEditorStart(props: StartProps): ReactNode {
         ref={button}
         type="button"
         className="hm-pdf-editor-button"
-        aria-describedby={hintId}
+        aria-describedby={`${hintId} ${privacyId}`}
         onClick={() => input.current?.click()}
       >
         {messages.t(error ? "editor.start.retry" : "editor.start.choose")}
       </button>
       <p id={hintId} className="hm-pdf-editor-start-hint">
         {messages.t("editor.start.hint")}
+      </p>
+      <p id={privacyId} className="hm-pdf-editor-start-privacy">
+        {messages.t("editor.start.privacy")}
       </p>
       <input
         ref={input}

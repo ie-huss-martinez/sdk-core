@@ -156,14 +156,17 @@ function Labelled() {
 }
 
 describe("PdfEditor", () => {
-  it("starts with a labelled region, a button to choose a PDF and a privacy hint", async () => {
+  it("starts with a labelled region, one large button to select a PDF, a drop hint and a privacy line", async () => {
     const { mounted } = setUp();
     const container = await mounted;
     expect(editor(container)?.dataset["hmStatus"]).toBe("empty");
     const choose = button(container) as HTMLButtonElement;
-    expect(choose.textContent).toBe("Choose a PDF");
-    const hint = document.getElementById(choose.getAttribute("aria-describedby") ?? "");
-    expect(hint?.textContent).toMatch(/stays on this device and is never uploaded/);
+    expect(choose.textContent).toBe("Select PDF file");
+    // The button is described by the drop hint and the privacy line.
+    const described = (choose.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(["or drop a PDF here", "Files never leave this device."]);
     // The file input is only the picker behind the button.
     expect(input(container).tabIndex).toBe(-1);
     expect(input(container).accept).toBe("application/pdf,.pdf");
@@ -220,7 +223,7 @@ describe("PdfEditor", () => {
       "This file isn't a PDF, or it's too damaged to open.",
     );
     const retry = button(container) as HTMLButtonElement;
-    expect(retry.textContent).toBe("Choose another PDF");
+    expect(retry.textContent).toBe("Select another PDF file");
     expect(document.activeElement).toBe(retry);
     expect(changes).toEqual([]);
 
@@ -263,6 +266,20 @@ describe("PdfEditor", () => {
     });
     await settle(container, "ready");
     expect(changes).toEqual([{ reason: "open", pageCount: 2, fileName: "report.pdf" }]);
+  });
+
+  it("takes a dropped file anywhere on the stage, not just on its button", async () => {
+    const { mounted } = setUp();
+    const container = await mounted;
+    const zone = container.querySelector(".hm-pdf-editor-start") as HTMLElement;
+    const body = container.querySelector(".hm-pdf-editor-body") as HTMLElement;
+    // The zone is the whole stage, with no margin outside it for a drop to miss.
+    const inner = zone.getBoundingClientRect();
+    const outer = body.getBoundingClientRect();
+    expect(inner.width).toBeCloseTo(outer.width, 0);
+    expect(inner.height).toBeCloseTo(outer.height, 0);
+    // Only the properties column's footer and the tools sit outside it: no panel without a document.
+    expect(container.querySelector(".hm-editor-frame-properties")).toBeNull();
   });
 
   it("opens the host's file, a new one when it changes, and closes on null", async () => {
@@ -353,7 +370,9 @@ describe("PdfEditor", () => {
     // The start area's privacy hint: plain text of the editor's own.
     const choose = button(container) as HTMLButtonElement;
     const hint = getComputedStyle(
-      document.getElementById(choose.getAttribute("aria-describedby") ?? "") as HTMLElement,
+      document.getElementById(
+        (choose.getAttribute("aria-describedby") ?? "").split(" ")[0] ?? "",
+      ) as HTMLElement,
     );
     const root = getComputedStyle(editor(container) as HTMLElement);
     try {
@@ -1020,6 +1039,85 @@ describe("PdfEditor", () => {
         }
       });
 
+      it("shows the document, what was saved and a large Download PDF in the properties column (docs/adr/0014)", async () => {
+        const caught = catchDownloads();
+        try {
+          const { mounted, handle } = setUp({ propertiesFooter: <div className="host-footer" /> });
+          const container = await mounted;
+          await act(() => handle.current?.open(pdfFile(3, "report.pdf")));
+          const panel = container.querySelector(".hm-pdf-editor-panel") as HTMLElement;
+          // A named complementary region, with the host's footer under it in the same column.
+          const aside = panel.closest("aside") as HTMLElement;
+          expect(aside.getAttribute("aria-label")).toBe("Your PDF");
+          expect(
+            aside.parentElement?.querySelector(".hm-editor-frame-properties-footer .host-footer"),
+          ).not.toBeNull();
+          // The panel is as tall as its content, so the frame's measure finds room for the footer.
+          expect(
+            aside.parentElement
+              ?.querySelector(".hm-editor-frame-properties-footer")
+              ?.hasAttribute("data-hm-no-room"),
+          ).toBe(false);
+          expect(panel.textContent).toContain("report.pdf");
+          expect(panel.textContent).toContain("3 pages");
+          expect(panel.textContent).toContain("No changes yet");
+          const download = panel.querySelector("[data-hm-panel-download]") as HTMLButtonElement;
+          expect(download.textContent).toBe("Download PDF");
+          // The primary action ends the column's content, above the host's footer.
+          expect(panel.lastElementChild?.contains(download)).toBe(true);
+          expect(panel.querySelector(".hm-pdf-editor-panel-foot .hm-button--secondary")).toBeNull();
+
+          await act(() =>
+            userEvent.click(container.querySelector('[data-hm-page-key="p2"]') as HTMLElement),
+          );
+          expect(panel.textContent).toContain("1 page selected");
+          await act(() => userEvent.click(tool(container, "pdf.rotate-right")));
+          expect(panel.textContent).toContain("Edited · not saved yet");
+
+          await act(() => userEvent.click(download));
+          await waitFor(() => expect(caught.downloads).toHaveLength(1));
+          await waitFor(() => expect(panel.textContent).toContain("Downloaded · safe to leave"));
+          // It stays, to download again, and offers another document.
+          expect(download.textContent).toBe("Download PDF");
+          expect(panel.querySelector(".hm-pdf-editor-panel-foot")?.textContent).toContain(
+            "Edit another PDF",
+          );
+          // The next edit makes the saved copy out of date, and so does an
+          // undo that goes back past it, to the plan the file opened with.
+          await act(() => userEvent.click(tool(container, "pdf.rotate-right")));
+          expect(panel.textContent).toContain("Edited · not saved yet");
+          expect(panel.textContent).not.toContain("Edit another PDF");
+          await act(() => userEvent.click(tool(container, "pdf.undo")));
+          await act(() => userEvent.click(tool(container, "pdf.undo")));
+          expect(panel.textContent).toContain("Edited · not saved yet");
+        } finally {
+          caught.restore();
+        }
+      });
+
+      it("keeps the document's facts when the host leaves out the tools", async () => {
+        const { mounted, handle } = setUp({ toolbar: [] });
+        const container = await mounted;
+        await act(() => handle.current?.open(pdfFile(2, "report.pdf")));
+        const panel = container.querySelector(".hm-pdf-editor-panel") as HTMLElement;
+        expect(panel.textContent).toContain("report.pdf");
+        expect(panel.textContent).toContain("2 pages");
+        expect(panel.querySelector("button")).toBeNull();
+      });
+
+      it("says Exported once the host's onExport has the bytes", async () => {
+        const onExport = vi.fn();
+        const { mounted, handle } = setUp({ onExport });
+        const container = await mounted;
+        await act(() => handle.current?.open(pdfFile(2)));
+        const panel = container.querySelector(".hm-pdf-editor-panel") as HTMLElement;
+        await act(() =>
+          userEvent.click(panel.querySelector("[data-hm-panel-download]") as HTMLElement),
+        );
+        await waitFor(() => expect(onExport).toHaveBeenCalledOnce());
+        await waitFor(() => expect(panel.textContent).toContain("Exported · safe to leave"));
+      });
+
       it("names bytes document.pdf, and follows the host's downloadName", async () => {
         const caught = catchDownloads();
         try {
@@ -1228,14 +1326,16 @@ describe("PdfEditor", () => {
       it("deletes with Backspace too, and undo brings back the pages and the selection", async () => {
         const { mounted, handle } = setUp();
         const container = await mounted;
-        await act(() => handle.current?.open(fakePdf(3)));
+        // A page that isn't the last, so the viewer can always scroll it to
+        // where it reports the current page, however narrow its column is.
+        await act(() => handle.current?.open(fakePdf(4)));
         await act(() => userEvent.click(option(container, "p3")));
         await act(() => userEvent.keyboard("{Backspace}"));
-        expect(pageKeys(handle)).toEqual(["p1", "p2"]);
-        expect(document.activeElement).toBe(option(container, "p2"));
+        expect(pageKeys(handle)).toEqual(["p1", "p2", "p4"]);
+        expect(document.activeElement).toBe(option(container, "p4"));
 
         await act(() => userEvent.keyboard("{Control>}z{/Control}"));
-        expect(pageKeys(handle)).toEqual(["p1", "p2", "p3"]);
+        expect(pageKeys(handle)).toEqual(["p1", "p2", "p3", "p4"]);
         expect(handle.current?.session.getSnapshot()).toMatchObject({
           selection: ["p3"],
           currentPage: "p3",
@@ -1483,7 +1583,7 @@ describe("PdfEditor", () => {
     await loadStyles();
     const tree = <PdfEditor engine={createFakeEngine()} processor={createFakeProcessor()} />;
     const html = renderToString(tree);
-    expect(html).toContain("Choose a PDF");
+    expect(html).toContain("Select PDF file");
     const container = document.createElement("div");
     container.innerHTML = html;
     document.body.append(container);

@@ -83,10 +83,12 @@ export default [
     // 1.66 kB, then 1.85 kB with the text of the password and download
     // dialogs (docs/adr/0013): fifteen sentences, and nothing but text. The
     // floor is the catalogue, so its text is what it measures, not a leak.
+    // 1.95 kB with the properties column's and the start's text (docs/adr/0014):
+    // fifteen more sentences.
     name: "React: the floor, pdfEditorMessages",
     entry: "dist/react.js",
     imports: "{ pdfEditorMessages }",
-    limit: "1.9 kB",
+    limit: "2 kB",
   }),
   forHosts({
     // 4.17 kB, then 4.53 kB with the catalogue's text for the editor on ui's
@@ -124,11 +126,13 @@ export default [
     // components count in ui's budgets, not here. Then 22.35 kB with
     // passwords (docs/adr/0013): the password dialog and the prompt that
     // retries an open, the download's choice and notice, the session's and the engine's
-    // 0.4 kB and 0.2 kB of text.
+    // 0.4 kB and 0.2 kB of text. Then 23 kB with the properties column
+    // (docs/adr/0014): its component, the save state that feeds it, and 0.2 kB
+    // of text.
     name: "React: PdfEditor",
     entry: "dist/react.js",
     imports: "{ PdfEditor }",
-    limit: "22.5 kB",
+    limit: "23.5 kB",
   }),
 
   // The element entry (./element): it registers nothing yet.

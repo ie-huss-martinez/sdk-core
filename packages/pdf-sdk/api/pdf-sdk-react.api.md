@@ -64,9 +64,10 @@ export const pdfEditorMessages: {
     readonly "editor.label": "PDF editor";
     readonly "editor.start.title": "Open a PDF to get started";
     readonly "editor.start.retryTitle": "Try another PDF";
-    readonly "editor.start.choose": "Choose a PDF";
-    readonly "editor.start.retry": "Choose another PDF";
-    readonly "editor.start.hint": "Or drop one here. Your file stays on this device and is never uploaded.";
+    readonly "editor.start.choose": "Select PDF file";
+    readonly "editor.start.retry": "Select another PDF file";
+    readonly "editor.start.hint": "or drop a PDF here";
+    readonly "editor.start.privacy": "Files never leave this device.";
     readonly "editor.opening": "Opening the PDF…";
     readonly "editor.opened": {
         readonly $plural: "count";
@@ -121,6 +122,26 @@ export const pdfEditorMessages: {
     readonly "save.remove.summary": "Anyone will be able to open the copy.";
     readonly "save.restricted.title": "This PDF has restrictions";
     readonly "save.restrictions": "The original's restrictions, such as on printing or copying, aren't kept in this copy.";
+    readonly "panel.title": "Your PDF";
+    readonly "panel.file": "File";
+    readonly "panel.pages": {
+        readonly $plural: "count";
+    } & {
+        readonly one: "{count} page";
+        readonly other: "{count} pages";
+    };
+    readonly "panel.selected": {
+        readonly $plural: "count";
+    } & {
+        readonly one: "{count} page selected";
+        readonly other: "{count} pages selected";
+    };
+    readonly "panel.status.unchanged": "No changes yet";
+    readonly "panel.status.edited": "Edited · not saved yet";
+    readonly "panel.status.downloaded": "Downloaded · safe to leave";
+    readonly "panel.status.exported": "Exported · safe to leave";
+    readonly "panel.download": "Download PDF";
+    readonly "panel.another": "Edit another PDF";
     readonly "toolbar.label": "PDF tools";
     readonly "toolbar.groups.file": "File";
     readonly "toolbar.groups.history": "History";
@@ -334,7 +355,7 @@ export const pdfEditorMessages: {
 };
 
 // @public
-export type PdfEditorPart = "root" | "header" | "toolbar" | "body" | "sidebar" | "start" | "status" | "alert";
+export type PdfEditorPart = "root" | "header" | "toolbar" | "body" | "sidebar" | "start" | "panel" | "status" | "alert";
 
 // @public
 export interface PdfEditorProps extends Omit<PdfSessionProviderProps, "children" | "messages"> {
