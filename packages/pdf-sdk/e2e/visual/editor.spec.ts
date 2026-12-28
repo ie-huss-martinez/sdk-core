@@ -63,7 +63,7 @@ type State = (page: Page) => Promise<void>;
 /** Chooses a file with the start button's picker, as a user would. */
 async function choose(page: Page, name: string, buffer: Buffer): Promise<void> {
   const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: /^Choose (a|another) PDF$/ }).click();
+  await page.getByRole("button", { name: /^Select (PDF|another PDF) file$/ }).click();
   await (await chooser).setFiles({ name, mimeType: "application/pdf", buffer });
 }
 
@@ -116,7 +116,7 @@ const opened: State = async (page) => {
 
 const STATES: Readonly<Record<string, State>> = {
   empty: async (page) => {
-    await expect(page.getByRole("button", { name: "Choose a PDF" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Select PDF file" })).toBeVisible();
   },
   open: opened,
   rotated: async (page) => {
@@ -205,16 +205,16 @@ const STATES: Readonly<Record<string, State>> = {
   "save-failed": async (page) => {
     await opened(page);
     // The page passes an onExport that fails, as a host's storage might.
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     await expect(page.locator(".hm-pdf-editor-header > [role=alert]")).toHaveText(
       "The PDF couldn't be saved. Please try again.",
     );
-    await expect(page.getByRole("button", { name: "Download" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Download", exact: true })).toBeFocused();
     await drawn(page);
   },
   error: async (page) => {
     await choose(page, "notes.pdf", Buffer.from("just some text"));
-    await expect(page.getByRole("button", { name: "Choose another PDF" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Select another PDF file" })).toBeFocused();
     await expect(page.locator(".hm-pdf-editor-start .hm-pdf-editor-alert")).toBeVisible();
   },
   "replace-error": async (page) => {
@@ -252,9 +252,9 @@ const STATES: Readonly<Record<string, State>> = {
     await page.keyboard.press("Enter");
     await expect(page.getByRole("region", { name: "Document" })).toBeFocused();
     await drawn(page);
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "This PDF has a password" });
-    await expect(dialog.getByRole("button", { name: "Download" })).toBeFocused();
+    await expect(dialog.getByRole("button", { name: "Download", exact: true })).toBeFocused();
   },
   // Download, for an edited document with restrictions of its own (docs/adr/0013).
   "save-restrictions": async (page) => {
@@ -262,9 +262,9 @@ const STATES: Readonly<Record<string, State>> = {
     await expect(page.getByRole("region", { name: "Document" })).toBeFocused();
     await page.getByRole("button", { name: "Rotate right" }).click();
     await drawn(page, { wide: true });
-    await page.getByRole("button", { name: "Download" }).click();
+    await page.getByRole("button", { name: "Download", exact: true }).click();
     const dialog = page.getByRole("dialog", { name: "This PDF has restrictions" });
-    await expect(dialog.getByRole("button", { name: "Download" })).toBeFocused();
+    await expect(dialog.getByRole("button", { name: "Download", exact: true })).toBeFocused();
   },
   settings: async (page) => {
     await opened(page);

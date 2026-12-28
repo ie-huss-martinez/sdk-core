@@ -19,5 +19,6 @@ Use [`template.md`](template.md) for new records. Name files `NNNN-short-title.m
 | [0009](0009-saving-the-document.md) | Saving the document: the file's name, and the download tool | Accepted; its header refined by [0012](0012-the-editor-on-ui-s-frame.md), and the download's one question added by [0013](0013-password-protected-pdfs.md) |
 | [0010](0010-interface-text-outside-the-server-safe-entry.md) | Interface text stays out of the server-safe entry | Accepted |
 | [0011](0011-drawing-one-page-over-another.md) | Drawing one page over another: page overlays in a build | Accepted |
-| [0012](0012-the-editor-on-ui-s-frame.md) | The editor on ui's frame: levels, start cards, toasts and preferences | Accepted; refines [0008](0008-page-organisation-in-the-editor.md) and [0009](0009-saving-the-document.md) |
+| [0012](0012-the-editor-on-ui-s-frame.md) | The editor on ui's frame: levels, start cards, toasts and preferences | Accepted; refines [0008](0008-page-organisation-in-the-editor.md) and [0009](0009-saving-the-document.md); its lack of a properties panel refined by [0014](0014-the-start-and-the-document-column.md) |
 | [0013](0013-password-protected-pdfs.md) | Password-protected PDFs: opening them, and what an export keeps | Accepted; refines [0009](0009-saving-the-document.md) |
+| [0014](0014-the-start-and-the-document-column.md) | The start screen and the document column | Accepted; refines [0009](0009-saving-the-document.md) and [0012](0012-the-editor-on-ui-s-frame.md) |

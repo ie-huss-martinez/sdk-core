@@ -31,7 +31,7 @@ describe("the React layer on a server (ADR 0007)", () => {
     const html = renderToString(<PdfEditor />);
     expect(html).toContain('aria-label="PDF editor"');
     expect(html).toContain('data-hm-status="empty"');
-    expect(html).toContain("Choose a PDF");
+    expect(html).toContain("Select PDF file");
   });
 
   it("renders with a relative assetsUrl, which only the browser resolves (sdk-core ADR 0038)", () => {

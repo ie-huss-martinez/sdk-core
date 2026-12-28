@@ -56,6 +56,7 @@ import { PdfThumbnails } from "../thumbnails/PdfThumbnails.js";
 import { pdfIcons } from "../toolbar/icons.js";
 import { PdfViewer } from "../viewer/PdfViewer.js";
 import { PasswordDialog } from "./PasswordDialog.js";
+import { PdfEditorPanel, type PdfPanelStatus } from "./PdfEditorPanel.js";
 import { PdfEditorStart } from "./PdfEditorStart.js";
 import { SaveDialog } from "./SaveDialog.js";
 import { START_CARDS, type StartCard, StartCards } from "./StartCards.js";
@@ -67,12 +68,13 @@ import { useSave } from "./use-save.js";
 /** The command palette's place in the shortcut registry: a family action, not a tool. */
 const PALETTE = "pdf.command-palette";
 
-/** The settings the editor offers: all of ui's but the properties panel's, which it has none of. */
+/** The settings the editor offers: all of ui's. */
 const SETTINGS: readonly (keyof EditorPreferences)[] = [
   "theme",
   "mode",
   "toolsLayout",
   "tools",
+  "properties",
   "density",
   "motion",
   "tips",
@@ -658,6 +660,17 @@ function PdfEditorBody(props: BodyProps): ReactNode {
   const tabGroup = lists.groups.find((group) => group.id === tab);
   const hasTools = lists.groups.length > 0;
   const fileName = status === "ready" ? snapshot.sources[0]?.name : undefined;
+  const openTool = barTool("pdf.open");
+  // Where saving is, for the properties column: what was last saved is
+  // still the document only until the next edit.
+  const panelStatus: PdfPanelStatus =
+    saving.saved?.plan === snapshot.plan
+      ? saving.saved.via === "export"
+        ? "exported"
+        : "downloaded"
+      : snapshot.canUndo || snapshot.historyTrimmed
+        ? "edited"
+        : "unchanged";
 
   return (
     // The root takes the editor's shortcuts while focus is inside it. A named
@@ -716,6 +729,26 @@ function PdfEditorBody(props: BodyProps): ReactNode {
         onToolsStateChange={(tools) => prefs.change({ ...preferences, tools })}
         toolsLayout={preferences.toolsLayout}
         propertiesFooter={props.propertiesFooter}
+        propertiesLabel={messages.t("panel.title")}
+        propertiesState={preferences.properties}
+        onPropertiesStateChange={(properties) => prefs.change({ ...preferences, properties })}
+        properties={
+          status === "ready" && download ? (
+            <PdfEditorPanel
+              className={join("hm-pdf-editor-panel", classNames.panel)}
+              fileName={fileName}
+              pageCount={snapshot.plan.pages.length}
+              selectedCount={snapshot.selection.length}
+              status={panelStatus}
+              download={{
+                icon: DownloadIcon,
+                disabled: !enabled(download),
+                onClick: () => runTool(download),
+              }}
+              onAnother={openTool && enabled(openTool) ? () => runTool(openTool) : undefined}
+            />
+          ) : undefined
+        }
         topBar={
           <>
             <span className="hm-pdf-editor-title">
@@ -907,7 +940,10 @@ function PdfEditorBody(props: BodyProps): ReactNode {
  * 0067): a top bar with Open, Undo, Redo, the mode switch, the theme
  * toggle, Settings and Download; a tools panel of the page tools, by mode;
  * and the document's pages beside it as thumbnails, with designed states
- * for no document, opening and a failed open (ADR 0014). It creates its own
+ * for no document, opening and a failed open. With no document, the whole
+ * stage takes a dropped file under one large button; with one, the frame's
+ * end column shows the file, where saving is and a large "Download PDF"
+ * (docs/adr/0014). It creates its own
  * session, through `PdfSessionProvider`, unless one is passed, and releases
  * what it created when it unmounts.
  *

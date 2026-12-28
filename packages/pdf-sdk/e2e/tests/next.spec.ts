@@ -28,7 +28,7 @@ test.describe("Next.js App Router", () => {
       'data-tool="pdf.open"',
       'data-hm-tool-id="pdf.rotate-left"',
       'aria-keyshortcuts="Control+Z"',
-      "Choose a PDF",
+      "Select PDF file",
       'aria-live="polite"',
     ]) {
       expect(html, marker).toContain(marker);

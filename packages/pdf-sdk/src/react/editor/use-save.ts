@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { isPdfError } from "../../core/errors/pdf-error.js";
+import type { PdfPlan } from "../../core/model/plan.js";
 import type { PdfSession } from "../../core/session/session.js";
 import { downloadFileName, saveFile } from "../../features/save/download-name.js";
 import type { usePdfMessages } from "../hooks.js";
@@ -15,6 +16,12 @@ export interface SaveState {
   readonly cancellable: boolean;
   /** The text of the last save's failure, for the alert above the document. */
   readonly failure: string | undefined;
+}
+
+/** The last save that worked: the plan it saved, and where the file went. */
+export interface SavedState {
+  readonly plan: PdfPlan;
+  readonly via: "download" | "export";
 }
 
 const IDLE: SaveState = { saving: false, cancellable: false, failure: undefined };
@@ -33,6 +40,8 @@ export function useSave(options: {
   readonly done: (message: string) => void;
   readonly props: RefObject<Pick<PdfEditorProps, "onExport" | "downloadName">>;
 }): SaveState & {
+  /** The last save that worked for the open document, until another opens. */
+  readonly saved: SavedState | undefined;
   /**
    * Saves the document. `keepPassword: false` saves a copy that anyone can
    * open, of a document that needed a password (docs/adr/0013).
@@ -42,6 +51,7 @@ export function useSave(options: {
 } {
   const { session, messages, done, props } = options;
   const [state, setState] = useState<SaveState>(IDLE);
+  const [saved, setSaved] = useState<SavedState | undefined>(undefined);
   const running = useRef<AbortController | undefined>(undefined);
 
   const cancel = useCallback(() => running.current?.abort(), []);
@@ -86,9 +96,11 @@ export function useSave(options: {
           const name = downloadFileName(downloadName ? downloadName(info) : info.sourceName);
           if (onExport) {
             await onExport(bytes, { fileName: name, pageCount: info.pageCount });
+            setSaved({ plan: snapshot.plan, via: "export" });
             done(messages.t("editor.ready"));
           } else {
             saveFile(bytes, name);
+            setSaved({ plan: snapshot.plan, via: "download" });
             done(messages.t("editor.saved", { name }));
           }
         } catch {
@@ -106,9 +118,10 @@ export function useSave(options: {
   useEffect(() => {
     void opened;
     running.current?.abort();
+    setSaved(undefined);
     setState((current) => (current.failure ? { ...current, failure: undefined } : current));
   }, [opened]);
   useEffect(() => () => running.current?.abort(), []);
 
-  return { ...state, save, cancel };
+  return { ...state, saved, save, cancel };
 }

@@ -21,6 +21,7 @@ export type PdfEditorPart =
   | "body"
   | "sidebar"
   | "start"
+  | "panel"
   | "status"
   | "alert";
 
