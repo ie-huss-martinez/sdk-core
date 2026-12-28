@@ -104,9 +104,11 @@
     }
   }
 
-  /* The start fills the stage, all of which takes a dropped file. */
+  /* The start fills the stage, all of which takes a dropped file: its
+     space is padding, never an outer margin that a drop would miss. */
   .hm-pdf-editor-start {
     box-sizing: border-box;
+    margin: 0;
     min-block-size: 0;
   }
 
@@ -117,9 +119,12 @@
     align-items: center;
     justify-content: center;
     gap: var(--hm-pdf-editor-start-gap, var(--hm-gap-normal));
-    margin: var(--hm-pdf-editor-inset, var(--hm-inset-loose));
     padding: var(--hm-pdf-editor-inset, var(--hm-inset-loose));
     text-align: center;
+  }
+
+  .hm-pdf-editor-loading {
+    margin: var(--hm-pdf-editor-inset, var(--hm-inset-loose));
   }
 
   .hm-pdf-editor-start p,
@@ -372,21 +377,18 @@
   }
 
   /*
-   * The properties column's content (docs/adr/0014): the document's facts at
-   * the top, and the one big action at the foot, which stays in view
-   * while the facts scroll on a short column.
+   * The properties column's content (docs/adr/0014): the document's facts,
+   * then the one big action. It is as tall as its content, never the whole
+   * column: the frame measures that to decide whether the host's footer
+   * fits under it.
    */
   .hm-pdf-editor-panel {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: var(--hm-gap-loose);
-    min-block-size: 100%;
   }
 
   .hm-pdf-editor-panel-body {
     display: grid;
-    flex: 1 1 auto;
     align-content: start;
     gap: var(--hm-gap-normal);
   }
@@ -413,10 +415,7 @@
 
   .hm-pdf-editor-panel-foot {
     display: grid;
-    flex: none;
     gap: var(--hm-gap-tight);
-    position: sticky;
-    inset-block-end: 0;
   }
 
   .hm-pdf-editor-panel-foot > .hm-button {

@@ -663,14 +663,17 @@ function PdfEditorBody(props: BodyProps): ReactNode {
   const openTool = barTool("pdf.open");
   // Where saving is, for the properties column: what was last saved is
   // still the document only until the next edit.
-  const panelStatus: PdfPanelStatus =
-    saving.saved?.plan === snapshot.plan
-      ? saving.saved.via === "export"
+  // After a save, any other plan is an edit, even the original one an undo
+  // came back to, which the saved copy doesn't have.
+  const panelStatus: PdfPanelStatus = saving.saved
+    ? saving.saved.plan !== snapshot.plan
+      ? "edited"
+      : saving.saved.via === "export"
         ? "exported"
         : "downloaded"
-      : snapshot.canUndo || snapshot.historyTrimmed
-        ? "edited"
-        : "unchanged";
+    : snapshot.canUndo || snapshot.historyTrimmed
+      ? "edited"
+      : "unchanged";
 
   return (
     // The root takes the editor's shortcuts while focus is inside it. A named
@@ -733,18 +736,22 @@ function PdfEditorBody(props: BodyProps): ReactNode {
         propertiesState={preferences.properties}
         onPropertiesStateChange={(properties) => prefs.change({ ...preferences, properties })}
         properties={
-          status === "ready" && download ? (
+          status === "ready" ? (
             <PdfEditorPanel
               className={join("hm-pdf-editor-panel", classNames.panel)}
               fileName={fileName}
               pageCount={snapshot.plan.pages.length}
               selectedCount={snapshot.selection.length}
               status={panelStatus}
-              download={{
-                icon: DownloadIcon,
-                disabled: !enabled(download),
-                onClick: () => runTool(download),
-              }}
+              download={
+                download
+                  ? {
+                      icon: DownloadIcon,
+                      disabled: !enabled(download),
+                      onClick: () => runTool(download),
+                    }
+                  : undefined
+              }
               onAnother={openTool && enabled(openTool) ? () => runTool(openTool) : undefined}
             />
           ) : undefined

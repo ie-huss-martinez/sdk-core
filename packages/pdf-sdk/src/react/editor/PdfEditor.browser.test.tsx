@@ -273,11 +273,11 @@ describe("PdfEditor", () => {
     const container = await mounted;
     const zone = container.querySelector(".hm-pdf-editor-start") as HTMLElement;
     const body = container.querySelector(".hm-pdf-editor-body") as HTMLElement;
-    // The zone is the stage, less its margin: nothing of the canvas is outside it.
+    // The zone is the whole stage, with no margin outside it for a drop to miss.
     const inner = zone.getBoundingClientRect();
     const outer = body.getBoundingClientRect();
-    expect(inner.width).toBeGreaterThan(outer.width * 0.9);
-    expect(inner.height).toBeGreaterThan(outer.height * 0.9);
+    expect(inner.width).toBeCloseTo(outer.width, 0);
+    expect(inner.height).toBeCloseTo(outer.height, 0);
     // Only the properties column's footer and the tools sit outside it: no panel without a document.
     expect(container.querySelector(".hm-editor-frame-properties")).toBeNull();
   });
@@ -1052,6 +1052,12 @@ describe("PdfEditor", () => {
           expect(
             aside.parentElement?.querySelector(".hm-editor-frame-properties-footer .host-footer"),
           ).not.toBeNull();
+          // The panel is as tall as its content, so the frame's measure finds room for the footer.
+          expect(
+            aside.parentElement
+              ?.querySelector(".hm-editor-frame-properties-footer")
+              ?.hasAttribute("data-hm-no-room"),
+          ).toBe(false);
           expect(panel.textContent).toContain("report.pdf");
           expect(panel.textContent).toContain("3 pages");
           expect(panel.textContent).toContain("No changes yet");
@@ -1076,13 +1082,27 @@ describe("PdfEditor", () => {
           expect(panel.querySelector(".hm-pdf-editor-panel-foot")?.textContent).toContain(
             "Edit another PDF",
           );
-          // The next edit makes the saved copy out of date.
+          // The next edit makes the saved copy out of date, and so does an
+          // undo that goes back past it, to the plan the file opened with.
           await act(() => userEvent.click(tool(container, "pdf.rotate-right")));
           expect(panel.textContent).toContain("Edited · not saved yet");
           expect(panel.textContent).not.toContain("Edit another PDF");
+          await act(() => userEvent.click(tool(container, "pdf.undo")));
+          await act(() => userEvent.click(tool(container, "pdf.undo")));
+          expect(panel.textContent).toContain("Edited · not saved yet");
         } finally {
           caught.restore();
         }
+      });
+
+      it("keeps the document's facts when the host leaves out the tools", async () => {
+        const { mounted, handle } = setUp({ toolbar: [] });
+        const container = await mounted;
+        await act(() => handle.current?.open(pdfFile(2, "report.pdf")));
+        const panel = container.querySelector(".hm-pdf-editor-panel") as HTMLElement;
+        expect(panel.textContent).toContain("report.pdf");
+        expect(panel.textContent).toContain("2 pages");
+        expect(panel.querySelector("button")).toBeNull();
       });
 
       it("says Exported once the host's onExport has the bytes", async () => {
@@ -1306,14 +1326,16 @@ describe("PdfEditor", () => {
       it("deletes with Backspace too, and undo brings back the pages and the selection", async () => {
         const { mounted, handle } = setUp();
         const container = await mounted;
-        await act(() => handle.current?.open(fakePdf(3)));
+        // A page that isn't the last, so the viewer can always scroll it to
+        // where it reports the current page, however narrow its column is.
+        await act(() => handle.current?.open(fakePdf(4)));
         await act(() => userEvent.click(option(container, "p3")));
         await act(() => userEvent.keyboard("{Backspace}"));
-        expect(pageKeys(handle)).toEqual(["p1", "p2"]);
-        expect(document.activeElement).toBe(option(container, "p2"));
+        expect(pageKeys(handle)).toEqual(["p1", "p2", "p4"]);
+        expect(document.activeElement).toBe(option(container, "p4"));
 
         await act(() => userEvent.keyboard("{Control>}z{/Control}"));
-        expect(pageKeys(handle)).toEqual(["p1", "p2", "p3"]);
+        expect(pageKeys(handle)).toEqual(["p1", "p2", "p3", "p4"]);
         expect(handle.current?.session.getSnapshot()).toMatchObject({
           selection: ["p3"],
           currentPage: "p3",
